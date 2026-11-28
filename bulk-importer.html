@@ -104,6 +104,14 @@
         }
         button:hover { background: #c99722; }
 
+        .btn-update {
+            background: var(--navy);
+            color: white;
+        }
+        .btn-update:hover {
+            background: #2c2487;
+        }
+
         .divider { margin: 35px 0; border: 0; border-top: 1px solid #eee; }
         
         #log { 
@@ -154,7 +162,48 @@
 
     <!-- MAIN CONTENT -->
     <div class="card">
-        <h2 style="color: #1e3a8a; margin-top:0;">Register Student Accounts</h2>
+        <h2 style="color: #1e3a8a; margin-top:0;">Manage Student Accounts</h2>
+
+        <!-- CHANGE STUDENT CLASS SECTION -->
+        <h3 style="color: #1e3a8a; margin-bottom: 5px;">Change Student Class</h3>
+        <p style="margin-top: 5px; font-size: 14px; color: #666;">Move an existing student to a new class without affecting their login or saved work.</p>
+
+        <label for="moveUsername">Student Username (e.g. jsmith)</label>
+        <input type="text" id="moveUsername" placeholder="Enter existing username...">
+
+        <label for="moveNewClass">New Class</label>
+        <select id="moveNewClass">
+            <option value="" disabled selected>Select new class...</option>
+            <optgroup label="Year 7">
+                <option value="7x1">7x1</option>
+                <option value="7x2">7x2</option>
+                <option value="7y1">7y1</option>
+                <option value="7y2">7y2</option>
+            </optgroup>
+            <optgroup label="Year 8">
+                <option value="8x1">8x1</option>
+                <option value="8x2">8x2</option>
+                <option value="8y1">8y1</option>
+                <option value="8y2">8y2</option>
+            </optgroup>
+            <optgroup label="Year 9">
+                <option value="9x1">9x1</option>
+                <option value="9x2">9x2</option>
+                <option value="9y1">9y1</option>
+                <option value="9y2">9y2</option>
+            </optgroup>
+            <optgroup label="GCSE Options">
+                <option value="10aEnt1">10aEnt1 (Enterprise)</option>
+                <option value="11aEnt1">11aEnt1 (Enterprise)</option>
+                <option value="10bCim1">10bCim1 (iMedia)</option>
+                <option value="11bCim1">11bCim1 (iMedia)</option>
+            </optgroup>
+            <option value="Unassigned">Unassigned</option>
+        </select>
+
+        <button class="btn-update" onclick="updateStudentClass()">Update Student Class</button>
+
+        <hr class="divider">
         
         <!-- SINGLE STUDENT IMPORT SECTION -->
         <h3 style="color: #1e3a8a; margin-bottom: 5px;">Add Single Student</h3>
@@ -203,11 +252,11 @@
         <hr class="divider">
 
         <!-- BULK CSV IMPORT SECTION -->
-        <h3 style="color: #1e3a8a; margin-bottom: 5px;">Bulk Import from CSV</h3>
-        <p style="margin-top: 5px; font-size: 14px; color: #666;">Select your <strong>students.csv</strong> file below to automatically register multiple students.</p>
+        <h3 style="color: #1e3a8a; margin-bottom: 5px;">Bulk Import / Update from CSV</h3>
+        <p style="margin-top: 5px; font-size: 14px; color: #666;">Select your <strong>students.csv</strong> file below. New students will be registered; existing students will automatically have their class updated.</p>
         
         <input type="file" id="csvFile" accept=".csv">
-        <button onclick="startImport()">Start Bulk Import</button>
+        <button onclick="startImport()">Start Bulk Import / Update</button>
 
         <!-- LOG BOX -->
         <div id="log">Awaiting action...</div>
@@ -239,6 +288,42 @@
             const logBox = document.getElementById('log');
             logBox.innerHTML += msg + "<br>";
             logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // --- CHANGE STUDENT CLASS FUNCTION ---
+        async function updateStudentClass() {
+            const username = document.getElementById('moveUsername').value.trim().toLowerCase();
+            const newClass = document.getElementById('moveNewClass').value;
+
+            if (!username || !newClass) {
+                alert("Please enter a username and select the new class.");
+                return;
+            }
+
+            try {
+                logMessage(`Looking up student: ${username}...`);
+                const snapshot = await db.collection('users').where('username', '==', username).get();
+
+                if (snapshot.empty) {
+                    logMessage(`❌ No student found with username: ${username}`);
+                    return;
+                }
+
+                for (const doc of snapshot.docs) {
+                    const data = doc.data();
+                    const oldClass = data.className || "Unassigned";
+                    await db.collection('users').doc(doc.id).update({
+                        className: newClass
+                    });
+                    logMessage(`🔄 Updated ${data.fullName || username}: ${oldClass} ➔ ${newClass}`);
+                }
+
+                document.getElementById('moveUsername').value = '';
+                document.getElementById('moveNewClass').selectedIndex = 0;
+
+            } catch (err) {
+                logMessage(`❌ Error updating ${username}: ${err.message}`);
+            }
         }
 
         // --- SINGLE STUDENT REGISTRATION FUNCTION ---
@@ -280,7 +365,7 @@
             }
         }
 
-        // --- BULK CSV IMPORT FUNCTION ---
+        // --- BULK CSV IMPORT / UPDATE FUNCTION ---
         async function startImport() {
             const fileInput = document.getElementById('csvFile');
             if (fileInput.files.length === 0) {
@@ -295,7 +380,7 @@
                 const text = e.target.result;
                 const rows = text.split('\n');
                 
-                logMessage(`Found ${rows.length - 1} rows in CSV. Starting bulk import...`);
+                logMessage(`Found ${rows.length - 1} rows in CSV. Starting bulk import/update...`);
 
                 for (let i = 1; i < rows.length; i++) {
                     let row = rows[i].trim();
@@ -321,12 +406,31 @@
                             createdAt: Date.now()
                         });
 
-                        logMessage(`✅ Successfully imported: ${fullName} (${className})`);
+                        logMessage(`✅ Imported new student: ${fullName} (${className})`);
                     } catch (err) {
-                        logMessage(`❌ Error for ${username}: ${err.message}`);
+                        // If the student already exists, update their class instead
+                        if (err.code === 'auth/email-already-in-use') {
+                            try {
+                                const snapshot = await db.collection('users').where('username', '==', username).get();
+                                if (!snapshot.empty) {
+                                    for (const doc of snapshot.docs) {
+                                        await db.collection('users').doc(doc.id).update({
+                                            className: className
+                                        });
+                                    }
+                                    logMessage(`🔄 Existing student updated: ${fullName} ➔ ${className}`);
+                                } else {
+                                    logMessage(`⚠️ ${username} exists in Auth, but no Firestore profile found.`);
+                                }
+                            } catch (updateErr) {
+                                logMessage(`❌ Error updating ${username}: ${updateErr.message}`);
+                            }
+                        } else {
+                            logMessage(`❌ Error for ${username}: ${err.message}`);
+                        }
                     }
                 }
-                logMessage("🎉 Bulk import process finished!");
+                logMessage("🎉 Bulk import/update process finished!");
             };
 
             reader.readAsText(file);
