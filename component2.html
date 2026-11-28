@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Component 2: Micro-Enterprise Guide</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* Container & Card Styling matching site template */
+        .task-container { max-width: 980px; margin: 30px auto; padding: 20px; }
+        
+        .task-card { 
+            background: white; 
+            border-radius: 8px; 
+            padding: 28px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            transition: all 0.3s ease;
+        }
+
+        /* Section Accent Borders */
+        .card-brief { border-top: 6px solid #00897b; }
+        .card-brief h2 { color: #00897b; margin-top: 0; }
+
+        .card-task1 { border-top: 6px solid #1e3a8a; }
+        .card-task1 h2 { color: #1e3a8a; margin-top: 0; }
+
+        .card-task2 { border-top: 6px solid #800000; }
+        .card-task2 h2 { color: #800000; margin-top: 0; }
+
+        /* Teams & Exam Conditions Banner */
+        .teams-banner { 
+            background-color: #e3f2fd; 
+            border: 2px solid #2196f3; 
+            border-radius: 8px; 
+            padding: 22px; 
+            text-align: center; 
+            margin-bottom: 30px; 
+        }
+        .teams-banner h2 { margin: 0; color: #1e3a8a; font-size: 1.4em; }
+        .teams-banner p { color: #333; margin: 10px 0 0 0; font-size: 15.5px; line-height: 1.6; }
+
+        /* Brief Highlights Grid */
+        .brief-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+            margin-top: 15px;
+        }
+        .brief-box {
+            background: #f8f9fa;
+            border-left: 4px solid #00897b;
+            padding: 15px;
+            border-radius: 0 6px 6px 0;
+        }
+        .brief-box h4 { margin: 0 0 8px 0; color: #00695c; font-size: 1.05em; }
+        .brief-box ul { margin: 0; padding-left: 18px; color: #333; line-height: 1.5; font-size: 0.95em; }
+
+        /* 4-Band Mark Scheme Table (Student-Friendly Criteria) */
+        .criteria-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0 25px 0;
+            font-size: 0.9em;
+        }
+        .criteria-table th {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            text-align: left;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+        }
+        .criteria-table td {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+            line-height: 1.45;
+        }
+        .mb1-badge { display: inline-block; background: #fee2e2; color: #991b1b; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; }
+        .mb2-badge { display: inline-block; background: #ffedd5; color: #9a3412; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; }
+        .mb3-badge { display: inline-block; background: #fef3c7; color: #92400e; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; }
+        .mb4-badge { display: inline-block; background: #dcfce7; color: #166534; font-weight: bold; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; }
+
+        /* Document Section Walkthrough Cards */
+        .doc-section {
+            background: #fafafa;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+        .doc-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .doc-section-title {
+            font-size: 1.15em;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 0;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #008f39;
+            cursor: pointer;
+            background: #e8f5e9;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #a5d6a7;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .guide-list {
+            margin: 0;
+            padding-left: 20px;
+            color: #334155;
+            line-height: 1.6;
+        }
+        .guide-list li { margin-bottom: 6px; }
+
+        .tip-box {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 10px 14px;
+            margin-top: 12px;
+            font-size: 0.92em;
+            color: #78350f;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .rule-box {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            padding: 10px 14px;
+            margin-top: 12px;
+            font-size: 0.92em;
+            color: #7f1d1d;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Auto-save textareas for student planning/notes */
+        .notes-box {
+            margin-top: 14px;
+        }
+        .notes-box label {
+            display: block;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        .auto-input { 
+            width: 100%; 
+            padding: 10px; 
+            font-size: 15px; 
+            border: 2px solid #cbd5e1; 
+            border-radius: 4px; 
+            transition: border-color 0.3s ease; 
+            box-sizing: border-box; 
+            background-color: white; 
+            font-family: inherit; 
+            resize: vertical;
+            min-height: 60px;
+        }
+        .auto-input:focus { outline: none; border-color: #1e3a8a; }
+
+        /* Save Status Indicator */
+        .save-status {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 999;
+        }
+        .save-status.visible { opacity: 1; }
+
+        .btn-reset { 
+            background-color: #d32f2f; 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 4px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            display: block; 
+            margin: 20px auto 50px auto;
+        }
+        .btn-reset:hover { background-color: #b71c1c; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
+        </div>
+        <div class="header-center"><h1>Enterprise Component 2: Micro-Enterprise Idea</h1></div>
+        <div class="header-right"><a href="index.html" class="back-btn">&larr; Back to Curriculum</a></div>
+    </header>
+
+    <main class="task-container">
+
+        <!-- STEP 1: MICROSOFT TEAMS & ASSESSMENT RULES -->
+        <div class="teams-banner">
+            <h2>📁 Where to Complete Your Work: Microsoft Teams</h2>
+            <p>
+                Open your <strong>BTEC Enterprise</strong> class on <strong>Microsoft Teams</strong> to access your <strong>Component 2 Word Templates</strong> and <strong>Pearson Business Plan Template</strong>.<br>
+                Use this guide to check what each section needs, see how to reach Mark Band 4, and tick off sections as you finish them!
+            </p>
+        </div>
+
+        <!-- VOCATIONAL CONTEXT & BRIEF RULES -->
+        <div class="task-card card-brief">
+            <h2>💡 Vocational Context &amp; Brief Rules (60 Marks Total)</h2>
+            <p style="color: #334155; line-height: 1.6;">
+                You are proving your entrepreneurial skills by coming up with <strong>two new, realistic micro-enterprise ideas</strong>, researching them, choosing the strongest one to turn into a full <strong>Business Plan</strong>, pitching it in a recorded presentation, and reviewing how well you did.
+            </p>
+
+            <div class="brief-grid">
+                <div class="brief-box">
+                    <h4>🏷️ 3 Allowed Categories</h4>
+                    <ul>
+                        <li>Your two ideas <strong>must</strong> come from at least one of these categories:
+                            <br>1. <strong>Cleaning and maintenance</strong>
+                            <br>2. <strong>Sustainable and environmental</strong>
+                            <br>3. <strong>Fashion and accessories</strong>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="brief-box">
+                    <h4>💷 Budget &amp; Age Rules</h4>
+                    <ul>
+                        <li><strong>Maximum Budget of £50:</strong> This money does not need to be repaid, and you must be able to start and run your business using £50 or less.</li>
+                        <li><strong>Realistic for ages 14–16:</strong> Must be safe, legal, and achievable for a 14- to 16-year-old to run.</li>
+                    </ul>
+                </div>
+
+                <div class="brief-box">
+                    <h4>⏱️ Prep vs. Supervised Time</h4>
+                    <ul>
+                        <li><strong>6 Hours Monitored Prep:</strong> Research and make up to <strong>6 sides of A4 bullet-point notes</strong> (min 10pt font).</li>
+                        <li><strong>7 Hours Supervised Assessment:</strong> ~5 hours for Task 1 (36 marks) and ~2 hours for Task 2 (24 marks).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="rule-box">
+                <strong>Important Prep Notes Rule:</strong> Your 6 pages of research notes can only be bullet points/annotations—<strong>no full paragraphs</strong> and <strong>no pre-completed business plans, break-even charts, profit &amp; loss, or cash-flow tables</strong>! You <em>can</em> list your forecast sales figures, prices, fixed/variable costs, and funding sources.
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TASK 1: CHOOSING AN IDEA & BUSINESS PLAN (36 MARKS)
+             ========================================================= -->
+        <div class="task-card card-task1">
+            <h2>Task 1: Choosing an Idea &amp; Business Plan (36 Marks)</h2>
+            <p style="color: #475569; margin-bottom: 10px;">Task 1 has two parts: <strong>Task 1a</strong> (a 1–2 page report comparing two ideas and choosing one) and <strong>Task 1b</strong> (completing the official Pearson Business Plan template).</p>
+
+            <h3 style="color: #1e3a8a; margin-bottom: 8px;">📊 Student-Friendly Mark Scheme (Task 1)</h3>
+            <div style="overflow-x: auto;">
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Task Part</th>
+                            <th style="width: 20%;"><span class="mb1-badge">Mark Band 1 (1–3)</span></th>
+                            <th style="width: 20%;"><span class="mb2-badge">Mark Band 2 (4–6)</span></th>
+                            <th style="width: 21%;"><span class="mb3-badge">Mark Band 3 (7–9)</span></th>
+                            <th style="width: 21%;"><span class="mb4-badge">Mark Band 4 (10–12)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Task 1a: Choosing an Idea</strong><br><small>(12 Marks)</small></td>
+                            <td>Basic, brief ideas that miss some brief rules. Weak reasons for picking/rejecting ideas with no research backing them up.</td>
+                            <td>Partially detailed ideas that fit the brief. Basic reasons for choosing/rejecting with some links to research.</td>
+                            <td>Good, clear ideas showing solid understanding of the brief. Well-developed reasons mostly backed up by research.</td>
+                            <td><strong>Fully detailed, realistic ideas</strong> meeting every brief rule. <strong>Deep, well-explained reasons</strong> for selecting one and rejecting the other, <strong>fully backed up by market research</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Task 1b (Part 1): Marketing &amp; Resources</strong><br><small>(12 Marks)</small></td>
+                            <td>Simple aims, features, pricing, and promotion that don't suit customers. Unrealistic resources with many maths errors and no research.</td>
+                            <td>Basic aims, features, pricing, and promotion partly suited to customers. Resources partly realistic with some maths errors.</td>
+                            <td>Detailed aims, features, pricing, and promotion suited to customers. Mostly realistic resources with very few errors and good research links.</td>
+                            <td><strong>Fully detailed, realistic aims, features, pricing, and promotion</strong> tailored to the target market. <strong>Accurate physical, financial, and human resources</strong> with <strong>zero errors</strong>, fully backed by research.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Task 1b (Part 2): Finances, Risk &amp; Viability</strong><br><small>(12 Marks)</small></td>
+                            <td>Incomplete/unrealistic financial tables with major errors. Basic risk list. Viability conclusion isn't backed up by numbers or laws/safety.</td>
+                            <td>Partly complete financial tables with some mistakes. Basic risk assessment. Viability conclusion partly uses financial data and rules.</td>
+                            <td>Mostly complete, accurate financial tables. Detailed, realistic risk assessment. Viability judgement mostly supported by finances and legal/ethical/eco factors.</td>
+                            <td><strong>100% complete, accurate, realistic financial plans</strong> (costs, revenue, P&amp;L, break-even, cash flow). <strong>Detailed risk assessment</strong>. <strong>Strong viability judgement</strong> backed by exact financial figures, safety, legal, ethical, and environmental points.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: #1e3a8a; margin-bottom: 12px;">📝 What to Put in Your Teams Documents (Task 1)</h3>
+
+            <!-- Task 1a -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Task 1a: Choosing an Idea Report (Approx. 1–2 Pages of A4)</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_ent_t1a"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Describe Two Realistic Ideas:</strong> Explain both ideas clearly—what you will sell/do, which category they fit (<em>Cleaning &amp; maintenance</em>, <em>Sustainable &amp; environmental</em>, or <em>Fashion &amp; accessories</em>), how you can start for <strong>under £50</strong>, and why a <strong>14–16 year old</strong> can run them.</li>
+                    <li><strong>Compare Both Ideas Against Your Research:</strong> Show what your primary research (e.g., survey of classmates/family) and secondary research (e.g., checking competitor prices, material costs on Amazon/eBay, local demand) found out about both ideas.</li>
+                    <li><strong>Justify Which Idea You Chose &amp; Which You Rejected:</strong> Give detailed, balanced reasons why your winning idea has a better chance of succeeding (e.g., higher profit margin, stronger customer demand, lower start-up risk, easier to make in spare time) and why you rejected the second idea.</li>
+                </ul>
+                <div class="notes-box">
+                    <label for="note_ent_t1a">My Two Micro-Enterprise Ideas Jotter (Optional — auto-saves here):</label>
+                    <textarea id="note_ent_t1a" class="auto-input" data-label="Task 1a: Two Micro-Enterprise Ideas" placeholder="Jot down your Idea 1, Idea 2, their categories, and start-up costs (under £50)..."></textarea>
+                </div>
+            </div>
+
+            <!-- Task 1b Part 1 -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Task 1b (Part 1): Pearson Business Plan — Aims, Marketing &amp; Resources</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_ent_t1b_1"> Completed in Business Plan</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Business Aims &amp; Objectives:</strong> Include clear financial aims (e.g., break even within 2 months, make £150 profit in 6 months) and non-financial aims (e.g., build a loyal customer base, use eco-friendly packaging, achieve 5-star reviews).</li>
+                    <li><strong>Product Features &amp; Target Market:</strong> Describe the product/service features (USP, quality, design, packaging) and explain how they appeal to your exact target market (age, interests, budget, location) using your research.</li>
+                    <li><strong>Pricing Strategy &amp; Promotion:</strong> State your selling price, explain your pricing strategy (e.g., cost-plus, competitive pricing, psychological pricing like £4.99) backed by competitor research, and explain your promotional methods (e.g., TikTok/Instagram reels, posters, word-of-mouth, launch discounts).</li>
+                    <li><strong>Physical, Financial &amp; Human Resources:</strong> List exact equipment/materials needed (with real supplier prices), where your £50 start-up budget comes from, and the skills/time you (and any helpers) need to run the business.</li>
+                </ul>
+            </div>
+
+            <!-- Task 1b Part 2 -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Task 1b (Part 2): Pearson Business Plan — Finances, Risk &amp; Viability</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_ent_t1b_2"> Completed in Business Plan</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Financial Plans &amp; Forecasts (Check Every Calculation!):</strong>
+                        <br>&bull; <em>Start-up &amp; Running Costs:</em> Separate <strong>Fixed Costs</strong> (stay the same regardless of sales, e.g., equipment/website/flyers) and <strong>Variable Costs</strong> (cost per item made/sold, e.g., ingredients/materials/packaging).
+                        <br>&bull; <em>Break-Even Calculation:</em> Use <code>Fixed Costs ÷ (Selling Price − Variable Cost per unit)</code> and explain what the break-even point means for your business.
+                        <br>&bull; <em>Profit &amp; Loss Forecast:</em> Show Total Revenue − Total Costs = Net Profit/Loss accurately.
+                        <br>&bull; <em>Cash-Flow Forecast:</em> Show monthly Cash Inflows, Cash Outflows, Net Cash Flow, Opening Balance (starting with your £50 grant!), and Closing Balance—making sure you never run out of cash!</li>
+                    <li><strong>Detailed Risk Assessment:</strong> Identify realistic risks (e.g., low sales, supplier price rises, damaged stock, health &amp; safety injuries, bad weather, competitor copying), rate their likelihood/impact, and explain how you will prevent or reduce them.</li>
+                    <li><strong>Viability Judgement:</strong> Conclude whether your micro-enterprise is genuinely viable (likely to succeed), backing up your judgement with your <strong>exact financial numbers</strong> (profit, break-even, positive cash flow) AND <strong>health &amp; safety, legal, ethical, and environmental</strong> considerations.</li>
+                </ul>
+                <div class="tip-box">
+                    <strong>Top Mark Tip:</strong> Double-check that the numbers in your Cost Table, Break-Even formula, Profit &amp; Loss, and Cash-Flow Forecast all match each other! Inconsistent numbers drop you out of Mark Band 4.
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TASK 2: PRESENTING & REVIEWING YOUR PLAN (24 MARKS)
+             ========================================================= -->
+        <div class="task-card card-task2">
+            <h2>Task 2: Presenting &amp; Reviewing Your Business Plan (24 Marks)</h2>
+            <p style="color: #475569; margin-bottom: 10px;">In Task 2, you create a 6–12 slide pitch presentation, deliver it on video, and write a review evaluating both your slides and your presenting skills.</p>
+
+            <h3 style="color: #800000; margin-bottom: 8px;">📊 Student-Friendly Mark Scheme (Task 2)</h3>
+            <div style="overflow-x: auto;">
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Task Part</th>
+                            <th style="width: 20%;"><span class="mb1-badge">Mark Band 1 (1–3)</span></th>
+                            <th style="width: 20%;"><span class="mb2-badge">Mark Band 2 (4–6)</span></th>
+                            <th style="width: 21%;"><span class="mb3-badge">Mark Band 3 (7–9)</span></th>
+                            <th style="width: 21%;"><span class="mb4-badge">Mark Band 4 (10–12)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Task 2a: Presenting Your Business Plan</strong><br><small>(12 Marks)</small></td>
+                            <td>Slides miss key parts of the plan and look messy. Poor business vocabulary. Speaking is unclear/reads off slides with little eye contact.</td>
+                            <td>Slides summarise some parts of the plan with basic business terms. Delivery is partly clear with occasional eye contact/engagement.</td>
+                            <td>Slides summarise most key elements cleanly with good business terms. Confident, mostly clear speaking and good body language.</td>
+                            <td><strong>Clear, visually engaging slides (6–12)</strong> summarising <strong>all key elements</strong> of the plan with <strong>accurate business terminology</strong>. <strong>Confident, clear, engaging verbal &amp; non-verbal delivery</strong> throughout.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Task 2b: Reviewing the Presentation</strong><br><small>(12 Marks)</small></td>
+                            <td>Simple comments on strengths, weaknesses, and improvements with no specific examples from your slides or video recording.</td>
+                            <td>Basic review of strengths, weaknesses, and improvements with a few examples from your slides and delivery.</td>
+                            <td>Good, balanced review covering both slides and delivery, mostly backed up by specific examples from your video and presentation.</td>
+                            <td><strong>Detailed, honest, well-structured review</strong> covering strengths, weaknesses, and realistic improvements for <strong>both slide production and delivery</strong>—<strong>fully backed up by specific examples</strong> from your slides and video.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 style="color: #800000; margin-bottom: 12px;">📝 What to Put in Your Teams Documents (Task 2)</h3>
+
+            <!-- Task 2a -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Task 2a: Electronic Presentation (6–12 Slides) &amp; Video Pitch</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_ent_t2a"> Slides &amp; Video Completed</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Slide Structure (6–12 Slides):</strong> Summarise the most important points (don't paste huge walls of text!):
+                        <br>&bull; <em>Slide 1:</em> Micro-Enterprise Name, Logo &amp; Tagline
+                        <br>&bull; <em>Slide 2:</em> The Idea, Category &amp; Business Aims
+                        <br>&bull; <em>Slide 3:</em> Product/Service Features &amp; USP
+                        <br>&bull; <em>Slide 4:</em> Target Market &amp; Market Research Findings
+                        <br>&bull; <em>Slide 5:</em> Pricing Strategy &amp; Promotional Plan
+                        <br>&bull; <em>Slide 6:</em> Physical, Human &amp; Financial Resources (£50 Budget)
+                        <br>&bull; <em>Slide 7:</em> Key Financial Forecasts (Costs, Break-Even, Profit &amp; Cash Flow)
+                        <br>&bull; <em>Slide 8:</em> Main Risks &amp; Why the Enterprise is Viable</li>
+                    <li><strong>Visual Design &amp; Business Terminology:</strong> Use a consistent colour scheme and readable font sizes (24pt+ for body text), relevant product images/charts, and accurate business terms (<em>USP, fixed/variable costs, break-even, net cash flow, primary research</em>).</li>
+                    <li><strong>Delivery on Video:</strong> Speak clearly at a steady pace, project your voice, maintain eye contact with the camera/audience (use cue cards rather than reading off the screen!), use open posture/hand gestures, and show enthusiasm for your idea.</li>
+                </ul>
+            </div>
+
+            <!-- Task 2b -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Task 2b: Reviewing the Presentation Report</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_ent_t2b"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Watch Your Recording First!</strong> Make notes on specific moments in your video and specific slides so you can give real evidence.</li>
+                    <li><strong>Strengths (Production &amp; Delivery):</strong>
+                        <br>&bull; <em>Production:</em> Explain what worked well on your slides (e.g., "Slide 7 clearly displayed my break-even chart and key figures using bullet points and brand colours, making the finances easy for investors to understand").
+                        <br>&bull; <em>Delivery:</em> Explain what worked well in how you spoke/presented (e.g., "During the first two minutes I maintained steady eye contact, spoke clearly, and accurately explained my pricing strategy without reading off the slides").</li>
+                    <li><strong>Weaknesses (Production &amp; Delivery):</strong>
+                        <br>&bull; <em>Production:</em> Be honest about what was weak on your slides (e.g., "Slide 5 had too much small text on promotion, making it crowded and hard to read from a distance").
+                        <br>&bull; <em>Delivery:</em> Be honest about your presenting skills (e.g., "Around 2:30 when explaining cash flow, I spoke too quickly, said 'um' several times, and turned my back to read the slide").</li>
+                    <li><strong>Recommendations for Improvement (Production &amp; Delivery):</strong>
+                        <br>&bull; Explain specific, realistic changes you would make to your <strong>slides</strong> (e.g., replacing text on Slide 5 with social media mockup icons and shorter 5-word bullets) and your <strong>delivery</strong> (e.g., practising the financial section with numbered prompt cards and pausing between points) and explain <strong>how this would make your pitch more persuasive</strong>.</li>
+                </ul>
+                <div class="notes-box">
+                    <label for="note_ent_t2b">Self-Review Notes After Watching My Video (Optional — auto-saves here):</label>
+                    <textarea id="note_ent_t2b" class="auto-input" data-label="Task 2b: Presentation Review Notes" placeholder="Jot down 1 strength, 1 weakness, and 1 improvement for your slides and your delivery..."></textarea>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <button class="btn-reset no-print" onclick="clearData()">Reset Checklists &amp; Notes</button>
+
+    <div class="save-status" id="save-status">💾 Progress Auto-Saved</div>
+
+    <footer>
+        &copy; 2026 Delta Serlby Park - Computing Department
+    </footer>
+
+    <script>
+        /* --- 1. FIREBASE CONFIGURATION & INITIALIZATION --- */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+            authDomain: "serlby-park-computing.firebaseapp.com",
+            projectId: "serlby-park-computing",
+            storageBucket: "serlby-park-computing.firebasestorage.app",
+            messagingSenderId: "648533806051",
+            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+            measurementId: "G-HDNYEE11WV"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const LESSON_ID = "enterprise-comp2-guide";
+
+        /* --- 2. SAVE STATUS TOAST --- */
+        let toastTimer;
+        function showSaveToast() {
+            const toast = document.getElementById('save-status');
+            if (!toast) return;
+            toast.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 2000);
+        }
+
+        /* --- 3. FIREBASE AUTO-SAVE LOGIC --- */
+        let saveTimer;
+        function saveProgress(immediate = false) {
+            const user = auth.currentUser;
+            if (!user || sessionStorage.getItem('teacherMode') === 'true') return;
+
+            const checkboxes = document.querySelectorAll('.auto-check');
+            const inputs = document.querySelectorAll('.auto-input');
+
+            let dataToSave = {
+                pageTitle: document.title || LESSON_ID,
+                lastUpdated: Date.now(),
+                items: []
+            };
+
+            let completedSections = 0;
+
+            checkboxes.forEach((chk) => {
+                const sectionTitle = chk.closest('.doc-section').querySelector('.doc-section-title').innerText.trim();
+                dataToSave[chk.id] = chk.checked;
+                if (chk.checked) completedSections++;
+
+                dataToSave.items.push({
+                    label: sectionTitle,
+                    value: chk.checked ? "Completed ✅" : "In Progress",
+                    status: chk.checked ? "correct" : "neutral"
+                });
+            });
+
+            inputs.forEach((inp, idx) => {
+                const label = inp.getAttribute('data-label') || ('Note ' + (idx + 1));
+                dataToSave[inp.id] = inp.value;
+                if (inp.value.trim() !== "") {
+                    dataToSave.items.push({
+                        label: label,
+                        value: inp.value,
+                        status: "neutral"
+                    });
+                }
+            });
+
+            dataToSave.scoreText = "Comp 2 Sections Completed: " + completedSections + " / " + checkboxes.length;
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function() {
+                db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID)
+                  .set(dataToSave, { merge: true })
+                  .then(() => showSaveToast())
+                  .catch((err) => console.error("Cloud save error:", err));
+            }, immediate ? 50 : 700);
+        }
+
+        /* --- 4. FIREBASE AUTO-LOAD LOGIC --- */
+        function applySavedData(data) {
+            if (!data) return;
+
+            const checkboxes = document.querySelectorAll('.auto-check');
+            checkboxes.forEach((chk) => {
+                if (data[chk.id] !== undefined) {
+                    chk.checked = Boolean(data[chk.id]);
+                }
+            });
+
+            const inputs = document.querySelectorAll('.auto-input');
+            inputs.forEach((inp) => {
+                if (data[inp.id] !== undefined) {
+                    inp.value = data[inp.id];
+                    inp.style.height = 'auto';
+                    inp.style.height = inp.scrollHeight + 'px';
+                }
+            });
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            const isTeacher = sessionStorage.getItem('teacherMode') === 'true';
+            const inspectedUid = sessionStorage.getItem('inspectStudentUid');
+
+            if (isTeacher && inspectedUid) {
+                try {
+                    const doc = await db.collection("users").doc(inspectedUid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) {
+                    console.error("Error loading inspected student data:", err);
+                }
+                return;
+            }
+
+            if (user) {
+                try {
+                    const doc = await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) {
+                        applySavedData(doc.data());
+                    }
+                } catch (err) {
+                    console.error("Error loading cloud work:", err);
+                }
+            }
+        });
+
+        /* --- 5. EVENT LISTENERS FOR AUTO-SAVE --- */
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('auto-check')) {
+                saveProgress(true);
+            }
+        });
+
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('auto-input')) {
+                e.target.style.height = 'auto';
+                e.target.style.height = e.target.scrollHeight + 'px';
+                saveProgress(false);
+            }
+        });
+
+        async function clearData() {
+            if (confirm("Are you sure you want to reset your ticked sections and notes on this page?")) {
+                const user = auth.currentUser;
+                if (user) {
+                    try {
+                        await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete();
+                    } catch (err) {
+                        console.error("Error clearing cloud data:", err);
+                    }
+                }
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
