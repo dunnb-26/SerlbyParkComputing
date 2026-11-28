@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R097 Coursework Guide - Dolly's Dental</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* Container & Card Styling matching site template */
+        .task-container { max-width: 960px; margin: 30px auto; padding: 20px; }
+        
+        .task-card { 
+            background: white; 
+            border-radius: 8px; 
+            padding: 28px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            transition: all 0.3s ease;
+        }
+
+        /* Section Accent Borders */
+        .card-brief { border-top: 6px solid #00897b; }
+        .card-brief h2 { color: #00897b; margin-top: 0; }
+
+        .card-task1 { border-top: 6px solid #1e3a8a; }
+        .card-task1 h2 { color: #1e3a8a; margin-top: 0; }
+
+        .card-task2 { border-top: 6px solid #800000; }
+        .card-task2 h2 { color: #800000; margin-top: 0; }
+
+        .card-task3 { border-top: 6px solid #673ab7; }
+        .card-task3 h2 { color: #673ab7; margin-top: 0; }
+
+        /* Teams Workspace Banner */
+        .teams-banner { 
+            background-color: #e3f2fd; 
+            border: 2px solid #2196f3; 
+            border-radius: 8px; 
+            padding: 22px; 
+            text-align: center; 
+            margin-bottom: 30px; 
+        }
+        .teams-banner h2 { margin: 0; color: #1e3a8a; font-size: 1.4em; }
+        .teams-banner p { color: #333; margin: 10px 0 0 0; font-size: 16px; line-height: 1.6; }
+
+        /* Brief Highlights Grid */
+        .brief-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 15px;
+        }
+        .brief-box {
+            background: #f8f9fa;
+            border-left: 4px solid #00897b;
+            padding: 15px;
+            border-radius: 0 6px 6px 0;
+        }
+        .brief-box h4 { margin: 0 0 8px 0; color: #00695c; font-size: 1.05em; }
+        .brief-box ul { margin: 0; padding-left: 18px; color: #333; line-height: 1.5; font-size: 0.95em; }
+
+        /* Mark Band Table (Student-Friendly Criteria) */
+        .criteria-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0 25px 0;
+            font-size: 0.95em;
+        }
+        .criteria-table th {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            text-align: left;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+        }
+        .criteria-table td {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+            line-height: 1.5;
+        }
+        .mb1-badge { display: inline-block; background: #fee2e2; color: #991b1b; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+        .mb2-badge { display: inline-block; background: #fef3c7; color: #92400e; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+        .mb3-badge { display: inline-block; background: #dcfce7; color: #166534; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+
+        /* Word Document Section Walkthrough Accordion / Cards */
+        .doc-section {
+            background: #fafafa;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+        .doc-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .doc-section-title {
+            font-size: 1.15em;
+            font-weight: bold;
+            color: #1e293b;
+            margin: 0;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #008f39;
+            cursor: pointer;
+            background: #e8f5e9;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #a5d6a7;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .guide-list {
+            margin: 0;
+            padding-left: 20px;
+            color: #334155;
+            line-height: 1.6;
+        }
+        .guide-list li { margin-bottom: 6px; }
+
+        .tip-box {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 10px 14px;
+            margin-top: 12px;
+            font-size: 0.92em;
+            color: #78350f;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Auto-save textareas for student planning/notes */
+        .notes-box {
+            margin-top: 14px;
+        }
+        .notes-box label {
+            display: block;
+            font-weight: bold;
+            font-size: 0.9em;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        .auto-input { 
+            width: 100%; 
+            padding: 10px; 
+            font-size: 15px; 
+            border: 2px solid #cbd5e1; 
+            border-radius: 4px; 
+            transition: border-color 0.3s ease; 
+            box-sizing: border-box; 
+            background-color: white; 
+            font-family: inherit; 
+            resize: vertical;
+            min-height: 60px;
+        }
+        .auto-input:focus { outline: none; border-color: #1e3a8a; }
+
+        /* Save Status Indicator */
+        .save-status {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 999;
+        }
+        .save-status.visible { opacity: 1; }
+
+        .btn-reset { 
+            background-color: #d32f2f; 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 4px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            display: block; 
+            margin: 20px auto 50px auto;
+        }
+        .btn-reset:hover { background-color: #b71c1c; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
+        </div>
+        <div class="header-center"><h1>Unit R097: Interactive Digital Media</h1></div>
+        <div class="header-right"><a href="index.html" class="back-btn">&larr; Back to Curriculum</a></div>
+    </header>
+
+    <main class="task-container">
+
+        <!-- STEP 1: MICROSOFT TEAMS WORKSPACE -->
+        <div class="teams-banner">
+            <h2>📁 Where to Complete Your Work: Microsoft Teams</h2>
+            <p>
+                Open your <strong>Creative iMedia</strong> class on <strong>Microsoft Teams</strong> and open the assigned <strong>R097 Coursework Word Document</strong>.<br>
+                Use this guide to see what every section needs, check how to hit top marks, and tick off each section as you complete it in Word!
+            </p>
+        </div>
+
+        <!-- CLIENT BRIEF OVERVIEW -->
+        <div class="task-card card-brief">
+            <h2>🦷 Client Brief Summary: Dolly's Dental (70 Marks Total)</h2>
+            <p style="color: #334155; line-height: 1.6;">
+                <strong>Dolly's Dental</strong> is a child-friendly dental surgery led by a dentist named <strong>Dolly</strong>. They want you to create an <strong>Interactive Digital Media Product (IDMP)</strong> that teaches children about dental health and going to the dentist in a fun, engaging way—both during visits and between appointments.
+            </p>
+
+            <div class="brief-grid">
+                <div class="brief-box">
+                    <h4>🎯 Target Audience & Platform</h4>
+                    <ul>
+                        <li><strong>Primary school children aged 5 to 11</strong> (needs bright colours, friendly characters/mascots, easy-to-read fonts, and simple language).</li>
+                        <li>Must work on <strong>handheld smart devices</strong> (phones and tablets) — meaning large, easy-to-tap buttons and touchscreen-friendly layouts.</li>
+                    </ul>
+                </div>
+
+                <div class="brief-box">
+                    <h4>📑 4 Required Content Sections</h4>
+                    <ul>
+                        <li><strong>1. Meet Our Dentists:</strong> Profiles of Dolly and the dental team.</li>
+                        <li><strong>2. How to Keep Your Teeth Healthy:</strong> Brushing, flossing, and healthy habits.</li>
+                        <li><strong>3. Teeth and Mouth Cool Facts:</strong> Fun facts about teeth and mouths.</li>
+                        <li><strong>4. What Do You Know?:</strong> An interactive quiz or game.</li>
+                    </ul>
+                </div>
+
+                <div class="brief-box">
+                    <h4>🎬 Multimedia & House Style Rules</h4>
+                    <ul>
+                        <li>Must include all 4 media types: <strong>Text, Images, Video, and Sound</strong>.</li>
+                        <li>All media must be <strong>consistent in format</strong> (e.g., matching image sizes, similar video lengths, consistent audio volume).</li>
+                        <li>Clear <strong>house style</strong> so every section can be easily identified, exported in a suitable standalone format (e.g., PowerPoint Show <code>.ppsx</code>).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TASK 1: PLANNING YOUR INTERACTIVE DIGITAL MEDIA PRODUCT
+             ========================================================= -->
+        <div class="task-card card-task1">
+            <h2>Task 1: Planning Your Interactive Product (20 Marks)</h2>
+            <p style="color: #475569; margin-bottom: 10px;">In Task 1, you explain what Dolly's Dental wants, plan your product's layout and interactivity, and list every asset you need before making anything.</p>
+
+            <h3 style="color: #1e3a8a; margin-bottom: 8px;">📊 Student-Friendly Mark Scheme (Task 1)</h3>
+            <table class="criteria-table">
+                <thead>
+                    <tr>
+                        <th style="width: 24%;">Task Part</th>
+                        <th style="width: 25%;"><span class="mb1-badge">Mark Band 1 (Basic)</span></th>
+                        <th style="width: 25%;"><span class="mb2-badge">Mark Band 2 (Sound)</span></th>
+                        <th style="width: 26%;"><span class="mb3-badge">Mark Band 3 (Top Marks!)</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1A. Client Brief &amp; Ideas</strong><br><small>(6 Marks)</small></td>
+                        <td>Basic summary of what Dolly's Dental asked for. Brief mention of 5–11 year olds with little explanation of why your ideas will appeal to them.</td>
+                        <td>Clear summary of client needs and 5–11 audience. Good ideas for all 4 sections with sensible reasons why children will like them.</td>
+                        <td><strong>Detailed, thorough breakdown</strong> of all brief requirements. Creative, original ideas for every section with <strong>full justification</strong> of how they meet the brief and appeal to ages 5–11.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1B. Planning Documents</strong><br><small>(8 Marks)</small></td>
+                        <td>Simple sketches/plans that only cover a few pages or miss out buttons, media, or how you will test the product.</td>
+                        <td>Clear plans (Mood board, Navigation map, Wireframes, Test plan) covering most pages, content, and interactive features.</td>
+                        <td><strong>Detailed, professional plans</strong> (Mind map, Mood board, Navigation map, Wireframes, Storyboard/Script/Logo design, Test plan) that clearly guide <strong>every single element</strong> of the final product.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1C. Asset Table</strong><br><small>(6 Marks)</small></td>
+                        <td>Short list of a few assets with missing details on properties, copyright/sources, or where they are used.</td>
+                        <td>Sound list of most images, videos, and sounds needed, explaining where they go and basic file properties.</td>
+                        <td><strong>Complete asset table</strong> covering every text, image, video, and audio file—clearly explaining <strong>exact properties</strong> (resolution, DPI, format), copyright/sources, and <strong>why</strong> each makes the product effective.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="color: #1e3a8a; margin-bottom: 12px;">📝 What to Put in Your Teams Word Document (Task 1)</h3>
+
+            <!-- 1.1 Interpretation of Client Brief -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 1: Interpretation of the Client Brief</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t1_1"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Introduction &amp; Aims:</strong> Explain who the client is (<strong>Dolly's Dental</strong>, led by Dolly) and the main goal: making dentist visits fun and encouraging good dental habits between check-ups.</li>
+                    <li><strong>Client Needs &amp; Required Sections:</strong> List the 4 mandatory sections (<em>Meet Our Dentists, How to Keep Your Teeth Healthy, Teeth and Mouth Cool Facts, What Do You Know?</em>) and describe the specific content ideas you will put on each page.</li>
+                    <li><strong>Target Audience (Aged 5–11):</strong> Explain what appeals to primary school children (bright cheerful colours, friendly cartoon/mascot characters, simple short sentences, fun quizzes/rewards, and interactive sounds).</li>
+                    <li><strong>Platform &amp; Export Format:</strong> State that it will be used on <strong>phones and tablets</strong>, so you will export it as a <strong>PowerPoint Show (<code>.ppsx</code>)</strong> so it runs like a standalone touchscreen app without needing PowerPoint open.</li>
+                    <li><strong>House Style Plan:</strong> Describe your chosen colour palette (e.g., clean mint green, bright sky blue, sunny yellow, white), child-friendly rounded fonts (e.g., Comic Sans, Nunito, or Arial Rounded), and how each section will use a distinct accent colour so kids can tell sections apart easily.</li>
+                </ul>
+                <div class="notes-box">
+                    <label for="note_t1_1">Quick Idea Jotter (Optional — auto-saves here):</label>
+                    <textarea id="note_t1_1" class="auto-input" data-label="Task 1: Client Brief Ideas" placeholder="Jot down your ideas for Dolly's Dental's colours, mascot, or quiz before typing into Word..."></textarea>
+                </div>
+            </div>
+
+            <!-- 1.2 Pre-Production Planning -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 2: Pre-Production Planning Documents</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t1_2"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Mind Map:</strong> Branch out from <em>Dolly's Dental App</em> to show the 4 sections, 4 media types (Text, Images, Video, Sound), Target Audience (5–11), Platforms (Phones/Tablets), File Formats (JPG/PNG, MP4, MP3, PPSX), and House Style.</li>
+                    <li><strong>Mood Board:</strong> Collect inspiring images of child-friendly dental clinics, cartoon teeth/toothbrushes, bright pastel/primary colour swatches, rounded mobile app buttons, and fun kid-friendly fonts.</li>
+                    <li><strong>Navigation Map:</strong> Draw a flowchart showing how the Home screen connects to all 4 sections (<em>Meet Our Dentists, Healthy Teeth, Cool Facts, What Do You Know?</em>) plus any quiz question/result slides, showing that every page has a clear Home/Menu button.</li>
+                    <li><strong>Wireframes:</strong> Draw black-and-white box-and-line layouts for your pages showing where the Dolly's Dental logo, large touchscreen navigation buttons, text boxes, images, video player, and audio controls will sit. Annotate with fonts and colours!</li>
+                    <li><strong>Visualisation Diagram / Storyboard / Script:</strong> Include a sketched plan for your <strong>Dolly's Dental Logo</strong> (annotated with colours, fonts, and <code>500x500px</code> size) and a <strong>Storyboard</strong> for your dental health video (e.g., a 30-second "How to Brush Properly" animation/clip).</li>
+                </ul>
+                <div class="tip-box">
+                    <strong>Top Mark Tip:</strong> Underneath every planning diagram in Word, write a short paragraph explaining <em>why</em> your design choices (like big buttons and consistent layouts) suit children aged 5–11 on tablets and phones!
+                </div>
+            </div>
+
+            <!-- 1.3 Asset Table & Test Plan -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 3: Asset Table &amp; Initial Test Plan</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t1_3"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Asset Table:</strong> List every single asset you plan to use (Dolly's Dental logo, dentist photos/avatars, brushing diagram, tooth facts icons, brushing video, background music/sound effects). For each row include: <strong>Asset Name, Technical Properties</strong> (e.g., <code>1920x1080px, 72 DPI, JPG</code> or <code>1080p MP4</code> or <code>MP3</code>), <strong>Source/Link</strong>, <strong>Legal/Copyright Issues</strong> (e.g., Original creation / Royalty-free), and <strong>Where &amp; Why it is used</strong>.</li>
+                    <li><strong>Test Plan Table:</strong> Set up your test table ready for Task 3, listing tests for every navigation button on every slide, quiz answer buttons, video playback, sound effects/music looping, spelling check, and mobile screen readability.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TASK 2: CREATING YOUR INTERACTIVE DIGITAL MEDIA PRODUCT
+             ========================================================= -->
+        <div class="task-card card-task2">
+            <h2>Task 2: Creating Your Interactive Product (34 Marks — Biggest Task!)</h2>
+            <p style="color: #475569; margin-bottom: 10px;">Task 2 is worth nearly half of your total grade! You must show step-by-step screenshot evidence of creating/editing your media assets, building the interactive product, and exporting it properly.</p>
+
+            <h3 style="color: #800000; margin-bottom: 8px;">📊 Student-Friendly Mark Scheme (Task 2)</h3>
+            <table class="criteria-table">
+                <thead>
+                    <tr>
+                        <th style="width: 24%;">Task Part</th>
+                        <th style="width: 25%;"><span class="mb1-badge">Mark Band 1 (Basic)</span></th>
+                        <th style="width: 25%;"><span class="mb2-badge">Mark Band 2 (Sound)</span></th>
+                        <th style="width: 26%;"><span class="mb3-badge">Mark Band 3 (Top Marks!)</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>2A. Creating &amp; Editing Assets</strong><br><small>(12 Marks)</small></td>
+                        <td>Basic assets used with little or no editing. Components don't really match the house style or 5–11 audience.</td>
+                        <td>Good range of assets (images, video, audio) edited with some skill to fit the dental theme and house style.</td>
+                        <td><strong>Wide range of well-crafted components</strong> (custom logo, resized/cropped images, edited video, trimmed audio, custom buttons) edited effectively and <strong>fully fit for 5–11 year olds</strong>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2B. Building the Interactive Product</strong><br><small>(14 Marks)</small></td>
+                        <td>Basic slides put together with simple links. Some broken navigation, inconsistent layout, or missing media types.</td>
+                        <td>Working interactive product with all 4 sections, working navigation buttons, house style, and all 4 media types included.</td>
+                        <td><strong>Polished, engaging interactive app</strong> with seamless navigation, interactive quiz/game, consistent house style across every section, and <strong>consistent media levels/sizes</strong>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2C. Exporting &amp; Formats</strong><br><small>(8 Marks)</small></td>
+                        <td>Assets or final product saved in unhelpful formats (e.g., standard editable <code>.pptx</code> instead of a show, or huge uncompressed files).</td>
+                        <td>Most assets saved in suitable formats (JPG/PNG, MP4, MP3) and final product exported appropriately.</td>
+                        <td><strong>All assets and final product exported in ideal formats</strong> (e.g., 72 DPI JPG/PNG, 1080p MP4, MP3, and standalone <code>.ppsx</code> PowerPoint Show) with screenshots proving settings.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="color: #800000; margin-bottom: 12px;">📝 What to Put in Your Teams Word Document (Task 2)</h3>
+
+            <!-- 2.1 Asset Creation & Repurposing -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 4: Making &amp; Editing Assets (Before, During &amp; After)</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t2_1"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Creating the Dolly's Dental Logo:</strong> Show screenshots of your canvas setup (e.g., <code>500x500px</code> in Canva/Fireworks/Photopea), adding tooth/smile graphics, applying your house style colours and fonts, and exporting as a <code>PNG</code> or <code>JPG</code>.</li>
+                    <li><strong>Preparing &amp; Resizing Images:</strong> Show screenshots of editing your dentist photos and dental health graphics so they have <strong>consistent dimensions</strong>, <strong>72 DPI</strong> resolution (ideal for phone/tablet screens), and are saved as <code>JPG</code> or <code>PNG</code>. Show <em>Before &amp; After</em>!</li>
+                    <li><strong>Creating/Editing Your Dental Video:</strong> Show screenshots of editing your video (e.g., trimming length, adding title text/transitions, matching colours to your house style, fading audio) and exporting as an <strong>MP4 (1080p)</strong>.</li>
+                    <li><strong>Editing Audio / Sound Effects:</strong> Show screenshots of trimming background music or quiz sound effects (e.g., cheering/ding for right answers) and saving as <strong>MP3</strong> at a consistent volume level.</li>
+                </ul>
+            </div>
+
+            <!-- 2.2 Building the Interactive Product -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 5: Building the Interactive Product (Step-by-Step Screenshots)</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t2_2"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Kiosk Mode Setup:</strong> Screenshot <em>Slide Show &rarr; Set Up Slide Show &rarr; Browsed at a kiosk (full screen)</em>. Explain that this stops users from clicking randomly to skip slides, forcing it to work like a real mobile app!</li>
+                    <li><strong>Navigation Buttons &amp; Action Settings:</strong> Screenshot creating large, finger-friendly buttons for <em>Home, Meet Our Dentists, Healthy Teeth, Cool Facts,</em> and <em>What Do You Know?</em>, hyperlinking them to the exact slides, and enabling <em>Highlight when mouse over</em>.</li>
+                    <li><strong>All 4 Content Sections Built:</strong> Include clear screenshots of every finished page showing:
+                        <br>&bull; <em>Meet Our Dentists:</em> Friendly profile cards for Dolly and her team.
+                        <br>&bull; <em>How to Keep Your Teeth Healthy:</em> Step-by-step brushing/flossing tips + embedded video set to play cleanly.
+                        <br>&bull; <em>Teeth and Mouth Cool Facts:</em> Fun bite-sized facts with consistent image borders and audio/narration.
+                        <br>&bull; <em>What Do You Know?:</em> Interactive multi-slide dental quiz where clicking an answer takes kids to a "Correct! ⭐" or "Try Again! 🦷" feedback slide.</li>
+                    <li><strong>House Style Consistency:</strong> Point out how each section has its own accent colour while keeping the exact same logo placement, button layout, and font style throughout.</li>
+                </ul>
+            </div>
+
+            <!-- 2.3 Exporting the Final Product -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 6: Exporting the Final Product</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t2_3"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Screenshot the Export Process:</strong> Show <em>File &rarr; Save As &rarr; PowerPoint Show (<code>*.ppsx</code>)</em>.</li>
+                    <li><strong>Screenshot the Saved File in File Explorer:</strong> Show the file name, file type (<em>Microsoft PowerPoint Slide Show</em>), and file size.</li>
+                    <li><strong>Justify Your Format Choice:</strong> Explain why <code>.ppsx</code> meets Dolly's Dental's brief (it opens straight into full-screen app mode, keeps all images/videos/sounds embedded inside one file, and works smoothly on tablets, phones, and computers).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TASK 3: TESTING AND REVIEWING YOUR PRODUCT
+             ========================================================= -->
+        <div class="task-card card-task3">
+            <h2>Task 3: Testing &amp; Reviewing Your Product (16 Marks)</h2>
+            <p style="color: #475569; margin-bottom: 10px;">In Task 3, you prove you have thoroughly tested your app, gathered user feedback, fixed immediate issues, and planned realistic future improvements.</p>
+
+            <h3 style="color: #673ab7; margin-bottom: 8px;">📊 Student-Friendly Mark Scheme (Task 3)</h3>
+            <table class="criteria-table">
+                <thead>
+                    <tr>
+                        <th style="width: 24%;">Task Part</th>
+                        <th style="width: 25%;"><span class="mb1-badge">Mark Band 1 (Basic)</span></th>
+                        <th style="width: 25%;"><span class="mb2-badge">Mark Band 2 (Sound)</span></th>
+                        <th style="width: 26%;"><span class="mb3-badge">Mark Band 3 (Top Marks!)</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>3A. Testing &amp; Reviewing the Product</strong><br><small>(10 Marks)</small></td>
+                        <td>Basic test table checking only a few buttons. Simple review saying "it works well" without linking back to Dolly's Dental or 5–11 year olds.</td>
+                        <td>Sound test table covering buttons, media, and file properties. Clear review explaining how the assets and app work for the client and children.</td>
+                        <td><strong>Comprehensive test table</strong> covering every page, button, quiz link, video, audio level, file format, and spelling—including <strong>failed tests fixed &amp; re-tested</strong>. <strong>Critical review</strong> evaluating how well assets and the final app meet Dolly's Dental's brief for ages 5–11.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3B. Improvements &amp; Further Development</strong><br><small>(6 Marks)</small></td>
+                        <td>Lists one or two basic improvements (e.g., "add more pictures") with little or no explanation of why.</td>
+                        <td>Suggests sensible improvements to assets and the app, partly explaining how they would help users.</td>
+                        <td><strong>Detailed, well-explained recommendations</strong> covering how to improve <strong>specific assets</strong>, how to improve the <strong>current app</strong>, and how to <strong>develop it further</strong> in the future—fully explaining why each benefits Dolly's Dental and 5–11 year olds.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="color: #673ab7; margin-bottom: 12px;">📝 What to Put in Your Teams Word Document (Task 3)</h3>
+
+            <!-- 3.1 Completed Test Table -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 7: Completed Testing Table</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t3_1"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Test Everything:</strong> Test every navigation button on every slide, every quiz answer button, video playback/controls, audio playback/volume, spelling/grammar, image resolution/formats, and exported <code>.ppsx</code> launch.</li>
+                    <li><strong>Show Fault-Finding &amp; Re-Testing:</strong> Include at least 2–3 realistic <strong>Fails</strong> (e.g., a quiz button linked to the wrong slide, video not starting automatically, or a spelling typo), explain what you fixed, and record the <strong>Re-Test Pass</strong>!</li>
+                </ul>
+            </div>
+
+            <!-- 3.2 Review & User Feedback -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 8: Product &amp; Asset Review + User Feedback</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t3_2"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Review of Assets &amp; Technical Properties:</strong> Evaluate whether your images (72 DPI, consistent sizes), video (1080p MP4, suitable length), and audio (MP3, clear volume) are fit for purpose on phones/tablets.</li>
+                    <li><strong>Review Against Brief &amp; Target Audience:</strong> Explain how well the final product meets Dolly's Dental's goals and appeals to 5–11 year olds (house style, child-friendly tone, easy navigation, and educational value).</li>
+                    <li><strong>User Feedback:</strong> Collect feedback from 3 testers (e.g., classmates/teacher) commenting on what they liked and what could be better.</li>
+                </ul>
+            </div>
+
+            <!-- 3.3 Improvements & Future Developments -->
+            <div class="doc-section">
+                <div class="doc-section-header">
+                    <h4 class="doc-section-title">Section 9: Immediate Fixes &amp; Future Developments</h4>
+                    <label class="checkbox-label"><input type="checkbox" class="auto-check" id="chk_t3_3"> Completed in Word</label>
+                </div>
+                <ul class="guide-list">
+                    <li><strong>Quick Fixes Made Immediately:</strong> Describe the small improvements you made straight away after user feedback (e.g., making buttons larger for small fingers, improving text contrast, or shortening long sentences for younger 5-year-old readers) with screenshots!</li>
+                    <li><strong>Improvements to Assets:</strong> Explain how specific assets could be made even better (e.g., recording a real voiceover for every page so 5–6 year olds who are still learning to read can listen to the facts, or creating custom animated tooth characters).</li>
+                    <li><strong>Future Developments for Dolly's Dental:</strong> Suggest big new features if you had more time/software (e.g., a 2-minute interactive toothbrushing timer with fun music, a printable sticker/reward chart after finishing the quiz, or an appointment reminder tool for parents). Explain <strong>how and why</strong> each benefits the client and children!</li>
+                </ul>
+                <div class="notes-box">
+                    <label for="note_t3_3">My Improvement Ideas Jotter (Optional — auto-saves here):</label>
+                    <textarea id="note_t3_3" class="auto-input" data-label="Task 3: Improvement Ideas" placeholder="Note down any user feedback or future development ideas here..."></textarea>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <button class="btn-reset no-print" onclick="clearData()">Reset Checklists &amp; Notes</button>
+
+    <div class="save-status" id="save-status">💾 Progress Auto-Saved</div>
+
+    <footer>
+        &copy; 2026 Delta Serlby Park - Computing Department
+    </footer>
+
+    <script>
+        /* --- 1. FIREBASE CONFIGURATION & INITIALIZATION --- */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+            authDomain: "serlby-park-computing.firebaseapp.com",
+            projectId: "serlby-park-computing",
+            storageBucket: "serlby-park-computing.firebasestorage.app",
+            messagingSenderId: "648533806051",
+            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+            measurementId: "G-HDNYEE11WV"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const LESSON_ID = "r097-dollys-dental-guide";
+
+        /* --- 2. SAVE STATUS TOAST --- */
+        let toastTimer;
+        function showSaveToast() {
+            const toast = document.getElementById('save-status');
+            if (!toast) return;
+            toast.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 2000);
+        }
+
+        /* --- 3. FIREBASE AUTO-SAVE LOGIC --- */
+        let saveTimer;
+        function saveProgress(immediate = false) {
+            const user = auth.currentUser;
+            if (!user || sessionStorage.getItem('teacherMode') === 'true') return;
+
+            const checkboxes = document.querySelectorAll('.auto-check');
+            const inputs = document.querySelectorAll('.auto-input');
+
+            let dataToSave = {
+                pageTitle: document.title || LESSON_ID,
+                lastUpdated: Date.now(),
+                items: []
+            };
+
+            let completedSections = 0;
+
+            checkboxes.forEach((chk) => {
+                const sectionTitle = chk.closest('.doc-section').querySelector('.doc-section-title').innerText.trim();
+                dataToSave[chk.id] = chk.checked;
+                if (chk.checked) completedSections++;
+
+                dataToSave.items.push({
+                    label: sectionTitle,
+                    value: chk.checked ? "Completed in Word ✅" : "In Progress",
+                    status: chk.checked ? "correct" : "neutral"
+                });
+            });
+
+            inputs.forEach((inp, idx) => {
+                const label = inp.getAttribute('data-label') || ('Note ' + (idx + 1));
+                dataToSave[inp.id] = inp.value;
+                if (inp.value.trim() !== "") {
+                    dataToSave.items.push({
+                        label: label,
+                        value: inp.value,
+                        status: "neutral"
+                    });
+                }
+            });
+
+            dataToSave.scoreText = "Word Sections Completed: " + completedSections + " / " + checkboxes.length;
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function() {
+                db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID)
+                  .set(dataToSave, { merge: true })
+                  .then(() => showSaveToast())
+                  .catch((err) => console.error("Cloud save error:", err));
+            }, immediate ? 50 : 700);
+        }
+
+        /* --- 4. FIREBASE AUTO-LOAD LOGIC --- */
+        function applySavedData(data) {
+            if (!data) return;
+
+            const checkboxes = document.querySelectorAll('.auto-check');
+            checkboxes.forEach((chk) => {
+                if (data[chk.id] !== undefined) {
+                    chk.checked = Boolean(data[chk.id]);
+                }
+            });
+
+            const inputs = document.querySelectorAll('.auto-input');
+            inputs.forEach((inp) => {
+                if (data[inp.id] !== undefined) {
+                    inp.value = data[inp.id];
+                    inp.style.height = 'auto';
+                    inp.style.height = inp.scrollHeight + 'px';
+                }
+            });
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            const isTeacher = sessionStorage.getItem('teacherMode') === 'true';
+            const inspectedUid = sessionStorage.getItem('inspectStudentUid');
+
+            if (isTeacher && inspectedUid) {
+                try {
+                    const doc = await db.collection("users").doc(inspectedUid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) {
+                    console.error("Error loading inspected student data:", err);
+                }
+                return;
+            }
+
+            if (user) {
+                try {
+                    const doc = await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) {
+                        applySavedData(doc.data());
+                    }
+                } catch (err) {
+                    console.error("Error loading cloud work:", err);
+                }
+            }
+        });
+
+        /* --- 5. EVENT LISTENERS FOR AUTO-SAVE --- */
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('auto-check')) {
+                saveProgress(true);
+            }
+        });
+
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('auto-input')) {
+                e.target.style.height = 'auto';
+                e.target.style.height = e.target.scrollHeight + 'px';
+                saveProgress(false);
+            }
+        });
+
+        async function clearData() {
+            if (confirm("Are you sure you want to reset your ticked sections and notes on this page?")) {
+                const user = auth.currentUser;
+                if (user) {
+                    try {
+                        await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete();
+                    } catch (err) {
+                        console.error("Error clearing cloud data:", err);
+                    }
+                }
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
