@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R093 - Revision Summary</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Page Header Banner */
+        .unit-header-container {
+            text-align: center;
+            margin: 40px 0 30px 0;
+            padding: 0 20px;
+        }
+
+        .unit-subtitle {
+            color: #800000;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .unit-title {
+            color: #1e3a8a;
+            font-size: 2.3em;
+            margin: 0 0 12px 0;
+        }
+
+        .unit-desc {
+            color: #555;
+            font-size: 1.05em;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Filter & Search Bar */
+        .controls-bar {
+            max-width: 1100px;
+            margin: 0 auto 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: white;
+            color: #1e3a8a;
+            border: 2px solid #1e3a8a;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .filter-btn.tab-ta1.active { background: #800000; border-color: #800000; }
+        .filter-btn.tab-ta2.active { background: #1e3a8a; border-color: #1e3a8a; }
+        .filter-btn.tab-ta3.active { background: #008f39; border-color: #008f39; }
+        .filter-btn.tab-ta4.active { background: #b88200; border-color: #b88200; }
+
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 16px;
+            font-size: 15px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #1e3a8a;
+        }
+
+        /* Main Revision Container */
+        .summary-container {
+            max-width: 1100px;
+            margin: 0 auto 60px auto;
+            padding: 0 20px;
+        }
+
+        /* Section Cards */
+        .summary-card {
+            background: white;
+            border-radius: 8px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .ta-1 { border-top: 6px solid #800000; }
+        .ta-2 { border-top: 6px solid #1e3a8a; }
+        .ta-3 { border-top: 6px solid #008f39; }
+        .ta-4 { border-top: 6px solid #dfaa2b; }
+
+        .section-badge {
+            display: inline-block;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .ta-1 .section-badge { background-color: #800000; }
+        .ta-2 .section-badge { background-color: #1e3a8a; }
+        .ta-3 .section-badge { background-color: #008f39; }
+        .ta-4 .section-badge { background-color: #b88200; }
+
+        .summary-card h2 {
+            margin: 0 0 12px 0;
+            font-size: 1.6em;
+            color: #222;
+        }
+
+        .summary-card h3 {
+            color: #1e3a8a;
+            margin: 24px 0 10px 0;
+            font-size: 1.15em;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 6px;
+        }
+
+        .summary-card p {
+            color: #444;
+            line-height: 1.6;
+            margin: 0 0 12px 0;
+        }
+
+        .summary-card ul {
+            color: #444;
+            line-height: 1.6;
+            margin: 8px 0 16px 0;
+            padding-left: 22px;
+        }
+
+        .summary-card li {
+            margin-bottom: 6px;
+        }
+
+        /* Responsive Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 14px 0 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14.5px;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+            line-height: 1.45;
+        }
+
+        th {
+            background-color: #f4f6f9;
+            color: #1e3a8a;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #fafafa;
+        }
+
+        /* Examiner's Tip Callout */
+        .examiner-tip {
+            background-color: #fff8e1;
+            border-left: 5px solid #dfaa2b;
+            padding: 14px 18px;
+            border-radius: 0 6px 6px 0;
+            margin-top: 20px;
+            color: #333;
+            line-height: 1.5;
+            font-size: 14.5px;
+        }
+
+        .examiner-tip strong {
+            color: #800000;
+        }
+
+        /* Two-column info boxes */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin: 14px 0;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #1e3a8a;
+            padding: 14px 16px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .info-box strong {
+            color: #1e3a8a;
+        }
+
+        #no-results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            color: #666;
+            font-size: 1.1em;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
+        </div>
+        
+        <div class="header-center">
+            <h1>Creative iMedia R093</h1>
+        </div>
+        
+        <div class="header-right">
+            <a href="javascript:history.back()" class="back-btn">&larr; Back to Unit</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="unit-header-container">
+            <div class="unit-subtitle">OCR Creative iMedia &bull; Studio Revision Pack</div>
+            <h1 class="unit-title">R093 Summary</h1>
+            <p class="unit-desc">Use the topic filters or search box below to revise all four Topic Areas, key definitions, planning documents, file formats and examiner tips.</p>
+        </div>
+
+        <!-- Filter Tabs & Search -->
+        <div class="controls-bar">
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterTopic('all', this)">All Topics (13)</button>
+                <button class="filter-btn tab-ta1" onclick="filterTopic('ta1', this)">TA1: Media Industry</button>
+                <button class="filter-btn tab-ta2" onclick="filterTopic('ta2', this)">TA2: Product Design</button>
+                <button class="filter-btn tab-ta3" onclick="filterTopic('ta3', this)">TA3: Pre-Production</button>
+                <button class="filter-btn tab-ta4" onclick="filterTopic('ta4', this)">TA4: Distribution</button>
+            </div>
+            <input type="text" id="searchInput" class="search-box" placeholder="Search keywords (e.g. BBFC, Lossy, Wireframe, Storyboard)..." oninput="applyFilters()">
+        </div>
+
+        <div class="summary-container">
+
+            <!-- ================= TOPIC AREA 1 ================= -->
+
+            <!-- 1.1 -->
+            <section class="summary-card ta-1" data-topic="ta1">
+                <div class="section-badge">Topic Area 1 &bull; Section 1.1</div>
+                <h2>Media Industry Sectors &amp; Products</h2>
+                
+                <h3>Traditional vs. New Media Sectors</h3>
+                <p>The media industry splits into <strong>Traditional Media</strong> (established broadcast/print) and <strong>New Media</strong> (digital/interactive). Today, both are merging through <strong>convergence</strong>—newspapers launch apps, TV moves to streaming, and radio stations film video podcasts.</p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Traditional Media</th>
+                                <th>New Media</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Film:</strong> Cinema releases, feature films, documentaries</td>
+                                <td><strong>Computer Games:</strong> Console, PC, and mobile gaming</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Television:</strong> Terrestrial, satellite, and cable TV</td>
+                                <td><strong>Interactive Media:</strong> Apps, kiosks, interactive TV, AR/VR</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Radio:</strong> AM/FM and DAB audio broadcasts</td>
+                                <td><strong>Internet:</strong> Websites, streaming, social media, blogs</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Print Publishing:</strong> Newspapers, magazines, books</td>
+                                <td><strong>Digital Publishing:</strong> eBooks, online magazines, news apps</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Products in the Media Industry (All 13)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Media Product</th>
+                                <th>What It Is</th>
+                                <th>Sectors Using It</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Video</strong></td><td>Moving footage (live-action films, vlogs, adverts)</td><td>Film, TV, Internet, Interactive</td></tr>
+                            <tr><td><strong>Audio</strong></td><td>Spoken word, podcasts, radio drama, soundscapes</td><td>Radio, Film, Games, Internet</td></tr>
+                            <tr><td><strong>Music</strong></td><td>Soundtracks, jingles, albums, streaming tracks</td><td>Radio, Film, TV, Games</td></tr>
+                            <tr><td><strong>Animation</strong></td><td>2D/3D moving illustrations, stop-motion, motion graphics</td><td>Film, TV, Games, Internet</td></tr>
+                            <tr><td><strong>Special Effects (SFX, VFX)</strong></td><td>SFX: practical on-set effects. VFX: digital/CGI effects</td><td>Film, TV, Computer Games</td></tr>
+                            <tr><td><strong>Digital Imaging &amp; Graphics</strong></td><td>Edited photos, logos, posters, banners, infographics</td><td>Print, Digital Publishing, Web</td></tr>
+                            <tr><td><strong>Social Media Platforms/Apps</strong></td><td>Interactive networks for sharing &amp; marketing content</td><td>Internet, Interactive Media</td></tr>
+                            <tr><td><strong>Digital Games</strong></td><td>Playable software across consoles, PCs, and mobiles</td><td>Computer Games, Interactive</td></tr>
+                            <tr><td><strong>Comics &amp; Graphic Novels</strong></td><td>Sequential illustrated storytelling (print or digital)</td><td>Print &amp; Digital Publishing</td></tr>
+                            <tr><td><strong>Websites</strong></td><td>Linked web pages accessed via browsers</td><td>Internet, Digital Publishing</td></tr>
+                            <tr><td><strong>Multimedia</strong></td><td>Combines text, audio, video, graphics &amp; interactivity</td><td>Interactive Media, Internet</td></tr>
+                            <tr><td><strong>eBooks</strong></td><td>Digital books read on e-readers, tablets, or phones</td><td>Digital Publishing</td></tr>
+                            <tr><td><strong>AR/VR</strong></td><td>Augmented Reality (overlays) &amp; Virtual Reality (immersive)</td><td>Games, Interactive, Film</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> The SAME PRODUCT is often used across MULTIPLE SECTORS. For example, digital imaging &amp; graphics appear on printed magazine covers, game box art, and website banners.
+                </div>
+            </section>
+
+            <!-- 1.2 -->
+            <section class="summary-card ta-1" data-topic="ta1">
+                <div class="section-badge">Topic Area 1 &bull; Section 1.2</div>
+                <h2>Job Roles in the Media Industry</h2>
+                <p>Focus on main responsibilities and when each role works—you do not need to memorise specific software skills.</p>
+
+                <h3>Creative, Technical &amp; Senior Roles</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Group</th>
+                                <th>Job Role</th>
+                                <th>Main Responsibilities</th>
+                                <th>Phase</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Creative</td><td><strong>Animator</strong></td><td>Creates 2D/3D moving characters and motion graphics</td><td>Prod / Post</td></tr>
+                            <tr><td>Creative</td><td><strong>Content Creator</strong></td><td>Produces digital posts, videos, and social content</td><td>All phases</td></tr>
+                            <tr><td>Creative</td><td><strong>Copy Writer</strong></td><td>Writes persuasive text, slogans, and advert copy</td><td>Pre / Prod</td></tr>
+                            <tr><td>Creative</td><td><strong>Graphic Designer</strong></td><td>Designs layouts, logos, branding, and posters</td><td>Pre / Prod</td></tr>
+                            <tr><td>Creative</td><td><strong>Illustrator/Artist</strong></td><td>Draws original artwork, concept art, and comics</td><td>Pre / Prod</td></tr>
+                            <tr><td>Creative</td><td><strong>Photographer</strong></td><td>Captures still images in a studio or on location</td><td>Production</td></tr>
+                            <tr><td>Creative</td><td><strong>Script Writer</strong></td><td>Writes storylines, dialogue, and scene directions</td><td>Pre-prod</td></tr>
+                            <tr><td>Creative</td><td><strong>Web Designer</strong></td><td>Designs website look, layout, colours, and UX</td><td>Pre / Prod</td></tr>
+                            <tr><td>Technical</td><td><strong>Camera Operator</strong></td><td>Operates cameras to capture required shots</td><td>Production</td></tr>
+                            <tr><td>Technical</td><td><strong>Games Programmer</strong></td><td>Codes game mechanics, physics, AI, and systems</td><td>Production</td></tr>
+                            <tr><td>Technical</td><td><strong>Sound Editor</strong></td><td>Edits, cleans, and mixes audio, music, and SFX</td><td>Post-prod</td></tr>
+                            <tr><td>Technical</td><td><strong>Audio Technician</strong></td><td>Sets up mics and records live sound on set</td><td>Production</td></tr>
+                            <tr><td>Technical</td><td><strong>Video Editor</strong></td><td>Cuts footage, assembles scenes, adds transitions</td><td>Post-prod</td></tr>
+                            <tr><td>Technical</td><td><strong>Web Developer</strong></td><td>Codes websites and databases so they function</td><td>Production</td></tr>
+                            <tr><td>Senior</td><td><strong>Campaign Manager</strong></td><td>Plans and oversees marketing &amp; promo campaigns</td><td>All phases</td></tr>
+                            <tr><td>Senior</td><td><strong>Creative Director</strong></td><td>Sets and protects the overall creative vision</td><td>All phases</td></tr>
+                            <tr><td>Senior</td><td><strong>Director</strong></td><td>Leads cast and crew creatively to realise the script</td><td>All phases</td></tr>
+                            <tr><td>Senior</td><td><strong>Editor</strong></td><td>Manages editorial content or oversees final cut</td><td>All phases</td></tr>
+                            <tr><td>Senior</td><td><strong>Production Manager</strong></td><td>Controls budgets, schedules, logistics, and crew</td><td>All phases</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Production Phases &amp; Project Scale</h3>
+                <ul>
+                    <li><strong>Phase-Specific vs. Multi-Phase:</strong> Some roles work mainly in one phase (e.g. script writer in pre-production, camera operator in production, video editor in post-production), while senior roles span all three phases.</li>
+                    <li><strong>Size &amp; Scale:</strong> Big productions hire specialists for every role; small indie teams or solo creators perform multiple roles to save budget.</li>
+                </ul>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Don't mix up <strong>WEB DESIGNER</strong> (plans how the site looks — Creative) with <strong>WEB DEVELOPER</strong> (writes the code — Technical).
+                </div>
+            </section>
+
+            <!-- ================= TOPIC AREA 2 ================= -->
+
+            <!-- 2.1 -->
+            <section class="summary-card ta-2" data-topic="ta2">
+                <div class="section-badge">Topic Area 2 &bull; Section 2.1</div>
+                <h2>Style, Content &amp; Layout Linked to Purpose</h2>
+                <p>Every media product has a core purpose—and many combine a primary and secondary purpose (e.g. an educational kids' show both educates and entertains).</p>
+
+                <h3>The 5 Purposes of Media Products (A-E-E-I-I)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Purpose</th>
+                                <th>What It Aims To Do</th>
+                                <th>Real-World Examples</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Advertise / Promote</strong></td><td>Persuade audiences to buy a product, service, or brand</td><td>TV commercials, movie posters, sponsored posts</td></tr>
+                            <tr><td><strong>Educate</strong></td><td>Teach new knowledge, facts, or skills clearly</td><td>Revision websites, documentaries, textbooks</td></tr>
+                            <tr><td><strong>Entertain</strong></td><td>Provide enjoyment, escapism, thrills, or humour</td><td>Video games, comedy films, comics, music videos</td></tr>
+                            <tr><td><strong>Inform</strong></td><td>Give factual, up-to-date, unbiased information</td><td>News broadcasts, weather apps, charity leaflets</td></tr>
+                            <tr><td><strong>Influence</strong></td><td>Change people's opinions, attitudes, or behaviour</td><td>Anti-smoking campaigns, political broadcasts</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Adapting Style, Content &amp; Layout to Purpose</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Design Element</th>
+                                <th>How Designers Adapt It</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Colour</strong></td><td>Bright, vibrant colours grab attention in adverts; calm blues/greens build trust in informative health leaflets; dark reds/blacks create tension in horror.</td></tr>
+                            <tr><td><strong>Conventions of Genre</strong></td><td>Audiences expect familiar rules: news shows use a studio desk and ticker; sci-fi games use futuristic HUDs and neon typography.</td></tr>
+                            <tr><td><strong>Formal / Informal Language</strong></td><td>Formal: used to inform or educate (no slang, full sentences). Informal: used to entertain or advertise to teens (chatty, contractions, slang).</td></tr>
+                            <tr><td><strong>Tone of Language</strong></td><td>Emotional attitude—urgent and serious for a charity appeal (influence), upbeat for a theme park advert (promote), neutral for news (inform).</td></tr>
+                            <tr><td><strong>Positioning of Elements</strong></td><td>Key details (price, logo, call-to-action) sit prominently at the top or centre using visual hierarchy so eyes land on them first.</td></tr>
+                            <tr><td><strong>Visual Representation</strong></td><td>Cartoons simplify complex ideas for education or kids; gritty photography makes news or hard-hitting influence campaigns feel authentic.</td></tr>
+                            <tr><td><strong>Audio Representation</strong></td><td>Upbeat pop makes adverts energetic; a clear voiceover aids education; dramatic orchestral scores heighten emotion in entertainment.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Always name a <strong>SPECIFIC DESIGN ELEMENT</strong> (e.g. bold red headline + informal tone) and explain <strong>HOW IT ACHIEVES THE PURPOSE</strong> (e.g. creates urgency to buy).
+                </div>
+            </section>
+
+            <!-- 2.2 -->
+            <section class="summary-card ta-2" data-topic="ta2">
+                <div class="section-badge">Topic Area 2 &bull; Section 2.2</div>
+                <h2>Client Requirements &amp; Brief Formats</h2>
+                <p>A client brief sets out what the client wants and creates <strong>constraints</strong> (limits you must follow, such as tight timescales, mandatory logos, or brand ethos).</p>
+
+                <h3>Key Requirements Inside a Client Brief</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Requirement</th>
+                                <th>What It Tells the Producer</th>
+                                <th>Example Keyword</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Type of Product</strong></td><td>The exact media format required</td><td>"A 30-second radio advert"</td></tr>
+                            <tr><td><strong>Purpose</strong></td><td>What the product must achieve</td><td>"To promote our summer festival"</td></tr>
+                            <tr><td><strong>Audience</strong></td><td>Who the product is aimed at</td><td>"16–24 year old music fans"</td></tr>
+                            <tr><td><strong>Client Ethos</strong></td><td>The company's core values and brand identity</td><td>"Eco-friendly, inclusive, family-run"</td></tr>
+                            <tr><td><strong>Content</strong></td><td>Mandatory text, logos, images, or info to include</td><td>"Must include logo, date &amp; QR code"</td></tr>
+                            <tr><td><strong>Genre</strong></td><td>The category or style of the media product</td><td>"Action-adventure", "Documentary"</td></tr>
+                            <tr><td><strong>Style</strong></td><td>The visual/audio look and feel</td><td>"Minimalist, retro 80s neon"</td></tr>
+                            <tr><td><strong>Theme</strong></td><td>The central idea or recurring motif</td><td>"Sustainability", "Space exploration"</td></tr>
+                            <tr><td><strong>Timescales</strong></td><td>Deadlines, launch dates, and milestones</td><td>"Final export due in 6 weeks"</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>The 6 Client Brief Formats</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Brief Format</th>
+                                <th>How It Works</th>
+                                <th>Advantage / Limitation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Formal</strong></td><td>Strict, structured document with fixed rules</td><td>Clear expectations, but limits creative freedom</td></tr>
+                            <tr><td><strong>Informal</strong></td><td>Relaxed, casual outline (quick chat or email)</td><td>High creative freedom, but risk of confusion</td></tr>
+                            <tr><td><strong>Written</strong></td><td>Provided as a printed or digital document</td><td>Permanent record to refer back to</td></tr>
+                            <tr><td><strong>Meeting / Discussion</strong></td><td>Face-to-face or video call conversation</td><td>Instant Q&amp;A; needs written notes taken</td></tr>
+                            <tr><td><strong>Negotiated</strong></td><td>Client and producer agree terms together</td><td>Realistic timescales and mutual agreement</td></tr>
+                            <tr><td><strong>Commission</strong></td><td>Client hires a company to make a product</td><td>Tied to a formal contract and agreed fee</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Always <strong>HIGHLIGHT KEYWORDS</strong> in the exam's client brief (e.g. "eco-friendly", "6 weeks") and link your planning decisions directly back to them.
+                </div>
+            </section>
+
+            <!-- 2.3 -->
+            <section class="summary-card ta-2" data-topic="ta2">
+                <div class="section-badge">Topic Area 2 &bull; Section 2.3</div>
+                <h2>Audience Demographics &amp; Segmentation</h2>
+                
+                <h3>Why Segment an Audience?</h3>
+                <p>Audience segmentation splits the general public into smaller groups with shared traits. This makes products more relevant, avoids wasting marketing budget on the wrong people, and helps spot gaps in the market.</p>
+
+                <h3>The 8 Categories of Segmentation (A-G-O-I-E-L-I-L)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Example Groupings</th>
+                                <th>How It Influences Design &amp; Production</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Age</strong></td><td>Children (0–11), Teens (12–17), Young Adults (18–25), Retirees (65+)</td><td>Font size (larger for older readers), slang vs. formal tone, bright colours for kids, platform choice (TikTok vs. print).</td></tr>
+                            <tr><td><strong>Gender</strong></td><td>Male, female, non-binary, all genders</td><td>Choice of models/characters, colour palettes, imagery, and avoiding outdated stereotypes.</td></tr>
+                            <tr><td><strong>Occupation</strong></td><td>Students, office workers, tradespeople, executives</td><td>Specialist jargon, release timing (commuter podcasts), and relatable workplace imagery.</td></tr>
+                            <tr><td><strong>Income</strong></td><td>Low, middle, high disposable income</td><td>Luxury minimalist branding for high earners; bold "Value / 50% Off" tags for budget-conscious buyers.</td></tr>
+                            <tr><td><strong>Education</strong></td><td>Primary, GCSE, A-Level, university degree</td><td>Reading age, vocabulary complexity, depth of detail, and balance of text vs. visuals.</td></tr>
+                            <tr><td><strong>Location</strong></td><td>Local, regional, national, international, urban vs. rural</td><td>Language/translation, local landmarks, regional accents, cultural references, and local event info.</td></tr>
+                            <tr><td><strong>Interests</strong></td><td>Gaming, football, fashion, baking, sci-fi, travel</td><td>Niche content, genre conventions, specialist magazines, and targeted social media ads.</td></tr>
+                            <tr><td><strong>Lifestyle</strong></td><td>Active/fitness, eco-conscious, family-focused</td><td>Product ethos, aspirational imagery (e.g. outdoor adventure photos), and brand messaging.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Never say a product is "targeted at everyone"! Always pick 2–3 specific categories (e.g. <strong>AGE: 16–24, INTERESTS: SKATEBOARDING</strong>) and link them directly to design choices.
+                </div>
+            </section>
+
+            <!-- 2.4 -->
+            <section class="summary-card ta-2" data-topic="ta2">
+                <div class="section-badge">Topic Area 2 &bull; Section 2.4</div>
+                <h2>Research Methods, Sources &amp; Types of Data</h2>
+
+                <h3>Primary Research (Fresh Data You Collect Yourself)</h3>
+                <p><strong>Overall:</strong> Specific to your product and up-to-date, but takes time, effort, and money to collect.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Method</th>
+                                <th>Advantages</th>
+                                <th>Disadvantages</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Focus Groups</strong></td><td>Rich, detailed opinions; discussion sparks new ideas</td><td>Expensive; loud voices can dominate quieter people</td></tr>
+                            <tr><td><strong>Interviews</strong></td><td>In-depth 1-to-1 answers; can ask follow-up questions</td><td>Time-consuming; small sample size; interviewer bias</td></tr>
+                            <tr><td><strong>Online Surveys</strong></td><td>Cheap, fast, global reach; auto-generates charts</td><td>Excludes non-internet users; people may rush answers</td></tr>
+                            <tr><td><strong>Questionnaires</strong></td><td>Easy to hand out in person; consistent questions</td><td>Low return rate; cannot clarify confusing questions</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Secondary Research (Existing Data Collected by Others)</h3>
+                <p><strong>Overall:</strong> Quick, cheap, and provides huge background info, but may be outdated, biased, or not specific.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Source</th>
+                                <th>Advantages</th>
+                                <th>Disadvantages</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Books &amp; Journals</strong></td><td>Peer-reviewed, reliable, deep expert knowledge</td><td>Can become outdated quickly; can be expensive</td></tr>
+                            <tr><td><strong>Internet Sites</strong></td><td>Instant, free, massive variety of up-to-date info</td><td>Anyone can publish—high risk of fake news or bias</td></tr>
+                            <tr><td><strong>Magazines &amp; Newspapers</strong></td><td>Great for current trends, competitor ads, and reviews</td><td>Often biased towards a specific political/brand angle</td></tr>
+                            <tr><td><strong>Television</strong></td><td>Visual &amp; audio examples of trends and adverts</td><td>Hard to verify sources quickly; slow to watch</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Qualitative vs. Quantitative Data</h3>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <strong>Qualitative (Quality):</strong> Descriptive opinions, feelings, and reasons (e.g. interview quotes). Explains <em>why</em>, but harder to chart.
+                    </div>
+                    <div class="info-box">
+                        <strong>Quantitative (Quantity):</strong> Numbers, stats, and percentages (e.g. "78% prefer dark mode"). Easy to graph, but doesn't explain <em>why</em>.
+                    </div>
+                </div>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Strong research combines BOTH: use an online survey for <strong>QUANTITATIVE</strong> stats, then a focus group for <strong>QUALITATIVE</strong> reasons behind those numbers!
+                </div>
+            </section>
+
+            <!-- 2.5 -->
+            <section class="summary-card ta-2" data-topic="ta2">
+                <div class="section-badge">Topic Area 2 &bull; Section 2.5</div>
+                <h2>Media Codes: Meaning, Impact &amp; Engagement</h2>
+                <p>Media codes are the tools producers combine to convey meaning, create impact, and engage audiences.</p>
+
+                <h3>Technical, Symbolic &amp; Written Codes</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code Type</th>
+                                <th>Element</th>
+                                <th>How It Creates Meaning, Impact &amp; Engagement</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Technical</td><td><strong>Camera Techniques</strong> (angles, shots, movement)</td><td>Angles: Low = powerful; high = weak/vulnerable. Shots: Close-up = emotion; wide = setting. Movement: Handheld = chaotic realism; tracking = follows action.</td></tr>
+                            <tr><td>Technical</td><td><strong>Lighting</strong> (intensity, position)</td><td>High-key (bright): happy, safe (comedies). Low-key (dark): mystery, danger, horror. Position: Backlighting = silhouettes; under-lighting = eerie.</td></tr>
+                            <tr><td>Technical</td><td><strong>Audio</strong> (dialogue, music, silence, SFX, vocal intonation)</td><td>Music genre: sets mood (synth = sci-fi). Silence: builds tension before a jump-scare. SFX: adds realism. Vocal intonation: pitch/tone shows sarcasm or fear.</td></tr>
+                            <tr><td>Technical</td><td><strong>Transitions &amp; Movement</strong></td><td>Fast cuts = high energy/action; slow dissolves = passing time; fades to black = finality. Movement guides the viewer's eye.</td></tr>
+                            <tr><td>Technical</td><td><strong>Animations &amp; Interactivity</strong></td><td>Animations bring graphics to life and explain concepts; interactivity (buttons, menus, choices) keeps users actively engaged.</td></tr>
+                            <tr><td>Symbolic</td><td><strong>Colour</strong></td><td>Triggers instant emotion: Red = danger/love; Blue = calm/trust; Green = nature/envy; Black = mystery/luxury; Yellow = energy/warning.</td></tr>
+                            <tr><td>Symbolic</td><td><strong>Mise-en-scène</strong></td><td>"Everything in the frame": costumes, props, hair/makeup, setting, and body language/facial expressions tell the story visually.</td></tr>
+                            <tr><td>Symbolic</td><td><strong>Graphics</strong></td><td>Icons, logos, borders, and illustrations reinforce brand identity and make information quick to scan.</td></tr>
+                            <tr><td>Written</td><td><strong>Typography</strong> (font types, size, emphasis)</td><td>Serif: traditional/formal; Sans-serif: modern/clean; Display: playful or horror. Size = hierarchy; bold, italics, ALL CAPS add emphasis.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Combining Content &amp; Codes</h3>
+                <p>Codes work best together: a horror trailer combines <strong>low-key lighting</strong> (technical), <strong>red blood-splatter typography</strong> (written/symbolic), a <strong>close-up of a terrified face</strong> (mise-en-scène), and <strong>sudden silence before a bang</strong> (audio).</p>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Always use <strong>CODE &rarr; EFFECT &rarr; AUDIENCE</strong>: "Low-key lighting (Code) creates deep shadows and dread (Effect), making horror fans feel tense and hooked (Audience)."
+                </div>
+            </section>
+
+            <!-- ================= TOPIC AREA 3 ================= -->
+
+            <!-- 3.1 -->
+            <section class="summary-card ta-3" data-topic="ta3">
+                <div class="section-badge">Topic Area 3 &bull; Section 3.1</div>
+                <h2>Work Planning</h2>
+
+                <h3>Purpose &amp; Advantages of Workplans</h3>
+                <p>A workplan (often a Gantt chart or schedule table) maps out every step needed to finish a project on time and on budget. It keeps individuals organised and coordinates large teams so everyone knows their tasks and deadlines.</p>
+                <ul>
+                    <li>Prevents missed deadlines by tracking progress against clear checkpoints.</li>
+                    <li>Avoids resource clashes (e.g. two crews booking the same camera on the same day).</li>
+                    <li>Builds in backup time so illness, bad weather, or tech crashes don't derail the launch.</li>
+                </ul>
+
+                <h3>Components of a Workplan</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Role in Work Planning</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Phases</strong></td><td>The 3 stages: Pre-production (plan), Production (make), Post-production (edit/export)</td><td>Pre: Wks 1–2; Prod: Wks 3–4; Post: Wk 5</td></tr>
+                            <tr><td><strong>Tasks</strong></td><td>Main, overarching pieces of work in each phase</td><td>"Create pre-production docs", "Film scenes"</td></tr>
+                            <tr><td><strong>Activities</strong></td><td>Smaller, specific steps inside each task</td><td>"Write script", "Draw storyboard", "Book cast"</td></tr>
+                            <tr><td><strong>Workflow</strong></td><td>The logical order tasks must happen in (dependencies)</td><td>Finish script before filming can start</td></tr>
+                            <tr><td><strong>Timescales</strong></td><td>How long each task/activity takes (start/end dates)</td><td>"Filming: 3 days (Mon 4th – Wed 6th)"</td></tr>
+                            <tr><td><strong>Milestones</strong></td><td>Key checkpoints/deadlines where work is signed off</td><td>"Client approves final storyboard – Fri 1st"</td></tr>
+                            <tr><td><strong>Contingencies</strong></td><td>Extra buffer time &amp; backup plans if things go wrong</td><td>"+2 spare days for bad weather or illness"</td></tr>
+                            <tr><td><strong>Resources</strong></td><td>Hardware (cameras, PCs), Software (Photoshop), People (crew, actors, editors)</td><td>"2x DSLR cameras, Premiere Pro, 1x Editor"</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Asked "How could this workplan be improved?" Look for what's missing—usually <strong>CONTINGENCY TIME</strong>, <strong>MILESTONES</strong>, or specific <strong>RESOURCES (HARDWARE/SOFTWARE/PEOPLE)</strong>!
+                </div>
+            </section>
+
+            <!-- 3.2 -->
+            <section class="summary-card ta-3" data-topic="ta3">
+                <div class="section-badge">Topic Area 3 &bull; Section 3.2</div>
+                <h2>Documents Supporting Ideas Generation</h2>
+                <p>Used at the very start of pre-production to brainstorm ideas and agree on a creative direction before detailed design begins.</p>
+
+                <h3>Mind Maps vs. Mood Boards</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Mind Map (Digital or Hand-Drawn)</th>
+                                <th>Mood Board (Digital or Physical)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Purpose</strong></td><td>Quickly generate, organise, and link ideas around a central theme.</td><td>Establish the look, feel, and vibe of a product (NOT a layout!).</td></tr>
+                            <tr><td><strong>Components &amp; Conventions</strong></td><td>Central node (main topic), main branches, sub-nodes, keywords, icons, colour-coding.</td><td>Collage of images, colour swatches, font samples, textures, fabrics (physical), keywords, audio/video (digital).</td></tr>
+                            <tr><td><strong>Hardware &amp; Software</strong></td><td>Hand: Paper, pens. Digital: PC/tablet + mind-mapping software (MindMeister, XMind).</td><td>Physical: Pinboard, glue, magazines, fabric. Digital: PC/tablet + graphics software (Photoshop, Canva).</td></tr>
+                            <tr><td><strong>Users</strong></td><td>Creative director, script writer, graphic designer, client.</td><td>Graphic designer, illustrator, web designer, costume designer, client.</td></tr>
+                            <tr><td><strong>When Used</strong></td><td>Start of a project to explore themes, plots, or website sections.</td><td>When deciding visual style, colour palettes, and brand identity.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Making Them Effective &amp; Digital vs. Physical</h3>
+                <ul>
+                    <li><strong>Effective Mind Map:</strong> Clear central node, logical branches, short punchy keywords (not paragraphs), colour-coded categories, and neat spacing.</li>
+                    <li><strong>Effective Mood Board:</strong> Consistent visual theme, includes colour swatches and font examples, plus brief annotations explaining why items were chosen.</li>
+                    <li><strong>Digital vs. Physical:</strong> Digital is easy to edit, duplicate, and email remotely (and supports video/audio). Physical lets clients touch real paper stocks and fabrics.</li>
+                </ul>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> A <strong>MOOD BOARD</strong> does NOT show where text and images sit on a final poster—it is purely for vibe and inspiration. Use a <strong>Visualisation Diagram</strong> for layout!
+                </div>
+            </section>
+
+            <!-- 3.3 -->
+            <section class="summary-card ta-3" data-topic="ta3">
+                <div class="section-badge">Topic Area 3 &bull; Section 3.3</div>
+                <h2>Documents Used to Design &amp; Plan Products</h2>
+                <p>You won't draw these from scratch in the exam, but you must know their purpose, components, users, tools, and how to improve a weak example.</p>
+
+                <h3>The 6 Design &amp; Planning Documents</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th>Purpose &amp; Best Use</th>
+                                <th>Must-Have Components</th>
+                                <th>Users &amp; Tools</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Asset Log</strong></td><td>Tracks every media file/asset used in a project</td><td>Filename, description, source/URL, file format, copyright/permissions</td><td>Users: Prod manager, editors.<br>Tools: Spreadsheets</td></tr>
+                            <tr><td><strong>Flow Chart</strong></td><td>Maps step-by-step paths, choices, and logic (apps, games)</td><td>Start/End ovals, process boxes, decision diamonds (Yes/No), arrows</td><td>Users: Games/web devs.<br>Tools: Diagram software</td></tr>
+                            <tr><td><strong>Script</strong></td><td>Plans dialogue, action, and audio (film, TV, radio, games)</td><td>Scene headings (INT/EXT), character names, dialogue, stage/audio cues</td><td>Users: Director, actors, crew.<br>Tools: Script/word software</td></tr>
+                            <tr><td><strong>Storyboard</strong></td><td>Visual plan of moving scenes over time (video, animation)</td><td>Drawing panels, scene numbers, timings, camera angles/movement, SFX, transitions</td><td>Users: Director, camera op, animator.<br>Tools: Paper or storyboard software</td></tr>
+                            <tr><td><strong>Visualisation Diagram</strong></td><td>Rough layout sketch of a static product (poster, magazine)</td><td>Layout sketch, image/logo/text placement, annotations of colours &amp; fonts</td><td>Users: Graphic designer, client.<br>Tools: Paper/pen, DTP software</td></tr>
+                            <tr><td><strong>Wireframe Layout</strong></td><td>Structural blueprint of a website or app screen</td><td>Placeholder boxes (X for images), nav bar, buttons, links, hierarchy</td><td>Users: Web designer/dev, client.<br>Tools: Figma, Balsamiq</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>How to Improve Weak Planning Documents</h3>
+                <ul>
+                    <li><strong>Weak Storyboard?</strong> Add missing timings, camera angles/movement, audio/SFX, and transitions.</li>
+                    <li><strong>Weak Visualisation Diagram?</strong> Add clear annotations specifying exact fonts, colours, and image details.</li>
+                    <li><strong>Weak Wireframe?</strong> Label all navigation links and interactive buttons; remove distracting colours/photos.</li>
+                </ul>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Match document to product: <strong>POSTER</strong> = Visualisation Diagram &bull; <strong>WEBSITE/APP</strong> = Wireframe &bull; <strong>VIDEO</strong> = Storyboard &bull; <strong>GAME CHOICES</strong> = Flow Chart.
+                </div>
+            </section>
+
+            <!-- 3.4 -->
+            <section class="summary-card ta-3" data-topic="ta3">
+                <div class="section-badge">Topic Area 3 &bull; Section 3.4</div>
+                <h2>Legal Issues, Regulation &amp; Health and Safety</h2>
+                <p><em>Note: You do not need to memorise specific Act names in R093—focus on how producers comply!</em></p>
+
+                <h3>3.4.1 Protecting Individuals</h3>
+                <ul>
+                    <li><strong>Privacy &amp; Permissions:</strong> Filming in public places is generally allowed, but you need permission on private property and model release forms for publishing/commercial use. Never cross into harassment or invasion of privacy.</li>
+                    <li><strong>Defamation:</strong> False statements damaging someone's reputation. <strong>Libel</strong> = written/published (Libel = Letters). <strong>Slander</strong> = spoken (Slander = Spoken).</li>
+                    <li><strong>Data Protection:</strong> Collect personal data with consent, store it securely, keep it accurate, and only use it for the stated purpose. Inaccurate personal info harms individuals and causes fines/lawsuits.</li>
+                </ul>
+
+                <h3>3.4.2 Intellectual Property (IP) Rights</h3>
+                <ul>
+                    <li><strong>Protecting IP:</strong> Protects creations of the mind: Copyright (automatic on creative work), Ideas, Patents (inventions), and Trademarks (logos/brand names).</li>
+                    <li><strong>Using Copyrighted Work Legally:</strong> Get written permission, pay fees/licences, use Creative Commons licences, or rely on fair dealing (news, review, parody). Watch for watermarks &amp; symbols.</li>
+                    <li><strong>Breaking IP Rules:</strong> Heavy fines, lawsuits, forced takedown/re-editing, and ruined reputation.</li>
+                </ul>
+
+                <h3>3.4.3 Regulation, Certification &amp; Classification</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Body</th>
+                                <th>Covers</th>
+                                <th>Role &amp; Classification Examples</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>ASA</strong></td><td>Adverts (TV, print, web)</td><td>Advertising Standards Authority—ensures ads are legal, decent, honest, truthful; bans misleading ads.</td></tr>
+                            <tr><td><strong>Ofcom</strong></td><td>TV, radio, on-demand</td><td>Office of Communications—protects viewers/listeners from harm/offence (e.g. 9pm watershed).</td></tr>
+                            <tr><td><strong>BBFC</strong></td><td>Films &amp; videos</td><td>British Board of Film Classification—age ratings: U, PG, 12A/12, 15, 18.</td></tr>
+                            <tr><td><strong>PEGI</strong></td><td>Video games</td><td>Pan European Game Information—age ratings: 3, 7, 12, 16, 18 + content descriptors (violence, gambling).</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>3.4.4 Health &amp; Safety</h3>
+                <ul>
+                    <li><strong>Common Hazards &amp; Mitigation:</strong> Trailing cables (tape down) &bull; Heavy lights (safety chains/trained crew) &bull; Heights (harnesses) &bull; Weather (waterproof gear) &bull; Computers (ergonomic chairs, screen breaks for RSI/eye strain).</li>
+                    <li><strong>Risk Assessment:</strong> Lists hazards, who could be harmed, risk level, and actions to reduce danger.</li>
+                    <li><strong>Location Recce:</strong> Visiting a site before shoot day to check safety, power, lighting, noise, and access.</li>
+                </ul>
+            </section>
+
+            <!-- ================= TOPIC AREA 4 ================= -->
+
+            <!-- 4.1 -->
+            <section class="summary-card ta-4" data-topic="ta4">
+                <div class="section-badge">Topic Area 4 &bull; Section 4.1</div>
+                <h2>Distribution Platforms &amp; Media</h2>
+                <p>Distribution is how your finished product reaches the user. Choosing the right platform depends on target audience, budget, and product type.</p>
+
+                <h3>How Media Reaches Audiences</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Category &amp; Types</th>
+                                <th>Advantages</th>
+                                <th>Disadvantages</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Online</strong><br>&bull; Apps<br>&bull; Multimedia<br>&bull; Web</td>
+                                <td>Global 24/7 reach; instant updates; interactive; low distribution cost (no printing/shipping).</td>
+                                <td>Needs internet &amp; good bandwidth; requires small compressed files for fast loading; browser compatibility issues.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Physical Platforms</strong><br>&bull; Computer<br>&bull; Interactive TV<br>&bull; Kiosks<br>&bull; Mobile devices</td>
+                                <td>PC/TV: Large high-res screens &amp; power. Mobiles: Portable, touch/GPS. Kiosks: Ideal for public spaces (museums, malls).</td>
+                                <td>Many different screen sizes &amp; aspect ratios; mobiles have limited battery/storage; kiosks are costly to install and maintain.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Physical Media</strong><br>&bull; CD/DVD<br>&bull; Memory stick<br>&bull; Paper-based</td>
+                                <td>No internet needed; tactile/collectible; large uncompressed files fit easily on discs/USBs.</td>
+                                <td>Expensive to print/manufacture and ship; cannot update once printed; easily lost or damaged; environmental waste.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>How Platforms Affect File Format Selection</h3>
+                <ul>
+                    <li><strong>Web &amp; Mobile Apps:</strong> Use compressed, lightweight formats (JPEG/PNG at 72 PPI, MP4 video, MP3 audio) for fast loading and low mobile data use.</li>
+                    <li><strong>Paper-Based Print:</strong> Use high-resolution (300 DPI) or vector files (PDF, TIFF, SVG) so prints stay razor-sharp.</li>
+                    <li><strong>Kiosks &amp; Interactive TV:</strong> Play looping HD/4K video (MP4/MOV) stored locally, so larger file sizes are fine without internet buffering.</li>
+                </ul>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Always check the <strong>PLATFORM</strong> in the question! For a website, justify formats using <strong>FAST LOADING &amp; SMALL FILE SIZE</strong>. For print, justify using <strong>300 DPI CLARITY</strong>.
+                </div>
+            </section>
+
+            <!-- 4.2 -->
+            <section class="summary-card ta-4" data-topic="ta4">
+                <div class="section-badge">Topic Area 4 &bull; Section 4.2</div>
+                <h2>Properties &amp; Formats of Media Files</h2>
+
+                <h3>4.2.1 Static Image Files</h3>
+                <ul>
+                    <li><strong>DPI / PPI Resolution:</strong> Dots/Pixels Per Inch. <strong>72 PPI</strong> = screens/web (small files). <strong>300 DPI</strong> = print (crisp detail).</li>
+                    <li><strong>Pixel Dimensions:</strong> Width &times; Height in pixels (e.g. 1920 &times; 1080). More pixels = sharper image, bigger file size.</li>
+                    <li><strong>Raster / Bitmap (pixels):</strong> Best for photos (JPEG, PNG, GIF, TIFF, BMP). Limitation: pixelates when enlarged.</li>
+                    <li><strong>Vector (maths/paths):</strong> Best for logos &amp; icons (SVG, AI, EPS). Advantage: scales to any size with zero quality loss.</li>
+                </ul>
+
+                <h3>4.2.2 Audio Files</h3>
+                <ul>
+                    <li><strong>Sample Rate (Hz/kHz):</strong> Audio snapshots taken per second (e.g. 44.1 kHz). Higher = clearer sound, bigger file.</li>
+                    <li><strong>Bit Depth:</strong> Detail stored per sample (16-bit vs. 24-bit). Higher = richer dynamic range, bigger file.</li>
+                    <li><strong>Formats:</strong> Uncompressed (WAV, AIFF — studio quality, huge) vs. Compressed (MP3, AAC — lossy, tiny; FLAC — lossless).</li>
+                </ul>
+
+                <h3>4.2.3 Moving Image Files</h3>
+                <ul>
+                    <li><strong>Frame Rate (fps):</strong> Frames per second. 24 fps = cinematic; 30 fps = TV/online; 60 fps = smooth gaming/sports (bigger files).</li>
+                    <li><strong>Resolution Ladder:</strong> SD &rarr; HD (720p/1080p) &rarr; UHD/4K &rarr; 8K (sharpest, massive files).</li>
+                    <li><strong>Formats:</strong> Animation (GIF, SVG, MP4) &bull; Video (MP4, MOV, AVI, WMV — MP4 is compressed/universal; AVI/MOV can be uncompressed).</li>
+                </ul>
+
+                <h3>4.2.4 File Compression (Lossy vs. Lossless)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>How It Works</th>
+                                <th>Quality &amp; Size</th>
+                                <th>Best Used For</th>
+                                <th>Examples</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Lossy</strong></td>
+                                <td>Permanently deletes unnecessary data</td>
+                                <td>Much smaller file; slight quality drop</td>
+                                <td>Websites, streaming, social media, apps</td>
+                                <td>JPEG, MP3, MP4</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Lossless</strong></td>
+                                <td>Packs data tighter with zero data lost</td>
+                                <td>Original quality kept; larger than lossy</td>
+                                <td>Editing masters, archiving, logos</td>
+                                <td>PNG, FLAC, TIFF</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="examiner-tip">
+                    <strong>EXAMINER'S TIP:</strong> Always link format to <strong>CONTEXT</strong>! Need transparency for a web logo? Choose <strong>PNG (lossless)</strong> or <strong>SVG (vector)</strong>. Exporting a 1-hour podcast for mobile? Choose <strong>MP3 (lossy)</strong> for small file size!
+                </div>
+            </section>
+
+            <div id="no-results">No revision sections matched your search. Try another keyword!</div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Delta Serlby Park - Computing &amp; Business Department
+    </footer>
+
+    <script>
+        let currentTopic = 'all';
+
+        function filterTopic(topic, btn) {
+            currentTopic = topic;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.summary-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const matchesTopic = (currentTopic === 'all' || card.dataset.topic === currentTopic);
+                const matchesSearch = (query === '' || card.innerText.toLowerCase().includes(query));
+
+                if (matchesTopic && matchesSearch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('no-results').style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>
