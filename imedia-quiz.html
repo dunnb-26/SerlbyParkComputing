@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit R093: Creative iMedia - Knowledge Quiz</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase 10.8.0 Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* Low-specificity fallbacks for standalone preview (will not override style.css when deployed) */
+        :where(body) {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        :where(header) {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        :where(.header-left img) {
+            height: 50px;
+            width: auto;
+            display: block;
+            border-radius: 4px;
+            background: white;
+            padding: 2px;
+        }
+        :where(.header-center h1) {
+            margin: 0;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+        :where(.back-btn) {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 14px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        :where(.back-btn:hover) {
+            background: rgba(255, 255, 255, 0.28);
+        }
+        :where(footer) {
+            text-align: center;
+            padding: 20px;
+            background-color: #1e3a8a;
+            color: white;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+
+        /* Exact Delta Serlby Park Template Classes */
+        .task-container { max-width: 900px; margin: 30px auto; padding: 20px; }
+        .task-card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); page-break-inside: avoid !important; break-inside: avoid !important; transition: all 0.3s ease; }
+        .task-prep { border-top: 6px solid #607d8b; }
+        .task-navy { border-top: 6px solid #1e3a8a; }
+        .task-card h2 { margin-top: 0; color: #333; }
+        .task-prep h2 { color: #607d8b; }
+        .task-navy h2 { color: #1e3a8a; }
+        .instruction-box { background-color: #f8f9fa; padding: 15px; border-radius: 0 4px 4px 0; font-size: 16px; line-height: 1.5; margin-bottom: 20px; border-left: 4px solid #607d8b; }
+        .task-navy .instruction-box { border-left-color: #1e3a8a; }
+        .center-text { text-align: center; }
+        .question-wrapper { margin-bottom: 25px; padding-bottom: 18px; border-bottom: 1px solid #eee; page-break-inside: avoid !important; break-inside: avoid !important; }
+        .question-wrapper:last-of-type { border-bottom: none; }
+        .question-label { display: block; font-size: 16px; margin-bottom: 10px; color: #333; font-weight: bold; line-height: 1.4; }
+        .spec-tag { display: inline-block; font-size: 12px; font-weight: bold; color: #1e3a8a; background-color: #e8eefc; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+
+        /* Scoreboard & Topic Filter Bar */
+        .scoreboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .score-box { background-color: #f8f9fa; border: 1px solid #dde3ea; border-radius: 6px; padding: 12px; text-align: center; }
+        .score-box-title { font-size: 12px; font-weight: bold; color: #607d8b; text-transform: uppercase; margin-bottom: 4px; }
+        .score-box-value { font-size: 20px; font-weight: bold; color: #1e3a8a; }
+        .score-box.total-box { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .score-box.total-box .score-box-title { color: #dbeafe; }
+        .score-box.total-box .score-box-value { color: white; }
+
+        .topic-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 15px; }
+        .filter-btn { background-color: #f1f5f9; color: #334155; border: 2px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; }
+        .filter-btn:hover { border-color: #1e3a8a; color: #1e3a8a; }
+        .filter-btn.active { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+
+        .cloud-status { text-align: center; font-size: 13px; font-weight: bold; color: #607d8b; margin-top: 10px; }
+
+        /* Multiple-Choice Option Cards */
+        .mcq-options { display: flex; flex-direction: column; gap: 8px; }
+        .mcq-option { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border: 2px solid #ccc; border-radius: 6px; background-color: white; cursor: pointer; transition: all 0.2s ease; font-size: 15px; line-height: 1.4; }
+        .mcq-option:hover { border-color: #1e3a8a; background-color: #f8fafc; }
+        .mcq-option input[type="radio"] { margin-top: 3px; accent-color: #1e3a8a; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; }
+        .mcq-option.selected { border-color: #1e3a8a; background-color: #eff6ff; font-weight: 600; }
+
+        /* Marking States (exact template colours) */
+        .correct { border-color: #388e3c !important; background-color: #e8f5e9 !important; color: #006100 !important; font-weight: bold; }
+        .incorrect { border-color: #d32f2f !important; background-color: #ffebee !important; color: #b71c1c !important; font-weight: bold; }
+        .feedback-msg { font-size: 14px; margin-top: 10px; font-weight: bold; display: none; padding: 8px 12px; border-radius: 4px; background-color: #f8f9fa; line-height: 1.45; }
+
+        /* Buttons & Modals */
+        .teacher-override-btn { background-color: #607d8b; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+        .teacher-override-btn:hover { background-color: #455a64; }
+        .hidden { display: none !important; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 15px; box-sizing: border-box; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 100%; max-width: 320px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-align: center; border-top: 6px solid #1e3a8a; }
+        .modal-content h2 { margin-top: 0; color: #1e3a8a; font-size: 20px; }
+        .modal-input { width: 100%; padding: 10px; margin: 15px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 16px; text-align: center; }
+        .modal-btn-row { display: flex; gap: 10px; margin-top: 15px; }
+        .modal-btn-confirm { flex: 1; background-color: #1e3a8a; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .modal-btn-danger { flex: 1; background-color: #d32f2f; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .modal-btn-cancel { flex: 1; background-color: #ccc; color: #333; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .modal-error { color: #d32f2f; font-size: 0.9em; margin-bottom: 5px; display: none; font-weight: bold; }
+        .btn-submit { background-color: #1e3a8a; color: white; border: none; padding: 12px 20px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; display: block; width: 100%; transition: background-color 0.2s; }
+        .btn-submit:hover { background-color: #152960; }
+        .btn-reset { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; display: block; text-align: center; width: 100%; max-width: 300px; margin: 20px auto; }
+        .btn-reset:hover { background-color: #b71c1c; }
+
+        @media print {
+            .no-print { display: none !important; }
+            .task-container { max-width: 100%; margin: 0; padding: 0; }
+            .task-card { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+    <div id="pdf-content">
+        <header>
+            <div class="header-left"><a href="index.html"><img src="logo.jpg" alt="Logo" onerror="this.style.display='none'"></a></div>
+            <div class="header-center"><h1>Unit R093: Knowledge Quiz</h1></div>
+            <div class="header-right"><a href="imedia-revision.html" class="back-btn">&larr; Back to Hub</a></div>
+        </header>
+
+        <main class="task-container">
+            <!-- Overview, Scoreboard & Topic Filter Card -->
+            <div class="task-card task-prep">
+                <h2>R093 Revision Scoreboard &amp; Topic Filter</h2>
+                <div class="instruction-box center-text">
+                    Test your knowledge across all four OCR Creative iMedia Unit R093 Topic Areas (40 multiple-choice questions). Your answers auto-save to the cloud as you work!
+                </div>
+
+                <div class="scoreboard-grid">
+                    <div class="score-box">
+                        <div class="score-box-title">Topic Area 1</div>
+                        <div class="score-box-value" id="score-ta1">0 / 10</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-box-title">Topic Area 2</div>
+                        <div class="score-box-value" id="score-ta2">0 / 10</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-box-title">Topic Area 3</div>
+                        <div class="score-box-value" id="score-ta3">0 / 10</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-box-title">Topic Area 4</div>
+                        <div class="score-box-value" id="score-ta4">0 / 10</div>
+                    </div>
+                    <div class="score-box total-box">
+                        <div class="score-box-title">Total Score</div>
+                        <div class="score-box-value" id="score-total">0 / 40</div>
+                    </div>
+                </div>
+
+                <div class="topic-filter-bar no-print" role="tablist" aria-label="Filter Topic Areas">
+                    <button type="button" class="filter-btn active" data-filter="all" onclick="filterTopics('all')">All Topics (40)</button>
+                    <button type="button" class="filter-btn" data-filter="ta1" onclick="filterTopics('ta1')">TA1: Media Industry</button>
+                    <button type="button" class="filter-btn" data-filter="ta2" onclick="filterTopics('ta2')">TA2: Product Design</button>
+                    <button type="button" class="filter-btn" data-filter="ta3" onclick="filterTopics('ta3')">TA3: Pre-Production</button>
+                    <button type="button" class="filter-btn" data-filter="ta4" onclick="filterTopics('ta4')">TA4: Distribution</button>
+                </div>
+
+                <button type="button" class="btn-submit no-print" onclick="checkAllSections()">Check All Answers</button>
+                <div id="cloud-status" class="cloud-status no-print">☁️ Cloud Auto-Save Ready</div>
+            </div>
+
+            <!-- Topic Area 1 Card -->
+            <div class="task-card task-navy topic-section" id="section-ta1" data-topic="ta1">
+                <h2>Topic Area 1: The Media Industry (Q1–Q10)</h2>
+                <div class="instruction-box center-text">
+                    Covers 1.1 Media industry sectors &amp; products, convergence, and 1.2 Creative, Technical &amp; Senior job roles.
+                </div>
+                <div id="questions-ta1"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('ta1')">Check Topic Area 1 Answers</button>
+            </div>
+
+            <!-- Topic Area 2 Card -->
+            <div class="task-card task-navy topic-section" id="section-ta2" data-topic="ta2">
+                <h2>Topic Area 2: Factors Influencing Product Design (Q11–Q20)</h2>
+                <div class="instruction-box center-text">
+                    Covers 2.1 Purpose &amp; style, 2.2 Client briefs, 2.3 Audience segmentation, 2.4 Research &amp; data, and 2.5 Media codes.
+                </div>
+                <div id="questions-ta2"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('ta2')">Check Topic Area 2 Answers</button>
+            </div>
+
+            <!-- Topic Area 3 Card -->
+            <div class="task-card task-navy topic-section" id="section-ta3" data-topic="ta3">
+                <h2>Topic Area 3: Pre-Production Planning (Q21–Q30)</h2>
+                <div class="instruction-box center-text">
+                    Covers 3.1 Work planning, 3.2 Ideas generation docs, 3.3 Design &amp; planning docs, and 3.4 Legal issues, regulation &amp; health and safety.
+                </div>
+                <div id="questions-ta3"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('ta3')">Check Topic Area 3 Answers</button>
+            </div>
+
+            <!-- Topic Area 4 Card -->
+            <div class="task-card task-navy topic-section" id="section-ta4" data-topic="ta4">
+                <h2>Topic Area 4: Distribution Considerations (Q31–Q40)</h2>
+                <div class="instruction-box center-text">
+                    Covers 4.1 Distribution platforms &amp; media, 4.2.1 Image files, 4.2.2 Audio files, 4.2.3 Moving image files, and 4.2.4 File compression.
+                </div>
+                <div id="questions-ta4"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('ta4')">Check Topic Area 4 Answers</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="action-buttons" class="no-print" style="display: flex; justify-content: center; gap: 15px; margin: 20px auto 50px auto;">
+        <button type="button" class="btn-reset no-print" onclick="openResetModal()">Reset Page</button>
+    </div>
+
+    <!-- Teacher Verification Override Modal (Password: 2525) -->
+    <div id="verify-modal" class="modal-overlay no-print">
+        <div class="modal-content">
+            <h2>Teacher Verification</h2>
+            <p>Enter password to manually override this question's score.</p>
+            <input type="password" id="teacher-password-input" class="modal-input" placeholder="Password">
+            <div id="modal-error-msg" class="modal-error">Incorrect Password!</div>
+            <div class="modal-btn-row">
+                <button type="button" class="modal-btn-cancel" onclick="closeVerifyModal()">Cancel</button>
+                <button type="button" class="modal-btn-confirm" onclick="submitVerify()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Reset Confirmation Modal (No browser confirm()) -->
+    <div id="reset-modal" class="modal-overlay no-print">
+        <div class="modal-content">
+            <h2>Reset All Work?</h2>
+            <p>Are you sure you want to clear all 40 answers and delete your saved cloud progress for this quiz?</p>
+            <div class="modal-btn-row">
+                <button type="button" class="modal-btn-cancel" onclick="closeResetModal()">Cancel</button>
+                <button type="button" class="modal-btn-danger" onclick="confirmClearData()">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Delta Serlby Park - Computing &amp; Business Department</footer>
+
+    <script>
+        /* --- FIREBASE CONFIGURATION & INITIALIZATION --- */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+            authDomain: "serlby-park-computing.firebaseapp.com",
+            projectId: "serlby-park-computing",
+            storageBucket: "serlby-park-computing.firebasestorage.app",
+            messagingSenderId: "648533806051",
+            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+            measurementId: "G-HDNYEE11WV"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const LESSON_ID = "imedia-r093-full-quiz";
+
+        /* --- 40 OCR CREATIVE IMEDIA UNIT R093 QUESTIONS (10 PER TOPIC AREA) --- */
+        const QUIZ_DATA = [
+            // ==================== TOPIC AREA 1: THE MEDIA INDUSTRY (Q1-Q10) ====================
+            {
+                id: "r093_q1", topic: "ta1", num: 1, spec: "1.1 Traditional vs New Media",
+                question: "Which list contains ONLY Traditional media sectors?",
+                options: [
+                    "Film, television, radio, and print publishing",
+                    "Film, computer games, radio, and digital publishing",
+                    "Television, interactive media, internet, and print publishing",
+                    "Radio, print publishing, social media, and eBooks"
+                ],
+                correct: 0,
+                tip: "Traditional media consists of film, television, radio, and print publishing. Computer games, interactive media, internet, and digital publishing are New media."
+            },
+            {
+                id: "r093_q2", topic: "ta1", num: 2, spec: "1.1 Evolving Sectors & Convergence",
+                question: "A printed national newspaper launches a smartphone app featuring live breaking-news videos and audio podcasts. What industry trend does this show?",
+                options: [
+                    "Media convergence — traditional and new media sectors evolving and blending together",
+                    "Media regulation — laws forcing printed newspapers to close down",
+                    "Audience segmentation — stopping older readers from buying print",
+                    "Lossless compression — reducing the physical weight of newspapers"
+                ],
+                correct: 0,
+                tip: "Traditional sectors are evolving through convergence, using digital publishing, websites, and apps to reach audiences online."
+            },
+            {
+                id: "r093_q3", topic: "ta1", num: 3, spec: "1.1 Media Products (SFX vs VFX)",
+                question: "What is the difference between SFX and VFX, and how can media products be used across sectors?",
+                options: [
+                    "SFX are practical on-set effects and VFX are digital/CGI effects; the same product can be used across different sectors",
+                    "SFX are computer-generated and VFX are practical; each product can only be used in one sector",
+                    "SFX only applies to radio and VFX only applies to print magazines",
+                    "SFX and VFX are both types of eBook software"
+                ],
+                correct: 0,
+                tip: "SFX (Special Effects) are created practically on set, whereas VFX (Visual Effects) are created digitally. The same product (e.g. audio or graphics) can be used by multiple sectors."
+            },
+            {
+                id: "r093_q4", topic: "ta1", num: 4, spec: "1.2 Creative Job Roles",
+                question: "Which creative job role is primarily responsible for writing persuasive text, slogans, and headlines for adverts and websites?",
+                options: [
+                    "Script writer",
+                    "Copy writer",
+                    "Animator",
+                    "Photographer"
+                ],
+                correct: 1,
+                tip: "A Copy writer writes persuasive marketing text ('copy') for adverts and websites. A Script writer writes dialogue and scenes for film, TV, radio, or games."
+            },
+            {
+                id: "r093_q5", topic: "ta1", num: 5, spec: "1.2 Creative vs Technical Roles",
+                question: "How does a Web designer differ from a Web developer?",
+                options: [
+                    "A web designer writes the database code, while a web developer chooses the fonts",
+                    "A web designer designs how the website looks and feels (Creative), while a web developer writes the code so it functions (Technical)",
+                    "A web designer only makes print posters, while a web developer only makes console games",
+                    "Both are senior roles that only manage budgets"
+                ],
+                correct: 1,
+                tip: "Web designer is a Creative role focused on layout, colours, and UX. Web developer is a Technical role focused on coding to make the site work."
+            },
+            {
+                id: "r093_q6", topic: "ta1", num: 6, spec: "1.2 Technical Roles (Audio)",
+                question: "What is the main difference between an Audio technician and a Sound editor?",
+                options: [
+                    "An audio technician sets up microphones and records live sound during production; a sound editor mixes, cleans, and edits audio in post-production",
+                    "An audio technician composes music; a sound editor only records live radio",
+                    "An audio technician works in print publishing; a sound editor works in web design",
+                    "There is no difference; both titles mean the exact same job"
+                ],
+                correct: 0,
+                tip: "Audio technicians record live sound on set/location (production), while Sound editors edit and mix dialogue, music, and SFX afterwards (post-production)."
+            },
+            {
+                id: "r093_q7", topic: "ta1", num: 7, spec: "1.2 Senior Job Roles",
+                question: "Which senior role controls the budget, manages schedules, organises logistics, and coordinates the production crew?",
+                options: [
+                    "Creative director",
+                    "Campaign manager",
+                    "Production manager",
+                    "Illustrator / graphic artist"
+                ],
+                correct: 2,
+                tip: "The Production manager controls budgets, schedules, and logistics. The Creative director leads the visual vision, and the Campaign manager oversees marketing."
+            },
+            {
+                id: "r093_q8", topic: "ta1", num: 8, spec: "1.2 Production Phases",
+                question: "Which job role works primarily in the POST-PRODUCTION phase?",
+                options: [
+                    "Camera operator",
+                    "Script writer",
+                    "Video editor",
+                    "Photographer"
+                ],
+                correct: 2,
+                tip: "A Video editor works in post-production—cutting footage, assembling scenes, and adding transitions/effects after filming finishes."
+            },
+            {
+                id: "r093_q9", topic: "ta1", num: 9, spec: "1.2 Multi-Phase Roles",
+                question: "Which job role typically spans ALL THREE phases of production (pre-production, production, and post-production)?",
+                options: [
+                    "Director",
+                    "Camera operator",
+                    "Audio technician",
+                    "Games programmer"
+                ],
+                correct: 0,
+                tip: "Senior roles such as the Director and Production manager span pre-production (planning), production (filming), and post-production (approving the final edit)."
+            },
+            {
+                id: "r093_q10", topic: "ta1", num: 10, spec: "1.2 Project Size & Scale",
+                question: "Why might one person perform multiple job roles (e.g. script writing, filming, and editing) on a small independent project?",
+                options: [
+                    "Smaller budgets and smaller team sizes mean individuals take on multiple roles to save money",
+                    "Small projects are not allowed to hire specialist crew",
+                    "Small projects skip the pre-production phase completely",
+                    "Technical roles can only be done by one person"
+                ],
+                correct: 0,
+                tip: "On big blockbuster productions, specialists handle one role each. On small indie projects or YouTube channels, limited budgets mean individuals perform multiple roles."
+            },
+
+            // ==================== TOPIC AREA 2: FACTORS INFLUENCING PRODUCT DESIGN (Q11-Q20) ====================
+            {
+                id: "r093_q11", topic: "ta2", num: 11, spec: "2.1 Purpose of Media",
+                question: "A road-safety charity creates a hard-hitting TV advert to stop drivers using mobile phones. What is its PRIMARY purpose?",
+                options: [
+                    "Entertain",
+                    "Influence",
+                    "Advertise / promote",
+                    "Educate"
+                ],
+                correct: 1,
+                tip: "The 5 purposes are Advertise/promote, Educate, Entertain, Inform, and Influence. Changing people's attitudes or behaviour is to Influence."
+            },
+            {
+                id: "r093_q12", topic: "ta2", num: 12, spec: "2.1 Style, Content & Layout",
+                question: "How should a designer adapt style, content, and layout for a council leaflet whose purpose is to INFORM residents about recycling dates?",
+                options: [
+                    "Use clear formal language, prominent positioning of key dates, and calm trustworthy colours",
+                    "Use heavy youth slang, dark horror lighting, and overlapping neon fonts",
+                    "Hide the dates in tiny text at the bottom of the back page",
+                    "Use sarcastic jokes and comic-book sound effects throughout"
+                ],
+                correct: 0,
+                tip: "Informative products use clear language, logical positioning of key facts (visual hierarchy), and trustworthy colours so audiences absorb information quickly."
+            },
+            {
+                id: "r093_q13", topic: "ta2", num: 13, spec: "2.2 Client Requirements & Ethos",
+                question: "In a client brief, what does 'client ethos' refer to?",
+                options: [
+                    "The final deadline for delivering the finished media product",
+                    "The company's core values, beliefs, and brand identity (e.g. eco-friendly or inclusive)",
+                    "The file format required for exporting the final video",
+                    "The number of employees working for the client"
+                ],
+                correct: 1,
+                tip: "Client ethos is the organisation's core values. It constrains design—for example, an eco-friendly ethos rules out wasteful plastic packaging."
+            },
+            {
+                id: "r093_q14", topic: "ta2", num: 14, spec: "2.2 Client Brief Formats",
+                question: "What is the key difference between a Formal client brief and a Negotiated client brief?",
+                options: [
+                    "A formal brief is a casual chat, while a negotiated brief is always a printed contract",
+                    "A formal brief has strict, fixed requirements with little room for change, whereas a negotiated brief is discussed and agreed together by client and producer",
+                    "A formal brief has no deadline, whereas a negotiated brief has no target audience",
+                    "A negotiated brief can only be used for radio adverts"
+                ],
+                correct: 1,
+                tip: "Formal briefs are strict with limited flexibility. Negotiated briefs allow the client and producer to agree realistic terms and timescales together."
+            },
+            {
+                id: "r093_q15", topic: "ta2", num: 15, spec: "2.3 Audience Segmentation",
+                question: "Which list contains ONLY valid categories of audience segmentation in Unit R093?",
+                options: [
+                    "Age, Gender, Occupation, Income, Education, Location, Interests, Lifestyle",
+                    "Age, Height, Eye colour, Favourite film, Shoe size",
+                    "Budget, Timescale, Hardware, Software, Workflow",
+                    "Lossy, Lossless, Vector, Raster, Resolution"
+                ],
+                correct: 0,
+                tip: "Remember the 8 segmentation categories with A-G-O-I-E-L-I-L: Age, Gender, Occupation, Income, Education, Location, Interests, and Lifestyle."
+            },
+            {
+                id: "r093_q16", topic: "ta2", num: 16, spec: "2.3 Benefits of Segmentation",
+                question: "Why do media producers segment their audience before designing a product?",
+                options: [
+                    "To tailor content, style, and media codes to a specific group and avoid wasting marketing budget",
+                    "To guarantee the product appeals equally to every person on Earth",
+                    "To reduce the file size of the finished digital product",
+                    "Because it is illegal to advertise to more than one age group"
+                ],
+                correct: 0,
+                tip: "Segmentation makes products more relevant to the target audience and focuses marketing spend on the platforms that group actually uses."
+            },
+            {
+                id: "r093_q17", topic: "ta2", num: 17, spec: "2.4 Primary vs Secondary Research",
+                question: "Which option correctly pairs a PRIMARY research method with a SECONDARY research source?",
+                options: [
+                    "Primary: Focus group | Secondary: Books and journals",
+                    "Primary: Internet website | Secondary: Online survey",
+                    "Primary: Television | Secondary: Face-to-face interview",
+                    "Primary: Magazines and newspapers | Secondary: Questionnaire"
+                ],
+                correct: 0,
+                tip: "Primary research is fresh data you collect yourself (focus groups, interviews, online surveys, questionnaires). Secondary research uses existing sources (books/journals, internet, magazines/newspapers, TV)."
+            },
+            {
+                id: "r093_q18", topic: "ta2", num: 18, spec: "2.4 Qualitative vs Quantitative Data",
+                question: "A focus group participant explains in detail WHY a game's colour scheme feels too gloomy. What type of research data is this?",
+                options: [
+                    "Quantitative information",
+                    "Qualitative information",
+                    "Secondary statistics",
+                    "Technical metadata"
+                ],
+                correct: 1,
+                tip: "Qualitative information (Quality) consists of descriptive opinions and reasons. Quantitative information (Quantity) consists of numbers, stats, and percentages."
+            },
+            {
+                id: "r093_q19", topic: "ta2", num: 19, spec: "2.5 Media Codes",
+                question: "Which option correctly categorises media elements into Technical, Symbolic, and Written codes?",
+                options: [
+                    "Technical: Camera & Lighting | Symbolic: Colour & Mise-en-scène | Written: Typography",
+                    "Technical: Typography | Symbolic: Camera angles | Written: Lighting",
+                    "Technical: Colour | Symbolic: Transitions & Audio | Written: Mise-en-scène",
+                    "Technical: Mise-en-scène | Symbolic: Typography | Written: Sound effects"
+                ],
+                correct: 0,
+                tip: "Technical codes use equipment/tech (camera, lighting, audio, transitions). Symbolic codes carry visual meaning (colour, mise-en-scène, graphics). Written codes involve text choices (typography)."
+            },
+            {
+                id: "r093_q20", topic: "ta2", num: 20, spec: "2.5 Impact of Media Codes",
+                question: "In a thriller film, the director uses LOW-KEY lighting and a sudden moment of SILENCE before a character opens a door. What impact does this create?",
+                options: [
+                    "It creates a cheerful, upbeat comedy atmosphere",
+                    "It builds tension, mystery, and suspense to keep the audience on edge",
+                    "It informs the audience of the exact time of day",
+                    "It makes the scene look like a live news broadcast"
+                ],
+                correct: 1,
+                tip: "Combining low-key lighting (deep shadows) with silence (audio code) builds suspense and engages thriller/horror audiences."
+            },
+
+            // ==================== TOPIC AREA 3: PRE-PRODUCTION PLANNING (Q21-Q30) ====================
+            {
+                id: "r093_q21", topic: "ta3", num: 21, spec: "3.1 Work Planning",
+                question: "What is the purpose of including 'contingencies' in a project workplan?",
+                options: [
+                    "To list the cameras and software needed for production",
+                    "To build in extra buffer time and backup plans in case of unexpected delays such as illness, bad weather, or tech failure",
+                    "To mark the exact date the client signs off the script",
+                    "To record copyright licences for background music"
+                ],
+                correct: 1,
+                tip: "Contingencies provide backup time and plans so unexpected setbacks do not cause missed deadlines. Milestones are the key checkpoints/sign-off dates."
+            },
+            {
+                id: "r093_q22", topic: "ta3", num: 22, spec: "3.1 Workplan Resources",
+                question: "In a workplan, what are the three categories of 'resources' that must be planned?",
+                options: [
+                    "Hardware, Software, and People",
+                    "Pre-production, Production, and Post-production",
+                    "Lossy, Lossless, and Uncompressed",
+                    "Age, Gender, and Location"
+                ],
+                correct: 0,
+                tip: "Workplan resources cover Hardware (cameras, PCs, mics), Software (Photoshop, Premiere), and People (crew, actors, editors)."
+            },
+            {
+                id: "r093_q23", topic: "ta3", num: 23, spec: "3.2 Mind Maps vs Mood Boards",
+                question: "Which statement accurately describes the purpose of a Mood Board?",
+                options: [
+                    "It shows the exact final layout and text placement of a poster",
+                    "It establishes the visual look, feel, colour palette, fonts, and textures of a product—NOT its layout",
+                    "It maps out step-by-step coding logic using decision diamonds",
+                    "It can only be created digitally and never physically"
+                ],
+                correct: 1,
+                tip: "A Mood Board sets the vibe and visual direction (images, colour swatches, fonts, textures). It is NOT a layout! Use a Mind Map to brainstorm and link ideas."
+            },
+            {
+                id: "r093_q24", topic: "ta3", num: 24, spec: "3.3 Design & Planning Documents",
+                question: "Which three documents best match planning a PRINTED POSTER, a WEBSITE, and an ANIMATED ADVERT?",
+                options: [
+                    "Poster: Visualisation diagram | Website: Wireframe layout | Animated advert: Storyboard",
+                    "Poster: Storyboard | Website: Visualisation diagram | Animated advert: Wireframe layout",
+                    "Poster: Wireframe layout | Website: Asset log | Animated advert: Mood board",
+                    "Poster: Flow chart | Website: Script | Animated advert: Visualisation diagram"
+                ],
+                correct: 0,
+                tip: "Visualisation diagram = static products (posters, magazines); Wireframe layout = websites/apps; Storyboard = moving images over time (films, animations)."
+            },
+            {
+                id: "r093_q25", topic: "ta3", num: 25, spec: "3.3 Asset Log & Flow Chart",
+                question: "What is the main purpose of an Asset Log, and what shape represents a decision in a Flow Chart?",
+                options: [
+                    "Asset log tracks every media file, its source, format, and copyright status; a Diamond represents a decision",
+                    "Asset log tracks crew wages; an Oval represents a decision",
+                    "Asset log sketches camera angles; a Rectangle represents a decision",
+                    "Asset log lists health hazards; a Circle represents a decision"
+                ],
+                correct: 0,
+                tip: "An Asset Log records every asset (filename, source/URL, file type, permissions). In a Flow Chart, ovals = Start/End, rectangles = processes, diamonds = decisions."
+            },
+            {
+                id: "r093_q26", topic: "ta3", num: 26, spec: "3.3 Script Conventions",
+                question: "Which components are standard conventions of a professional media Script?",
+                options: [
+                    "Scene headings (INT/EXT, location, day/night), character names, dialogue, and stage/audio directions",
+                    "Colour swatches, fabric samples, and font collages",
+                    "Placeholder boxes with an 'X', navigation bars, and hyperlinks",
+                    "Start/end ovals, process boxes, and directional arrows"
+                ],
+                correct: 0,
+                tip: "Scripts use INT/EXT scene headings, character names, dialogue, and clear stage/audio directions so cast and crew know exactly what happens."
+            },
+            {
+                id: "r093_q27", topic: "ta3", num: 27, spec: "3.4.1 Privacy & Defamation",
+                question: "What is the difference between Libel and Slander, and what is required when photographing on private property for commercial use?",
+                options: [
+                    "Libel is written/published defamation and Slander is spoken; you must get property permission and model release forms for commercial publishing",
+                    "Libel is spoken and Slander is written; no permission is ever needed on private property",
+                    "Libel and Slander are types of copyright licence; permission is only needed in public parks",
+                    "Libel only applies to video games; Slander only applies to radio"
+                ],
+                correct: 0,
+                tip: "Memory trick: Libel = Letters (written/published); Slander = Spoken. On private property you need owner permission, and commercial publishing requires model release forms."
+            },
+            {
+                id: "r093_q28", topic: "ta3", num: 28, spec: "3.4.2 Intellectual Property (IP)",
+                question: "Which of the following is a LEGAL way to use someone else's copyrighted music or image in a media product?",
+                options: [
+                    "Cropping out the © symbol or watermark so it cannot be traced",
+                    "Getting written permission, paying a licence fee, following a Creative Commons licence, or qualifying for fair dealing",
+                    "Using it without asking because it was found on a public website",
+                    "Speeding up the music by 10% so it sounds slightly different"
+                ],
+                correct: 1,
+                tip: "Respecting IP requires written permission, paying fees/licences, following Creative Commons rules, or qualifying for fair dealing (news/reviews). Removing watermarks is illegal."
+            },
+            {
+                id: "r093_q29", topic: "ta3", num: 29, spec: "3.4.3 Regulation & Classification",
+                question: "Which regulatory body ensures adverts are legal, decent, honest, and truthful, and which body gives video games age ratings (3, 7, 12, 16, 18)?",
+                options: [
+                    "Adverts: ASA | Video games: PEGI",
+                    "Adverts: BBFC | Video games: Ofcom",
+                    "Adverts: Ofcom | Video games: BBFC",
+                    "Adverts: PEGI | Video games: ASA"
+                ],
+                correct: 0,
+                tip: "ASA regulates adverts; PEGI classifies video games; BBFC classifies films/videos (U, PG, 12A/12, 15, 18); Ofcom regulates TV, radio, and on-demand."
+            },
+            {
+                id: "r093_q30", topic: "ta3", num: 30, spec: "3.4.4 Health & Safety",
+                question: "What is the purpose of a Location Recce and a Risk Assessment before filming?",
+                options: [
+                    "A Location Recce visits the site beforehand to check hazards, power, lighting, and noise; a Risk Assessment documents hazards and actions to mitigate them",
+                    "A Location Recce edits the final footage; a Risk Assessment calculates ticket sales",
+                    "A Location Recce registers a trademark; a Risk Assessment chooses the font size",
+                    "Both documents are only used after post-production is complete"
+                ],
+                correct: 0,
+                tip: "A Location Recce inspects the filming site before shoot day. A Risk Assessment formally identifies hazards (e.g. trailing cables) and mitigation actions (taping cables down)."
+            },
+
+            // ==================== TOPIC AREA 4: DISTRIBUTION CONSIDERATIONS (Q31-Q40) ====================
+            {
+                id: "r093_q31", topic: "ta4", num: 31, spec: "4.1 Distribution Platforms & Media",
+                question: "Which option correctly classifies a museum touchscreen, a website, and a printed brochure?",
+                options: [
+                    "Touchscreen: Physical platform (Kiosk) | Website: Online | Brochure: Physical media (Paper-based)",
+                    "Touchscreen: Physical media | Website: Physical platform | Brochure: Online",
+                    "Touchscreen: Online | Website: Physical media | Brochure: Physical platform",
+                    "All three are classified as Physical media"
+                ],
+                correct: 0,
+                tip: "Online = apps, multimedia, web. Physical platforms = computers, interactive TV, kiosks, mobile devices. Physical media = CD/DVD, memory sticks, paper-based."
+            },
+            {
+                id: "r093_q32", topic: "ta4", num: 32, spec: "4.1 Platform Impact on Formats",
+                question: "Why must a web designer choose small, compressed file formats when publishing media to an online mobile platform?",
+                options: [
+                    "To ensure fast page loading times and prevent buffering or excessive mobile data usage",
+                    "Because mobile screens require 300 DPI uncompressed TIFF files",
+                    "Because online platforms cannot display JPEG or MP4 files",
+                    "To increase the printing cost of the website"
+                ],
+                correct: 0,
+                tip: "Online and mobile platforms rely on internet bandwidth, so compressed, lightweight formats ensure quick downloads and smooth playback."
+            },
+            {
+                id: "r093_q33", topic: "ta4", num: 33, spec: "4.2.1 Image Resolution (DPI/PPI)",
+                question: "What are the standard resolutions for images displayed on SCREENS/WEB versus high-quality PRINT?",
+                options: [
+                    "Screens/Web: 72 PPI | Print: 300 DPI",
+                    "Screens/Web: 300 DPI | Print: 72 PPI",
+                    "Screens/Web: 24 fps | Print: 60 fps",
+                    "Screens/Web: 16-bit | Print: 44.1 kHz"
+                ],
+                correct: 0,
+                tip: "72 PPI (Pixels Per Inch) is standard for screens/web to keep files small. 300 DPI (Dots Per Inch) is standard for print so images print crisp and sharp."
+            },
+            {
+                id: "r093_q34", topic: "ta4", num: 34, spec: "4.2.1 Pixel Dimensions",
+                question: "How do larger pixel dimensions (e.g. 4000 × 3000 px vs 800 × 600 px) affect a raster image?",
+                options: [
+                    "Higher image detail and sharpness, but a larger file size",
+                    "Lower image detail and a smaller file size",
+                    "Higher image detail and a much smaller file size",
+                    "Pixel dimensions have no effect on quality or file size"
+                ],
+                correct: 0,
+                tip: "More pixels store more visual detail—making the image sharper—but every extra pixel increases the overall file size."
+            },
+            {
+                id: "r093_q35", topic: "ta4", num: 35, spec: "4.2.1 Raster vs Vector",
+                question: "A company wants a logo that looks razor-sharp on both a tiny app icon and a giant billboard. Which image type and format should they use?",
+                options: [
+                    "Vector (e.g. SVG or EPS) — made of mathematical paths so it scales infinitely with zero pixelation",
+                    "Raster / Bitmap (e.g. JPEG) — made of pixels so it never blurs when enlarged",
+                    "Uncompressed audio (e.g. WAV) — scales smoothly on any screen",
+                    "Animated GIF — best for high-resolution billboard printing"
+                ],
+                correct: 0,
+                tip: "Vector graphics (SVG, AI, EPS) use mathematical paths and scale to any size with zero quality loss. Raster/bitmap images (JPEG, PNG, TIFF) pixelate when enlarged."
+            },
+            {
+                id: "r093_q36", topic: "ta4", num: 36, spec: "4.2.2 Audio Sample Rate & Bit Depth",
+                question: "In digital audio files, what do 'Sample Rate' and 'Bit Depth' control?",
+                options: [
+                    "Sample rate is how many audio snapshots are taken per second (Hz/kHz); bit depth is the amount of detail stored in each sample",
+                    "Sample rate is the song length in minutes; bit depth is the speaker volume",
+                    "Sample rate is the video frame rate; bit depth is the colour palette",
+                    "Sample rate adds sound effects; bit depth removes background noise"
+                ],
+                correct: 0,
+                tip: "Higher Sample Rate and higher Bit Depth produce clearer, richer audio quality, but result in larger file sizes."
+            },
+            {
+                id: "r093_q37", topic: "ta4", num: 37, spec: "4.2.2 Audio File Formats",
+                question: "Which pairing matches an UNCOMPRESSED studio master audio format with a COMPRESSED format ideal for streaming podcasts?",
+                options: [
+                    "Studio master: WAV | Streaming podcast: MP3",
+                    "Studio master: MP3 | Streaming podcast: WAV",
+                    "Studio master: PNG | Streaming podcast: JPEG",
+                    "Studio master: SVG | Streaming podcast: GIF"
+                ],
+                correct: 0,
+                tip: "WAV (and AIFF) are uncompressed studio-quality audio formats with huge file sizes. MP3 (and AAC) use lossy compression for tiny streaming files; FLAC is compressed lossless."
+            },
+            {
+                id: "r093_q38", topic: "ta4", num: 38, spec: "4.2.3 Video Frame Rate",
+                question: "How does increasing a video's Frame Rate from 24 fps to 60 fps affect the final product?",
+                options: [
+                    "Fast motion (such as gaming or sports) looks much smoother, but the file size increases significantly",
+                    "The video looks choppier and the file size shrinks",
+                    "The resolution automatically upgrades from SD to 8K",
+                    "It converts the video from lossy to lossless"
+                ],
+                correct: 0,
+                tip: "Frame rate (fps) controls motion smoothness: 24 fps = cinematic, 30 fps = TV/web, 60 fps = ultra-smooth gaming/sports—requiring more frames per second and larger files."
+            },
+            {
+                id: "r093_q39", topic: "ta4", num: 39, spec: "4.2.3 Video Resolutions",
+                question: "Which option lists moving image resolutions in the correct order from LOWEST to HIGHEST quality?",
+                options: [
+                    "SD → HD → UHD / 4K → 8K",
+                    "HD → SD → 4K / UHD → 8K",
+                    "8K → UHD / 4K → HD → SD",
+                    "SD → 4K / UHD → HD → 8K"
+                ],
+                correct: 0,
+                tip: "The moving image resolution ladder runs from SD (Standard) → HD (High Definition) → UHD / 4K → 8K (sharpest detail, largest files)."
+            },
+            {
+                id: "r093_q40", topic: "ta4", num: 40, spec: "4.2.4 Lossy vs Lossless Compression",
+                question: "What is the key difference between Lossy compression and Lossless compression?",
+                options: [
+                    "Lossy permanently deletes unnecessary data for much smaller files (JPEG, MP3, MP4); Lossless packs data tighter with ZERO data lost (PNG, FLAC, TIFF)",
+                    "Lossless permanently deletes data; Lossy keeps 100% of the original data",
+                    "Lossy is only for print; Lossless is only for websites",
+                    "Lossless always produces smaller files than Lossy"
+                ],
+                correct: 0,
+                tip: "Lossy removes data permanently for tiny web/streaming files (JPEG, MP3, MP4). Lossless keeps 100% of the original data for editing masters and archiving (PNG, FLAC, TIFF)."
+            }
+        ];
+
+        /* --- IN-MEMORY QUIZ STATE (NO localStorage) --- */
+        // Stores per-question state: { selected: number|null, status: 'neutral'|'correct'|'incorrect', teacherLocked: boolean }
+        const quizState = {};
+        QUIZ_DATA.forEach(q => {
+            quizState[q.id] = { selected: null, status: 'neutral', teacherLocked: false };
+        });
+
+        /* --- RENDER ALL 40 QUESTIONS INTO THEIR TOPIC CARDS --- */
+        function renderQuiz() {
+            const letters = ['A', 'B', 'C', 'D'];
+            ['ta1', 'ta2', 'ta3', 'ta4'].forEach(topicId => {
+                const container = document.getElementById('questions-' + topicId);
+                container.innerHTML = '';
+
+                const topicQuestions = QUIZ_DATA.filter(q => q.topic === topicId);
+                topicQuestions.forEach(q => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'question-wrapper';
+                    wrapper.id = 'wrapper-' + q.id;
+
+                    const optionsHtml = q.options.map((optText, idx) => `
+                        <label class="mcq-option" id="opt-${q.id}-${idx}" for="radio-${q.id}-${idx}">
+                            <input
+                                type="radio"
+                                name="${q.id}"
+                                id="radio-${q.id}-${idx}"
+                                value="${idx}"
+                                onchange="handleOptionSelect('${q.id}', ${idx})"
+                            >
+                            <span><strong>${letters[idx]}.</strong> ${optText}</span>
+                        </label>
+                    `).join('');
+
+                    wrapper.innerHTML = `
+                        <span class="spec-tag">${q.spec}</span>
+                        <label class="question-label" id="label-${q.id}">Q${q.num}. ${q.question}</label>
+                        <div class="mcq-options" id="options-${q.id}">
+                            ${optionsHtml}
+                        </div>
+                        <div class="feedback-msg" id="feedback-${q.id}"></div>
+                        <div style="text-align: right;">
+                            <button type="button" id="override-${q.id}" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('${q.id}')">👨‍🏫 Override Score</button>
+                        </div>
+                    `;
+                    container.appendChild(wrapper);
+                });
+            });
+        }
+
+        /* --- HANDLE STUDENT SELECTING AN OPTION --- */
+        function handleOptionSelect(qId, optionIdx) {
+            const state = quizState[qId];
+            state.selected = optionIdx;
+
+            // Update visual selected highlight (preserve teacher-locked status if set)
+            if (!state.teacherLocked) {
+                state.status = 'neutral';
+                clearQuestionMarkingUI(qId);
+            }
+            highlightSelectedOption(qId, optionIdx);
+            updateScoreboard();
+            saveProgressToCloud(false);
+        }
+
+        function highlightSelectedOption(qId, optionIdx) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`opt-${qId}-${i}`);
+                if (el) el.classList.toggle('selected', i === optionIdx);
+            }
+        }
+
+        function clearQuestionMarkingUI(qId) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`opt-${qId}-${i}`);
+                if (el) el.classList.remove('correct', 'incorrect');
+            }
+            const fb = document.getElementById('feedback-' + qId);
+            if (fb) fb.style.display = 'none';
+        }
+
+        /* --- CHECK ANSWERS FOR A SINGLE TOPIC AREA OR ALL --- */
+        function checkSection(topicId, skipSave = false) {
+            const topicQuestions = QUIZ_DATA.filter(q => q.topic === topicId);
+            topicQuestions.forEach(q => evaluateQuestion(q));
+            updateScoreboard();
+            if (!skipSave) saveProgressToCloud(true);
+        }
+
+        function checkAllSections() {
+            ['ta1', 'ta2', 'ta3', 'ta4'].forEach(t => checkSection(t, true));
+            saveProgressToCloud(true);
+        }
+
+        function evaluateQuestion(q) {
+            const state = quizState[q.id];
+            const overrideBtn = document.getElementById('override-' + q.id);
+            const feedbackDiv = document.getElementById('feedback-' + q.id);
+
+            if (overrideBtn) overrideBtn.classList.remove('hidden');
+
+            // Respect teacher manual override lock
+            if (state.teacherLocked) {
+                applyQuestionVisualState(q);
+                return;
+            }
+
+            if (state.selected === null || state.selected === undefined) {
+                state.status = 'neutral';
+                clearQuestionMarkingUI(q.id);
+                return;
+            }
+
+            state.status = (state.selected === q.correct) ? 'correct' : 'incorrect';
+            applyQuestionVisualState(q);
+        }
+
+        function applyQuestionVisualState(q) {
+            const state = quizState[q.id];
+            const feedbackDiv = document.getElementById('feedback-' + q.id);
+            const overrideBtn = document.getElementById('override-' + q.id);
+            const letters = ['A', 'B', 'C', 'D'];
+
+            clearQuestionMarkingUI(q.id);
+            if (state.selected !== null && state.selected !== undefined) {
+                const radio = document.getElementById(`radio-${q.id}-${state.selected}`);
+                if (radio) radio.checked = true;
+                highlightSelectedOption(q.id, state.selected);
+            }
+
+            if (state.status === 'correct' || state.status === 'incorrect' || state.teacherLocked) {
+                if (overrideBtn) overrideBtn.classList.remove('hidden');
+            }
+
+            if (state.teacherLocked) {
+                const targetOpt = state.selected !== null ? document.getElementById(`opt-${q.id}-${state.selected}`) : null;
+                if (state.status === 'correct') {
+                    if (targetOpt) targetOpt.classList.add('correct');
+                    if (feedbackDiv) {
+                        feedbackDiv.innerHTML = "✅ Correct! (Teacher Approved Override)";
+                        feedbackDiv.style.color = "#006100";
+                        feedbackDiv.style.display = "block";
+                    }
+                } else {
+                    if (targetOpt) targetOpt.classList.add('incorrect');
+                    if (feedbackDiv) {
+                        feedbackDiv.innerHTML = "❌ Marked incorrect by teacher override.";
+                        feedbackDiv.style.color = "#b71c1c";
+                        feedbackDiv.style.display = "block";
+                    }
+                }
+                return;
+            }
+
+            if (state.status === 'correct') {
+                const optEl = document.getElementById(`opt-${q.id}-${state.selected}`);
+                if (optEl) optEl.classList.add('correct');
+                if (feedbackDiv) {
+                    feedbackDiv.innerHTML = `✅ Correct! <strong>Exam Tip:</strong> ${q.tip}`;
+                    feedbackDiv.style.color = "#006100";
+                    feedbackDiv.style.display = "block";
+                }
+            } else if (state.status === 'incorrect') {
+                const wrongEl = document.getElementById(`opt-${q.id}-${state.selected}`);
+                const rightEl = document.getElementById(`opt-${q.id}-${q.correct}`);
+                if (wrongEl) wrongEl.classList.add('incorrect');
+                if (rightEl) rightEl.classList.add('correct');
+                if (feedbackDiv) {
+                    feedbackDiv.innerHTML = `❌ Not quite — the correct answer is <strong>${letters[q.correct]}</strong>. <strong>Exam Tip:</strong> ${q.tip}`;
+                    feedbackDiv.style.color = "#b71c1c";
+                    feedbackDiv.style.display = "block";
+                }
+            }
+        }
+
+        /* --- SCOREBOARD & TOPIC FILTER --- */
+        function updateScoreboard() {
+            let totalCorrect = 0;
+            ['ta1', 'ta2', 'ta3', 'ta4'].forEach(t => {
+                const count = QUIZ_DATA.filter(q => q.topic === t && quizState[q.id].status === 'correct').length;
+                totalCorrect += count;
+                const el = document.getElementById('score-' + t);
+                if (el) el.textContent = `${count} / 10`;
+            });
+            const totalEl = document.getElementById('score-total');
+            if (totalEl) totalEl.textContent = `${totalCorrect} / 40`;
+        }
+
+        function filterTopics(filterValue) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filterValue);
+            });
+            document.querySelectorAll('.topic-section').forEach(sec => {
+                if (filterValue === 'all' || sec.dataset.topic === filterValue) {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+        }
+
+        /* --- MARKBOOK BUILDER FOR TEACHER DASHBOARD --- */
+        function buildMarkbookData() {
+            const letters = ['A', 'B', 'C', 'D'];
+            const items = [];
+            let correctCount = 0;
+
+            QUIZ_DATA.forEach((q, i) => {
+                const st = quizState[q.id];
+                const selectedVal = (st.selected !== null && st.selected !== undefined)
+                    ? `${letters[st.selected]}. ${q.options[st.selected]}`
+                    : '';
+
+                if (st.status === 'correct') correctCount++;
+
+                items.push({
+                    index: i,
+                    label: `Q${q.num}. ${q.question}`,
+                    value: selectedVal,
+                    status: st.status
+                });
+            });
+
+            return {
+                items: items,
+                scoreText: `Score: ${correctCount} / ${QUIZ_DATA.length}`
+            };
+        }
+
+        /* --- CLOUD AUTO-SAVE & AUTO-LOAD --- */
+        let saveTimer;
+        function saveProgressToCloud(immediate = false) {
+            const user = auth.currentUser;
+            const statusEl = document.getElementById('cloud-status');
+
+            if (!user || sessionStorage.getItem('teacherMode') === 'true') {
+                return;
+            }
+
+            if (statusEl) statusEl.textContent = '💾 Saving to Cloud...';
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                const structured = buildMarkbookData();
+                const payload = {
+                    pageTitle: document.title || "Unit R093: Creative iMedia - Knowledge Quiz",
+                    lastUpdated: Date.now(),
+                    scoreText: structured.scoreText,
+                    items: structured.items,
+                    quizState: quizState
+                };
+
+                db.collection('users').doc(user.uid).collection('lessons').doc(LESSON_ID)
+                  .set(payload, { merge: true })
+                  .then(() => {
+                      const timeStr = new Date().toLocaleTimeString('en-GB', { hour12: false });
+                      if (statusEl) statusEl.textContent = `✅ Auto-Saved to Cloud at ${timeStr}`;
+                  })
+                  .catch(err => {
+                      console.error("Cloud sync error:", err);
+                      if (statusEl) statusEl.textContent = '⚠️ Cloud Sync error — check connection';
+                  });
+            }, immediate ? 50 : 800);
+        }
+
+        function applySavedData(data) {
+            if (!data) return;
+
+            if (data.quizState && typeof data.quizState === 'object') {
+                QUIZ_DATA.forEach(q => {
+                    if (data.quizState[q.id]) {
+                        quizState[q.id] = {
+                            selected: data.quizState[q.id].selected !== undefined ? data.quizState[q.id].selected : null,
+                            status: data.quizState[q.id].status || 'neutral',
+                            teacherLocked: !!data.quizState[q.id].teacherLocked
+                        };
+                        applyQuestionVisualState(q);
+                    }
+                });
+            }
+            updateScoreboard();
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            const isTeacher = sessionStorage.getItem('teacherMode') === 'true';
+            const inspectedUid = sessionStorage.getItem('inspectStudentUid');
+            const statusEl = document.getElementById('cloud-status');
+
+            if (isTeacher && inspectedUid) {
+                if (statusEl) statusEl.textContent = '👨‍🏫 Teacher Inspection Mode (Read-Only Student View)';
+                try {
+                    const doc = await db.collection('users').doc(inspectedUid).collection('lessons').doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) {
+                    console.error("Error loading inspected student data:", err);
+                }
+                return;
+            }
+
+            if (user) {
+                try {
+                    const doc = await db.collection('users').doc(user.uid).collection('lessons').doc(LESSON_ID).get();
+                    if (doc.exists) {
+                        applySavedData(doc.data());
+                        if (statusEl) statusEl.textContent = '✅ Cloud Progress Restored';
+                    } else {
+                        if (statusEl) statusEl.textContent = '☁️ Cloud Auto-Save Ready';
+                    }
+                } catch (err) {
+                    console.error("Error loading cloud work:", err);
+                }
+            } else {
+                if (statusEl) statusEl.textContent = '🔒 Sign in on the Hub to auto-save progress to the cloud';
+            }
+        });
+
+        /* --- RESET PAGE MODAL (NO browser confirm()) --- */
+        function openResetModal() {
+            document.getElementById('reset-modal').style.display = 'flex';
+        }
+        function closeResetModal() {
+            document.getElementById('reset-modal').style.display = 'none';
+        }
+        function confirmClearData() {
+            closeResetModal();
+            const user = auth.currentUser;
+            if (user && sessionStorage.getItem('teacherMode') !== 'true') {
+                db.collection('users').doc(user.uid).collection('lessons').doc(LESSON_ID)
+                  .delete()
+                  .finally(() => window.location.reload());
+            } else {
+                window.location.reload();
+            }
+        }
+
+        /* --- TEACHER OVERRIDE MODAL (PASSWORD: 2525) --- */
+        let activeQuestionId = null;
+        function openVerifyModal(qId) {
+            activeQuestionId = qId;
+            document.getElementById('teacher-password-input').value = '';
+            document.getElementById('modal-error-msg').style.display = 'none';
+            document.getElementById('verify-modal').style.display = 'flex';
+            document.getElementById('teacher-password-input').focus();
+        }
+        function closeVerifyModal() {
+            document.getElementById('verify-modal').style.display = 'none';
+            activeQuestionId = null;
+        }
+        function submitVerify() {
+            const pass = document.getElementById('teacher-password-input').value;
+            if (pass === '2525') {
+                const q = QUIZ_DATA.find(item => item.id === activeQuestionId);
+                if (q) {
+                    const st = quizState[q.id];
+                    st.teacherLocked = true;
+                    st.status = (st.status === 'correct') ? 'incorrect' : 'correct';
+                    applyQuestionVisualState(q);
+                    updateScoreboard();
+                    closeVerifyModal();
+                    saveProgressToCloud(true);
+                }
+            } else {
+                document.getElementById('modal-error-msg').style.display = 'block';
+            }
+        }
+        document.getElementById('teacher-password-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') submitVerify();
+        });
+
+        /* --- BOOT QUIZ ON LOAD --- */
+        renderQuiz();
+        updateScoreboard();
+    </script>
+</body>
+</html>
