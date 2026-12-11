@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Component 3: Marketing & Finance for Enterprise - Knowledge Quiz</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase 10.8.0 Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* Low-specificity fallbacks for standalone preview (will not override style.css when deployed) */
+        :where(body) {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        :where(header) {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        :where(.header-left img) {
+            height: 50px;
+            width: auto;
+            display: block;
+            border-radius: 4px;
+            background: white;
+            padding: 2px;
+        }
+        :where(.header-center h1) {
+            margin: 0;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+        :where(.back-btn) {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 14px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        :where(.back-btn:hover) {
+            background: rgba(255, 255, 255, 0.28);
+        }
+        :where(footer) {
+            text-align: center;
+            padding: 20px;
+            background-color: #1e3a8a;
+            color: white;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+
+        /* Exact Delta Serlby Park Template Classes */
+        .task-container { max-width: 900px; margin: 30px auto; padding: 20px; }
+        .task-card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); page-break-inside: avoid !important; break-inside: avoid !important; transition: all 0.3s ease; }
+        .task-prep { border-top: 6px solid #607d8b; }
+        .task-navy { border-top: 6px solid #1e3a8a; }
+        .task-card h2 { margin-top: 0; color: #333; }
+        .task-prep h2 { color: #607d8b; }
+        .task-navy h2 { color: #1e3a8a; }
+        .instruction-box { background-color: #f8f9fa; padding: 15px; border-radius: 0 4px 4px 0; font-size: 16px; line-height: 1.5; margin-bottom: 20px; border-left: 4px solid #607d8b; }
+        .task-navy .instruction-box { border-left-color: #1e3a8a; }
+        .center-text { text-align: center; }
+        .question-wrapper { margin-bottom: 25px; padding-bottom: 18px; border-bottom: 1px solid #eee; page-break-inside: avoid !important; break-inside: avoid !important; }
+        .question-wrapper:last-of-type { border-bottom: none; }
+        .question-label { display: block; font-size: 16px; margin-bottom: 10px; color: #333; font-weight: bold; line-height: 1.4; }
+        .spec-tag { display: inline-block; font-size: 12px; font-weight: bold; color: #1e3a8a; background-color: #e8eefc; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+
+        /* Scoreboard & Topic Filter Bar */
+        .scoreboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .score-box { background-color: #f8f9fa; border: 1px solid #dde3ea; border-radius: 6px; padding: 12px; text-align: center; }
+        .score-box-title { font-size: 12px; font-weight: bold; color: #607d8b; text-transform: uppercase; margin-bottom: 4px; }
+        .score-box-value { font-size: 20px; font-weight: bold; color: #1e3a8a; }
+        .score-box.total-box { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .score-box.total-box .score-box-title { color: #dbeafe; }
+        .score-box.total-box .score-box-value { color: white; }
+
+        .topic-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 15px; }
+        .filter-btn { background-color: #f1f5f9; color: #334155; border: 2px solid #cbd5e1; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.2s ease; }
+        .filter-btn:hover { border-color: #1e3a8a; color: #1e3a8a; }
+        .filter-btn.active { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+
+        .cloud-status { text-align: center; font-size: 13px; font-weight: bold; color: #607d8b; margin-top: 10px; }
+
+        /* Multiple-Choice Option Cards */
+        .mcq-options { display: flex; flex-direction: column; gap: 8px; }
+        .mcq-option { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border: 2px solid #ccc; border-radius: 6px; background-color: white; cursor: pointer; transition: all 0.2s ease; font-size: 15px; line-height: 1.4; }
+        .mcq-option:hover { border-color: #1e3a8a; background-color: #f8fafc; }
+        .mcq-option input[type="radio"] { margin-top: 3px; accent-color: #1e3a8a; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; }
+        .mcq-option.selected { border-color: #1e3a8a; background-color: #eff6ff; font-weight: 600; }
+
+        /* Marking States (exact template colours) */
+        .correct { border-color: #388e3c !important; background-color: #e8f5e9 !important; color: #006100 !important; font-weight: bold; }
+        .incorrect { border-color: #d32f2f !important; background-color: #ffebee !important; color: #b71c1c !important; font-weight: bold; }
+        .feedback-msg { font-size: 14px; margin-top: 10px; font-weight: bold; display: none; padding: 8px 12px; border-radius: 4px; background-color: #f8f9fa; line-height: 1.45; }
+
+        /* Buttons & Modals */
+        .teacher-override-btn { background-color: #607d8b; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+        .teacher-override-btn:hover { background-color: #455a64; }
+        .hidden { display: none !important; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; padding: 15px; box-sizing: border-box; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 100%; max-width: 320px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-align: center; border-top: 6px solid #1e3a8a; }
+        .modal-content h2 { margin-top: 0; color: #1e3a8a; font-size: 20px; }
+        .modal-input { width: 100%; padding: 10px; margin: 15px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 16px; text-align: center; }
+        .modal-btn-row { display: flex; gap: 10px; margin-top: 15px; }
+        .modal-btn-confirm { flex: 1; background-color: #1e3a8a; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .modal-btn-danger { flex: 1; background-color: #d32f2f; color: white; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .modal-btn-cancel { flex: 1; background-color: #ccc; color: #333; border: none; padding: 10px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .modal-error { color: #d32f2f; font-size: 0.9em; margin-bottom: 5px; display: none; font-weight: bold; }
+        .btn-submit { background-color: #1e3a8a; color: white; border: none; padding: 12px 20px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; display: block; width: 100%; transition: background-color 0.2s; }
+        .btn-submit:hover { background-color: #152960; }
+        .btn-reset { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; display: block; text-align: center; width: 100%; max-width: 300px; margin: 20px auto; }
+        .btn-reset:hover { background-color: #b71c1c; }
+
+        @media print {
+            .no-print { display: none !important; }
+            .task-container { max-width: 100%; margin: 0; padding: 0; }
+            .task-card { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+    <div id="pdf-content">
+        <header>
+            <div class="header-left"><a href="index.html"><img src="logo.jpg" alt="Logo" onerror="this.style.display='none'"></a></div>
+            <div class="header-center"><h1>Component 3: Enterprise Quiz</h1></div>
+            <div class="header-right"><a href="enterprise-revision.html" class="back-btn">&larr; Back to Hub</a></div>
+        </header>
+
+        <main class="task-container">
+            <!-- Overview, Scoreboard & Topic Filter Card -->
+            <div class="task-card task-prep">
+                <h2>Component 3 Revision Scoreboard &amp; Topic Filter</h2>
+                <div class="instruction-box center-text">
+                    Test your knowledge across Pearson BTEC Level 1/Level 2 Tech Award in Enterprise — Component 3: Marketing and Finance for Enterprise (40 multiple-choice questions). Your answers auto-save to the cloud as you work!
+                </div>
+
+                <div class="scoreboard-grid">
+                    <div class="score-box">
+                        <div class="score-box-title">Types of Enterprise</div>
+                        <div class="score-box-value" id="score-ent1">0 / 10</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-box-title">Section A: Marketing</div>
+                        <div class="score-box-value" id="score-secA">0 / 10</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-box-title">Section B: Finance Docs</div>
+                        <div class="score-box-value" id="score-secB">0 / 10</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-box-title">Section C: Planning</div>
+                        <div class="score-box-value" id="score-secC">0 / 10</div>
+                    </div>
+                    <div class="score-box total-box">
+                        <div class="score-box-title">Total Score</div>
+                        <div class="score-box-value" id="score-total">0 / 40</div>
+                    </div>
+                </div>
+
+                <div class="topic-filter-bar no-print" role="tablist" aria-label="Filter Topic Areas">
+                    <button type="button" class="filter-btn active" data-filter="all" onclick="filterTopics('all')">All Topics (40)</button>
+                    <button type="button" class="filter-btn" data-filter="ent1" onclick="filterTopics('ent1')">Types of Enterprise (10)</button>
+                    <button type="button" class="filter-btn" data-filter="secA" onclick="filterTopics('secA')">Section A: Marketing (10)</button>
+                    <button type="button" class="filter-btn" data-filter="secB" onclick="filterTopics('secB')">Section B: Finance Docs (10)</button>
+                    <button type="button" class="filter-btn" data-filter="secC" onclick="filterTopics('secC')">Section C: Planning (10)</button>
+                </div>
+
+                <button type="button" class="btn-submit no-print" onclick="checkAllSections()">Check All Answers</button>
+                <div id="cloud-status" class="cloud-status no-print">☁️ Cloud Auto-Save Ready</div>
+            </div>
+
+            <!-- Topic 1 Card: Types of Enterprise, SMEs & Markets -->
+            <div class="task-card task-navy topic-section" id="section-ent1" data-topic="ent1">
+                <h2>Topic 1: Types of Enterprise, SMEs &amp; Markets (Synoptic C1/C2 &rarr; C3) (Q1–Q10)</h2>
+                <div class="instruction-box center-text">
+                    Covers SME staff sizes, types of profit-making enterprises, liability, B2B vs B2C, business models, enterprise aims, research methods, PEST/SWOT, and micro-enterprise constraints.
+                </div>
+                <div id="questions-ent1"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('ent1')">Check Topic 1 Answers</button>
+            </div>
+
+            <!-- Topic 2 Card: Section A — Marketing Activities & Pricing Strategies -->
+            <div class="task-card task-navy topic-section" id="section-secA" data-topic="secA">
+                <h2>Topic 2: Section A — Marketing Activities &amp; Pricing Strategies (A1–A4) (Q11–Q20)</h2>
+                <div class="instruction-box center-text">
+                    Covers A1 Market segmentation &amp; target markets, A2 4Ps of the marketing mix &amp; pricing strategies, A3 Choosing marketing methods, and A4 Trust, reputation &amp; loyalty.
+                </div>
+                <div id="questions-secA"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('secA')">Check Section A Answers</button>
+            </div>
+
+            <!-- Topic 3 Card: Section B — Financial Documents, Statements & Ratios -->
+            <div class="task-card task-navy topic-section" id="section-secB" data-topic="secB">
+                <h2>Topic 3: Section B — Financial Documents, Statements &amp; Ratios (B1–B5) (Q21–Q30)</h2>
+                <div class="instruction-box center-text">
+                    Covers B1 Financial documents sequence, B2 Payment methods, B3 Revenue &amp; costs, B4 Profit &amp; Loss and Balance Sheet statements, and B5 Profitability &amp; liquidity ratios.
+                </div>
+                <div id="questions-secB"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('secB')">Check Section B Answers</button>
+            </div>
+
+            <!-- Topic 4 Card: Section C — Financial Planning, Forecasting & Finance -->
+            <div class="task-card task-navy topic-section" id="section-secC" data-topic="secC">
+                <h2>Topic 4: Section C — Financial Planning, Forecasting &amp; Finance (C1–C5) (Q31–Q40)</h2>
+                <div class="instruction-box center-text">
+                    Covers C1 Budgeting &amp; variances, C2 Cash flow forecasts, C3 Solving cash flow deficits, C4 Break-even analysis &amp; margin of safety, and C5 Sources of business finance.
+                </div>
+                <div id="questions-secC"></div>
+                <button type="button" class="btn-submit no-print" onclick="checkSection('secC')">Check Section C Answers</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="action-buttons" class="no-print" style="display: flex; justify-content: center; gap: 15px; margin: 20px auto 50px auto;">
+        <button type="button" class="btn-reset no-print" onclick="openResetModal()">Reset Page</button>
+    </div>
+
+    <!-- Teacher Verification Override Modal (Password: 2525) -->
+    <div id="verify-modal" class="modal-overlay no-print">
+        <div class="modal-content">
+            <h2>Teacher Verification</h2>
+            <p>Enter password to manually override this question's score.</p>
+            <input type="password" id="teacher-password-input" class="modal-input" placeholder="Password">
+            <div id="modal-error-msg" class="modal-error">Incorrect Password!</div>
+            <div class="modal-btn-row">
+                <button type="button" class="modal-btn-cancel" onclick="closeVerifyModal()">Cancel</button>
+                <button type="button" class="modal-btn-confirm" onclick="submitVerify()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Reset Confirmation Modal (No browser confirm()) -->
+    <div id="reset-modal" class="modal-overlay no-print">
+        <div class="modal-content">
+            <h2>Reset All Work?</h2>
+            <p>Are you sure you want to clear all 40 answers and delete your saved cloud progress for this quiz?</p>
+            <div class="modal-btn-row">
+                <button type="button" class="modal-btn-cancel" onclick="closeResetModal()">Cancel</button>
+                <button type="button" class="modal-btn-danger" onclick="confirmClearData()">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Delta Serlby Park - Computing &amp; Business Department</footer>
+
+    <script>
+        /* --- FIREBASE CONFIGURATION & INITIALIZATION --- */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+            authDomain: "serlby-park-computing.firebaseapp.com",
+            projectId: "serlby-park-computing",
+            storageBucket: "serlby-park-computing.firebasestorage.app",
+            messagingSenderId: "648533806051",
+            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+            measurementId: "G-HDNYEE11WV"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const LESSON_ID = "enterprise-c3-full-quiz";
+
+        /* --- 40 BTEC ENTERPRISE COMPONENT 3 QUESTIONS (10 PER TOPIC AREA) --- */
+        const QUIZ_DATA = [
+            // ==================== TOPIC 1: TYPES OF ENTERPRISE, SMEs & MARKETS (Q1-Q10) ====================
+            {
+                id: "ent_c3_q1", topic: "ent1", num: 1, spec: "C1 A1: Size of SMEs",
+                question: "How does the BTEC Enterprise specification classify Micro, Small, and Medium-sized enterprises (SMEs) by staff numbers?",
+                options: [
+                    "Micro: up to 10 staff | Small: 11–49 staff | Medium: 50–249 staff",
+                    "Micro: 1–5 staff | Small: 6–25 staff | Medium: 26–100 staff",
+                    "Micro: up to 25 staff | Small: 26–99 staff | Medium: 100–499 staff",
+                    "Micro: 1 person only | Small: 2–10 staff | Medium: 11–50 staff"
+                ],
+                correct: 0,
+                tip: "Memorise the exact SME thresholds: Micro = up to 10 staff, Small = 11–49 staff, Medium = 50–249 staff."
+            },
+            {
+                id: "ent_c3_q2", topic: "ent1", num: 2, spec: "C1 A1: Types of Profit-Making Enterprises",
+                question: "Which enterprise ownership type trades to generate revenue and reinvests some or all of its profits back into a community or environmental cause?",
+                options: [
+                    "Sole trader",
+                    "Social enterprise",
+                    "General partnership",
+                    "Public limited company (PLC)"
+                ],
+                correct: 1,
+                tip: "A social enterprise is a profit-making enterprise that trades commercially (not relying solely on donations) and reinvests profits into its social mission."
+            },
+            {
+                id: "ent_c3_q3", topic: "ent1", num: 3, spec: "C1 A1: Limited vs Unlimited Liability",
+                question: "What is the key difference between a Sole Trader and a Private Limited Company (Ltd)?",
+                options: [
+                    "A sole trader has unlimited liability (personal possessions are at risk for business debts), whereas an Ltd has limited liability (owners only lose what they invested)",
+                    "A sole trader has limited liability, whereas an Ltd puts the owners' personal homes at risk",
+                    "A sole trader must have at least 50 employees, whereas an Ltd is run by one person",
+                    "A sole trader sells shares on the stock market, whereas an Ltd cannot make a profit"
+                ],
+                correct: 0,
+                tip: "Sole traders and standard partnerships have unlimited liability; Limited Liability Partnerships (LLPs) and Private Limited Companies (Ltd) protect owners with limited liability."
+            },
+            {
+                id: "ent_c3_q4", topic: "ent1", num: 4, spec: "C1 A2: B2B vs B2C & Goods vs Services",
+                question: "A commercial laundry company cleans tablecloths and uniforms exclusively for local hotels and restaurants. What market and sector does it operate in?",
+                options: [
+                    "Business to Consumer (B2C) — Goods sector",
+                    "Business to Business (B2B) — Services sector",
+                    "Business to Consumer (B2C) — Services sector",
+                    "Business to Business (B2B) — Goods sector"
+                ],
+                correct: 1,
+                tip: "Selling to other businesses is B2B (Business to Business), and cleaning is an intangible activity in the Services sector."
+            },
+            {
+                id: "ent_c3_q5", topic: "ent1", num: 5, spec: "C1 A2: Business Models",
+                question: "A independent clothing boutique operates both a high-street shop and an online store where shoppers can order for home delivery or click-and-collect. Which business model is this?",
+                options: [
+                    "Bricks and clicks",
+                    "Pure e-commerce only",
+                    "Flipping model",
+                    "Wholesale manufacturing"
+                ],
+                correct: 0,
+                tip: "'Bricks' refers to a physical shop, and 'clicks' refers to an online website—combining both is the bricks-and-clicks model."
+            },
+            {
+                id: "ent_c3_q6", topic: "ent1", num: 6, spec: "C1 A3: Enterprise Aims",
+                question: "Which combination shows two NON-FINANCIAL aims of an enterprise?",
+                options: [
+                    "Maximising profit and breaking even",
+                    "Being environmentally friendly and satisfying customers",
+                    "Increasing sales revenue and reducing running costs",
+                    "Surviving the first year and raising share capital"
+                ],
+                correct: 1,
+                tip: "Financial aims focus on money (making a profit, surviving, breaking even, maximising sales). Non-financial aims include customer satisfaction, ethics, sustainability, and providing a social service."
+            },
+            {
+                id: "ent_c3_q7", topic: "ent1", num: 7, spec: "C1 B1/B4: Primary vs Secondary Market Research",
+                question: "A small café with a tight budget wants to quickly check local population statistics and competitor menus before launching a new lunch deal. Which research approach is most suitable?",
+                options: [
+                    "Secondary research — using free government/census data and competitors' websites/menus",
+                    "Hiring a national agency to run 20 paid focus groups across the country",
+                    "Posting printed questionnaires to 10,000 households",
+                    "Conducting 500 telephone interviews during busy lunchtime service"
+                ],
+                correct: 0,
+                tip: "For a small enterprise with limited time, budget, and staff, secondary research (online competitor checks, government stats) is fast and low-cost."
+            },
+            {
+                id: "ent_c3_q8", topic: "ent1", num: 8, spec: "C1 B3: Understanding Competitor Behaviour",
+                question: "Why is researching competitor behaviour essential before an enterprise launches a new product?",
+                options: [
+                    "It helps the enterprise spot gaps in the market and differentiate its product on price, quality, features, or convenience",
+                    "It allows the enterprise to copy a competitor's logo and trademark legally",
+                    "It guarantees that competitors will lower their prices immediately",
+                    "It removes the need to calculate break-even output"
+                ],
+                correct: 0,
+                tip: "Understanding competitors helps an enterprise create a Unique Selling Point (USP) and outperform rivals on price, quality, customer service, or availability."
+            },
+            {
+                id: "ent_c3_q9", topic: "ent1", num: 9, spec: "C1 C1/C2: PEST & SWOT Analysis",
+                question: "Rising energy bills and higher interest rates on business loans are identified during situational analysis. How are these classified in PEST and SWOT?",
+                options: [
+                    "Economic factors in PEST — and external Threats in SWOT",
+                    "Political factors in PEST — and internal Weaknesses in SWOT",
+                    "Social factors in PEST — and internal Strengths in SWOT",
+                    "Technological factors in PEST — and external Opportunities in SWOT"
+                ],
+                correct: 0,
+                tip: "Strengths and Weaknesses in SWOT are INTERNAL; Opportunities and Threats are EXTERNAL (often driven by PEST: Political, Economic, Social, Technological)."
+            },
+            {
+                id: "ent_c3_q10", topic: "ent1", num: 10, spec: "C2 A1/A2: Micro-Enterprise Constraints",
+                question: "A 15-year-old student plans a micro-enterprise dog-walking service. Under Component 2 rules, which ownership types are permitted and what legal constraints apply?",
+                options: [
+                    "Sole trader or social enterprise only; they cannot legally rent premises, employ staff, or take out a bank loan",
+                    "Ltd or PLC only; they can borrow up to £50,000 from a bank",
+                    "Partnership or LLP only; they can rent a high-street shop and hire two staff",
+                    "Any business structure with unlimited staff and commercial mortgages"
+                ],
+                correct: 0,
+                tip: "At age 14–16, a micro-enterprise may only be a sole trader or social enterprise, and cannot legally rent premises, employ staff, or get a loan from a lender."
+            },
+
+            // ==================== TOPIC 2: SECTION A — MARKETING ACTIVITIES & PRICING STRATEGIES (Q11-Q20) ====================
+            {
+                id: "ent_c3_q11", topic: "secA", num: 11, spec: "C3 A1: Market Segmentation",
+                question: "A sportswear brand targets customers who value sustainability, live active outdoor lifestyles, and have eco-conscious attitudes. Which type of segmentation is this?",
+                options: [
+                    "Demographic segmentation",
+                    "Psychographic segmentation",
+                    "Geographic segmentation",
+                    "Behavioural segmentation"
+                ],
+                correct: 1,
+                tip: "Psychographic segmentation groups customers by lifestyle, attitudes, personality, and values. Demographic = age/gender/income; Geographic = location; Behavioural = buying habits/loyalty."
+            },
+            {
+                id: "ent_c3_q12", topic: "secA", num: 12, spec: "C3 A1: Niche vs Mass Market",
+                question: "What is a key advantage and a key risk of operating in a NICHE market rather than a mass market?",
+                options: [
+                    "Advantage: Less competition and customers willing to pay higher prices | Risk: Smaller customer base makes sales vulnerable if tastes change",
+                    "Advantage: Millions of customers buying every day | Risk: Huge advertising budgets needed to beat global brands",
+                    "Advantage: Lowest production costs through mass production | Risk: Zero customer loyalty",
+                    "Advantage: No need for market research | Risk: Illegal to sell online"
+                ],
+                correct: 0,
+                tip: "Niche markets target a small, specialist group—allowing premium prices and strong loyalty, but with limited total demand."
+            },
+            {
+                id: "ent_c3_q13", topic: "secA", num: 13, spec: "C3 A2: Product Life Cycle",
+                question: "During which stage of the Product Life Cycle do sales reach their peak, competition is fierce, and an enterprise may use extension strategies to prevent sales falling?",
+                options: [
+                    "Development",
+                    "Introduction",
+                    "Maturity",
+                    "Decline"
+                ],
+                correct: 2,
+                tip: "The 5 stages are Development → Introduction → Growth → Maturity → Decline. Extension strategies (rebranding, new flavours, new markets) are used in Maturity/Decline."
+            },
+            {
+                id: "ent_c3_q14", topic: "secA", num: 14, spec: "C3 A2: Pricing Strategies (Penetration vs Skimming)",
+                question: "A tech company launches an innovative smart-home device at a very high initial price to maximise profit from early adopters, before lowering the price later. Which pricing strategy is this?",
+                options: [
+                    "Price skimming",
+                    "Penetration pricing",
+                    "Competitive pricing",
+                    "Cost-plus pricing"
+                ],
+                correct: 0,
+                tip: "Price skimming starts high for innovative products and drops later. Penetration pricing starts low to quickly attract customers and gain market share."
+            },
+            {
+                id: "ent_c3_q15", topic: "secA", num: 15, spec: "C3 A2: Pricing Strategies (Cost-Plus, Competitive & Premium)",
+                question: "A handmade candle maker calculates that each candle costs £4.00 to make and adds a 50% mark-up to sell it for £6.00. Which pricing strategy is being used?",
+                options: [
+                    "Cost-plus (mark-up) pricing",
+                    "Price skimming",
+                    "Penetration pricing",
+                    "Competitive pricing"
+                ],
+                correct: 0,
+                tip: "Cost-plus pricing adds a set percentage mark-up onto the unit cost to guarantee a profit margin on every item sold. Premium pricing sets a permanently high price for luxury status."
+            },
+            {
+                id: "ent_c3_q16", topic: "secA", num: 16, spec: "C3 A2: Place & Multichannel Distribution",
+                question: "What is meant by 'multichannel marketing and distribution'?",
+                options: [
+                    "Using a combination of physical and digital channels (such as high-street stores, a website, and social media) to reach and sell to customers",
+                    "Selling a product through only one exclusive physical shop",
+                    "Advertising solely on television channels",
+                    "Using only door-to-door leaflets to promote a service"
+                ],
+                correct: 0,
+                tip: "Multichannel marketing blends traditional/physical and digital methods so customers can interact with and buy from the enterprise wherever they prefer."
+            },
+            {
+                id: "ent_c3_q17", topic: "secA", num: 17, spec: "C3 A2: Promotional Mix",
+                question: "A bakery sends a press release to a local newspaper about donating cakes to a charity event, resulting in a free news article. Which element of the promotional mix is this?",
+                options: [
+                    "Public Relations (PR)",
+                    "Personal selling",
+                    "Sales promotion",
+                    "Direct marketing"
+                ],
+                correct: 0,
+                tip: "Public Relations (PR) / Online PR (OPR) builds a positive public image through unpaid media coverage, events, and sponsorships."
+            },
+            {
+                id: "ent_c3_q18", topic: "secA", num: 18, spec: "C3 A2: Above the Line vs Below the Line Promotion",
+                question: "Which option correctly distinguishes 'Above the Line' promotion from 'Below the Line' promotion?",
+                options: [
+                    "Above the line uses mass media paid advertising (TV, radio, billboards); Below the line uses targeted methods controlled directly by the business (vouchers, email, PR, social media)",
+                    "Above the line is free publicity; Below the line is always national television advertising",
+                    "Above the line is only for B2B; Below the line is only for B2C",
+                    "Above the line means selling above cost price; Below the line means selling at a loss"
+                ],
+                correct: 0,
+                tip: "Above the line = mass-media paid advertising to a wide audience. Below the line = targeted promotional activities (sales promotions, direct marketing, PR, personal selling)."
+            },
+            {
+                id: "ent_c3_q19", topic: "secA", num: 19, spec: "C3 A3: Factors Influencing Marketing Choice",
+                question: "Which set of factors influences an enterprise's choice of marketing methods in Section A3?",
+                options: [
+                    "Appropriateness for product/brand image, speed/ease of reaching target market, cost, competitors' activities, and experience of the entrepreneur",
+                    "Current ratio, liquid capital ratio, gross profit margin, and net profit margin",
+                    "Purchase orders, delivery notes, credit notes, and remittance advice slips",
+                    "Fixed costs, variable costs, opening balance, and closing balance"
+                ],
+                correct: 0,
+                tip: "An enterprise must weigh cost, speed of reach, brand fit, competitor actions, and the entrepreneur's own skills/experience when choosing marketing methods."
+            },
+            {
+                id: "ent_c3_q20", topic: "secA", num: 20, spec: "C3 A4: Trust, Reputation & Loyalty",
+                question: "How can an enterprise actively strengthen its reputation and customer loyalty?",
+                options: [
+                    "Being environmentally friendly, avoiding controversial/unethical ads, resolving customer complaints quickly, and supporting the local community",
+                    "Ignoring negative online reviews and raising prices without notice",
+                    "Using misleading promotional claims to boost short-term sales",
+                    "Refusing refunds on faulty goods to protect cash flow"
+                ],
+                correct: 0,
+                tip: "Positive reputation comes from ethical/eco-friendly actions, rapid customer service, and community involvement—leading to repeat purchases and word-of-mouth recommendations."
+            },
+
+            // ==================== TOPIC 3: SECTION B — FINANCIAL DOCUMENTS, STATEMENTS & RATIOS (Q21-Q30) ====================
+            {
+                id: "ent_c3_q21", topic: "secB", num: 21, spec: "C3 B1: Sequence of Financial Documents",
+                question: "What is the correct chronological sequence of financial documents when a business buys stock on credit?",
+                options: [
+                    "Purchase Order &rarr; Delivery Note &rarr; Goods Received Note &rarr; Invoice &rarr; Credit Note &rarr; Statement of Account &rarr; Remittance Advice / Receipt",
+                    "Invoice &rarr; Purchase Order &rarr; Receipt &rarr; Delivery Note &rarr; Credit Note",
+                    "Statement of Account &rarr; Goods Received Note &rarr; Purchase Order &rarr; Invoice",
+                    "Receipt &rarr; Credit Note &rarr; Delivery Note &rarr; Purchase Order &rarr; Invoice"
+                ],
+                correct: 0,
+                tip: "Order (Purchase Order) &rarr; Deliver &amp; check (Delivery Note &amp; GRN) &rarr; Bill &amp; adjust (Invoice &amp; Credit Note) &rarr; Monthly summary &amp; pay (Statement of Account, Remittance Advice, Receipt)."
+            },
+            {
+                id: "ent_c3_q22", topic: "secB", num: 22, spec: "C3 B1: Credit Note vs Invoice",
+                question: "A supplier sends an invoice for £600, but £100 worth of goods arrive damaged and are returned. Which document does the supplier issue to reduce the amount owed?",
+                options: [
+                    "Credit note",
+                    "Purchase order",
+                    "Delivery note",
+                    "Remittance advice slip"
+                ],
+                correct: 0,
+                tip: "A credit note acts like a 'negative invoice'—it reduces the balance a customer owes when goods are returned or overcharged. A remittance advice slip accompanies payment to show which invoices are being paid."
+            },
+            {
+                id: "ent_c3_q23", topic: "secB", num: 23, spec: "C3 B2: Payment Methods",
+                question: "Why might an enterprise prefer customers to pay by Debit Card / Contactless rather than Cash, and what is one drawback for the enterprise?",
+                options: [
+                    "Advantage: Faster checkout and lower risk of theft/counting errors | Drawback: Card processing/merchant fees reduce profit slightly",
+                    "Advantage: Zero fees ever charged | Drawback: Takes 30 days for funds to reach the bank",
+                    "Advantage: Customers can borrow money from the shop | Drawback: Requires paper receipts to be posted",
+                    "Advantage: Works without electricity or internet | Drawback: Increases physical cash handling"
+                ],
+                correct: 0,
+                tip: "Card and contactless technologies speed up transactions and reduce cash-handling security risks, though businesses pay small transaction fees to payment providers."
+            },
+            {
+                id: "ent_c3_q24", topic: "secB", num: 24, spec: "C3 B3: Revenue & Costs",
+                question: "A florist sells 250 bouquets at £18 each. Its fixed costs are £1,200 and variable costs are £6 per bouquet. What are the florist's Revenue and Total Costs?",
+                options: [
+                    "Revenue: £4,500 | Total Costs: £2,700",
+                    "Revenue: £4,500 | Total Costs: £1,500",
+                    "Revenue: £3,000 | Total Costs: £2,700",
+                    "Revenue: £4,500 | Total Costs: £1,206"
+                ],
+                correct: 0,
+                tip: "Revenue = 250 × £18 = £4,500. Total Variable Costs = 250 × £6 = £1,500. Total Costs = £1,200 (Fixed) + £1,500 (Variable) = £2,700."
+            },
+            {
+                id: "ent_c3_q25", topic: "secB", num: 25, spec: "C3 B4: Profit and Loss Account",
+                question: "On a Statement of Comprehensive Income (Profit and Loss Account), how are Gross Profit and Net Profit calculated?",
+                options: [
+                    "Gross Profit = Revenue &minus; Cost of Sales | Net Profit = Gross Profit &minus; Expenses",
+                    "Gross Profit = Revenue &minus; Expenses | Net Profit = Revenue &minus; Cost of Sales",
+                    "Gross Profit = Current Assets &minus; Current Liabilities | Net Profit = Fixed Assets + Cash",
+                    "Gross Profit = Cash Inflows &minus; Cash Outflows | Net Profit = Opening Balance + Net Cash Flow"
+                ],
+                correct: 0,
+                tip: "First subtract direct Cost of Sales from Revenue to get Gross Profit; then subtract indirect Expenses (overheads like rent and wages) to get Net Profit."
+            },
+            {
+                id: "ent_c3_q26", topic: "secB", num: 26, spec: "C3 B4: Balance Sheet & Working Capital",
+                question: "On a Statement of Financial Position (Balance Sheet), an enterprise has Current Assets of £18,000 and Current Liabilities of £10,000. What is its Working Capital (Net Current Assets)?",
+                options: [
+                    "£8,000",
+                    "£28,000",
+                    "£1.80",
+                    "£180,000"
+                ],
+                correct: 0,
+                tip: "Working Capital (Net Current Assets) = Current Assets (£18,000) &minus; Current Liabilities (£10,000) = £8,000. It shows funds available for day-to-day trading."
+            },
+            {
+                id: "ent_c3_q27", topic: "secB", num: 27, spec: "C3 B4: Balance Sheet Terms (Debtors & Creditors)",
+                question: "How are 'Debtors (accounts receivable)' and 'Creditors (accounts payable)' classified on a Balance Sheet?",
+                options: [
+                    "Debtors are a Current Asset (customers who owe the business money); Creditors are a Current Liability (suppliers the business owes money to)",
+                    "Debtors are a Current Liability; Creditors are a Current Asset",
+                    "Both Debtors and Creditors are Non-Current (Fixed) Assets",
+                    "Both Debtors and Creditors are Long-Term Liabilities"
+                ],
+                correct: 0,
+                tip: "Debtors (trade receivables) owe money TO you (Current Asset). Creditors (trade payables) are owed money BY you (Current Liability)."
+            },
+            {
+                id: "ent_c3_q28", topic: "secB", num: 28, spec: "C3 B5: Cash vs Profit & Profitability Ratios",
+                question: "An enterprise has Revenue of £50,000, Gross Profit of £30,000, and Net Profit of £10,000. What are its Gross Profit Margin (GPM) and Net Profit Margin (NPM)?",
+                options: [
+                    "GPM = 60% | NPM = 20%",
+                    "GPM = 20% | NPM = 60%",
+                    "GPM = 40% | NPM = 80%",
+                    "GPM = 30% | NPM = 10%"
+                ],
+                correct: 0,
+                tip: "GPM = (£30,000 &divide; £50,000) × 100 = 60%. NPM = (£10,000 &divide; £50,000) × 100 = 20%. Always express profit margins as percentages!"
+            },
+            {
+                id: "ent_c3_q29", topic: "secB", num: 29, spec: "C3 B5: Current Ratio Calculation",
+                question: "An enterprise has Current Assets of £24,000 and Current Liabilities of £12,000. What is its Current Ratio?",
+                options: [
+                    "2 : 1",
+                    "0.5 : 1",
+                    "12 : 1",
+                    "200%"
+                ],
+                correct: 0,
+                tip: "Current Ratio = Current Assets &divide; Current Liabilities = £24,000 &divide; £12,000 = 2 : 1 (healthy benchmark is typically 1.5:1 to 2:1)."
+            },
+            {
+                id: "ent_c3_q30", topic: "secB", num: 30, spec: "C3 B5: Liquid Capital Ratio (Acid Test)",
+                question: "An enterprise has Current Assets of £24,000 (which includes £9,000 of Inventory) and Current Liabilities of £15,000. What is its Liquid Capital Ratio?",
+                options: [
+                    "1 : 1",
+                    "1.6 : 1",
+                    "0.6 : 1",
+                    "2.2 : 1"
+                ],
+                correct: 0,
+                tip: "Liquid Capital Ratio = (Current Assets &minus; Inventory) &divide; Current Liabilities = (£24,000 &minus; £9,000) &divide; £15,000 = £15,000 &divide; £15,000 = 1 : 1."
+            },
+
+            // ==================== TOPIC 4: SECTION C — FINANCIAL PLANNING, FORECASTING & FINANCE (Q31-Q40) ====================
+            {
+                id: "ent_c3_q31", topic: "secC", num: 31, spec: "C3 C1: Budgeting & Budgetary Control",
+                question: "What is the difference between 'budgeting' and 'budgetary control'?",
+                options: [
+                    "Budgeting is setting financial targets for income and expenditure in advance; budgetary control is monitoring actual performance against those targets and acting on variances",
+                    "Budgeting is only for large PLCs; budgetary control is only for sole traders",
+                    "Budgeting records past profit; budgetary control calculates break-even charts",
+                    "There is no difference; both terms mean writing an invoice"
+                ],
+                correct: 0,
+                tip: "Budgeting sets the financial plan before trading starts; budgetary control compares actual results to the budget to spot and fix variances."
+            },
+            {
+                id: "ent_c3_q32", topic: "secC", num: 32, spec: "C3 C1: Favourable vs Adverse Variances",
+                question: "A café budgeted £3,000 for raw ingredients (expenditure) and £8,000 for sales (revenue). Actual ingredients cost £3,400 and actual sales were £8,500. Which variances occurred?",
+                options: [
+                    "Expenditure variance: £400 Adverse (A) | Revenue variance: £500 Favourable (F)",
+                    "Expenditure variance: £400 Favourable (F) | Revenue variance: £500 Adverse (A)",
+                    "Both variances are £900 Favourable (F)",
+                    "Both variances are £900 Adverse (A)"
+                ],
+                correct: 0,
+                tip: "Spending MORE than budgeted (£3,400 vs £3,000) reduces profit, so it is Adverse (A). Earning MORE revenue than budgeted (£8,500 vs £8,000) boosts profit, so it is Favourable (F)."
+            },
+            {
+                id: "ent_c3_q33", topic: "secC", num: 33, spec: "C3 C2: Cash Flow Forecast Equations",
+                question: "In March, a business has an Opening Balance of £1,500, Total Cash Inflows of £4,200, and Total Cash Outflows of £5,000. What is its Net Cash Flow and Closing Balance for March?",
+                options: [
+                    "Net Cash Flow: &minus;£800 | Closing Balance: £700",
+                    "Net Cash Flow: +£800 | Closing Balance: £2,300",
+                    "Net Cash Flow: &minus;£800 | Closing Balance: &minus;£800",
+                    "Net Cash Flow: £5,700 | Closing Balance: £700"
+                ],
+                correct: 0,
+                tip: "Net Cash Flow = Inflows (£4,200) &minus; Outflows (£5,000) = &minus;£800. Closing Balance = Opening Balance (£1,500) + Net Cash Flow (&minus;£800) = £700."
+            },
+            {
+                id: "ent_c3_q34", topic: "secC", num: 34, spec: "C3 C2: Cash vs Profit",
+                question: "How can a profitable business still suffer from a negative cash flow balance (cash deficit)?",
+                options: [
+                    "By giving customers long credit terms (e.g. 60 days to pay) while having to pay suppliers, rent, and wages immediately in cash",
+                    "Because profit and cash flow are always identical every month",
+                    "By selling all goods for immediate cash and having zero expenses",
+                    "Because depreciation increases cash in the bank"
+                ],
+                correct: 0,
+                tip: "Profit counts sales when invoiced, whereas cash flow only counts money when it physically enters or leaves the bank. Late-paying debtors often cause cash deficits."
+            },
+            {
+                id: "ent_c3_q35", topic: "secC", num: 35, spec: "C3 C3: Solving Cash Flow Deficits",
+                question: "Which pair of actions would directly improve a predicted short-term cash flow deficit?",
+                options: [
+                    "Chasing debtors for overdue payments and negotiating longer trade credit periods with suppliers",
+                    "Extending customer credit terms to 90 days and buying expensive new machinery upfront",
+                    "Increasing stock levels and paying suppliers early",
+                    "Offering free products to all customers and hiring extra full-time staff"
+                ],
+                correct: 0,
+                tip: "To fix a cash deficit, speed up inflows (chase debtors, reduce customer credit, sell unused assets) or delay/cut outflows (extend supplier credit, lease equipment, delay expansion)."
+            },
+            {
+                id: "ent_c3_q36", topic: "secC", num: 36, spec: "C3 C4: Break-Even Point Calculation",
+                question: "A printing firm has Fixed Costs of £6,000, sells each banner for £25, and has Variable Costs of £13 per banner. What is its Break-Even Output?",
+                options: [
+                    "500 banners",
+                    "240 banners",
+                    "462 banners",
+                    "72,000 banners"
+                ],
+                correct: 0,
+                tip: "Contribution per unit = Selling Price (£25) &minus; Variable Cost (£13) = £12. Break-Even Output = Fixed Costs (£6,000) &divide; Contribution (£12) = 500 banners."
+            },
+            {
+                id: "ent_c3_q37", topic: "secC", num: 37, spec: "C3 C4: Margin of Safety & Rounding Rule",
+                question: "An enterprise's exact break-even calculation gives 312.2 units, and its forecast sales are 450 units. What is its rounded Break-Even Point and its Margin of Safety?",
+                options: [
+                    "Break-Even Point: 313 units (always round UP) | Margin of Safety: 137 units",
+                    "Break-Even Point: 312 units (round down) | Margin of Safety: 138 units",
+                    "Break-Even Point: 313 units | Margin of Safety: 763 units",
+                    "Break-Even Point: 450 units | Margin of Safety: 137 units"
+                ],
+                correct: 0,
+                tip: "Always round break-even units UP to the next whole unit (312.2 &rarr; 313) because 312 units still leaves a tiny loss. Margin of Safety = Forecast Sales (450) &minus; Break-Even (313) = 137 units."
+            },
+            {
+                id: "ent_c3_q38", topic: "secC", num: 38, spec: "C3 C4: Limitations of Break-Even Analysis",
+                question: "Which statement describes a key limitation of break-even analysis?",
+                options: [
+                    "It assumes all output produced is sold and that selling prices and variable costs per unit remain constant at all output levels",
+                    "It cannot be drawn on a chart or used to calculate profit",
+                    "It only works if a business makes a loss",
+                    "It ignores fixed costs completely"
+                ],
+                correct: 0,
+                tip: "Break-even analysis assumes straight-line costs/revenues, no unsold stock, and a single product—so real-world bulk discounts or price changes reduce accuracy."
+            },
+            {
+                id: "ent_c3_q39", topic: "secC", num: 39, spec: "C3 C5: Internal & Short-Term External Finance",
+                question: "Which option correctly matches an INTERNAL source of finance with a SHORT-TERM EXTERNAL source of finance?",
+                options: [
+                    "Internal: Retained profits | Short-term external: Trade credit or bank overdraft",
+                    "Internal: Bank loan | Short-term external: Owner's personal savings",
+                    "Internal: Share capital | Short-term external: Mortgage",
+                    "Internal: Government grant | Short-term external: Sale of unused assets"
+                ],
+                correct: 0,
+                tip: "Internal sources come from inside the business/owner (personal savings, retained profits, sale of assets). Short-term external sources include bank overdrafts, trade credit, and crowdfunding."
+            },
+            {
+                id: "ent_c3_q40", topic: "secC", num: 40, spec: "C3 C5: Medium & Long-Term External Finance",
+                question: "What is the key difference between Leasing and Hire Purchase (HP) when acquiring a delivery van?",
+                options: [
+                    "With Leasing, the business rents the van and never owns it; with Hire Purchase, the business pays in instalments and owns the van after the final payment",
+                    "With Leasing, the business owns the van immediately; with Hire Purchase, the van must be returned after 1 month",
+                    "Leasing is an internal source of finance; Hire Purchase is a government grant",
+                    "Leasing requires giving away company shares; Hire Purchase is interest-free for 25 years"
+                ],
+                correct: 0,
+                tip: "Leasing = renting (maintenance often included, never owned). Hire Purchase = paying instalments + interest, gaining ownership at the end. Grants never need to be repaid."
+            }
+        ];
+
+        /* --- IN-MEMORY QUIZ STATE (NO localStorage) --- */
+        const quizState = {};
+        QUIZ_DATA.forEach(q => {
+            quizState[q.id] = { selected: null, status: 'neutral', teacherLocked: false };
+        });
+
+        /* --- RENDER ALL 40 QUESTIONS INTO THEIR TOPIC CARDS --- */
+        function renderQuiz() {
+            const letters = ['A', 'B', 'C', 'D'];
+            ['ent1', 'secA', 'secB', 'secC'].forEach(topicId => {
+                const container = document.getElementById('questions-' + topicId);
+                container.innerHTML = '';
+
+                const topicQuestions = QUIZ_DATA.filter(q => q.topic === topicId);
+                topicQuestions.forEach(q => {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'question-wrapper';
+                    wrapper.id = 'wrapper-' + q.id;
+
+                    const optionsHtml = q.options.map((optText, idx) => `
+                        <label class="mcq-option" id="opt-${q.id}-${idx}" for="radio-${q.id}-${idx}">
+                            <input
+                                type="radio"
+                                name="${q.id}"
+                                id="radio-${q.id}-${idx}"
+                                value="${idx}"
+                                onchange="handleOptionSelect('${q.id}', ${idx})"
+                            >
+                            <span><strong>${letters[idx]}.</strong> ${optText}</span>
+                        </label>
+                    `).join('');
+
+                    wrapper.innerHTML = `
+                        <span class="spec-tag">${q.spec}</span>
+                        <label class="question-label" id="label-${q.id}">Q${q.num}. ${q.question}</label>
+                        <div class="mcq-options" id="options-${q.id}">
+                            ${optionsHtml}
+                        </div>
+                        <div class="feedback-msg" id="feedback-${q.id}"></div>
+                        <div style="text-align: right;">
+                            <button type="button" id="override-${q.id}" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('${q.id}')">👨‍🏫 Override Score</button>
+                        </div>
+                    `;
+                    container.appendChild(wrapper);
+                });
+            });
+        }
+
+        /* --- HANDLE STUDENT SELECTING AN OPTION --- */
+        function handleOptionSelect(qId, optionIdx) {
+            const state = quizState[qId];
+            state.selected = optionIdx;
+
+            if (!state.teacherLocked) {
+                state.status = 'neutral';
+                clearQuestionMarkingUI(qId);
+            }
+            highlightSelectedOption(qId, optionIdx);
+            updateScoreboard();
+            saveProgressToCloud(false);
+        }
+
+        function highlightSelectedOption(qId, optionIdx) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`opt-${qId}-${i}`);
+                if (el) el.classList.toggle('selected', i === optionIdx);
+            }
+        }
+
+        function clearQuestionMarkingUI(qId) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`opt-${qId}-${i}`);
+                if (el) el.classList.remove('correct', 'incorrect');
+            }
+            const fb = document.getElementById('feedback-' + qId);
+            if (fb) fb.style.display = 'none';
+        }
+
+        /* --- CHECK ANSWERS FOR A SINGLE TOPIC AREA OR ALL --- */
+        function checkSection(topicId, skipSave = false) {
+            const topicQuestions = QUIZ_DATA.filter(q => q.topic === topicId);
+            topicQuestions.forEach(q => evaluateQuestion(q));
+            updateScoreboard();
+            if (!skipSave) saveProgressToCloud(true);
+        }
+
+        function checkAllSections() {
+            ['ent1', 'secA', 'secB', 'secC'].forEach(t => checkSection(t, true));
+            saveProgressToCloud(true);
+        }
+
+        function evaluateQuestion(q) {
+            const state = quizState[q.id];
+            const overrideBtn = document.getElementById('override-' + q.id);
+
+            if (overrideBtn) overrideBtn.classList.remove('hidden');
+
+            if (state.teacherLocked) {
+                applyQuestionVisualState(q);
+                return;
+            }
+
+            if (state.selected === null || state.selected === undefined) {
+                state.status = 'neutral';
+                clearQuestionMarkingUI(q.id);
+                return;
+            }
+
+            state.status = (state.selected === q.correct) ? 'correct' : 'incorrect';
+            applyQuestionVisualState(q);
+        }
+
+        function applyQuestionVisualState(q) {
+            const state = quizState[q.id];
+            const feedbackDiv = document.getElementById('feedback-' + q.id);
+            const overrideBtn = document.getElementById('override-' + q.id);
+            const letters = ['A', 'B', 'C', 'D'];
+
+            clearQuestionMarkingUI(q.id);
+            if (state.selected !== null && state.selected !== undefined) {
+                const radio = document.getElementById(`radio-${q.id}-${state.selected}`);
+                if (radio) radio.checked = true;
+                highlightSelectedOption(q.id, state.selected);
+            }
+
+            if (state.status === 'correct' || state.status === 'incorrect' || state.teacherLocked) {
+                if (overrideBtn) overrideBtn.classList.remove('hidden');
+            }
+
+            if (state.teacherLocked) {
+                const targetOpt = state.selected !== null ? document.getElementById(`opt-${q.id}-${state.selected}`) : null;
+                if (state.status === 'correct') {
+                    if (targetOpt) targetOpt.classList.add('correct');
+                    if (feedbackDiv) {
+                        feedbackDiv.innerHTML = "✅ Correct! (Teacher Approved Override)";
+                        feedbackDiv.style.color = "#006100";
+                        feedbackDiv.style.display = "block";
+                    }
+                } else {
+                    if (targetOpt) targetOpt.classList.add('incorrect');
+                    if (feedbackDiv) {
+                        feedbackDiv.innerHTML = "❌ Marked incorrect by teacher override.";
+                        feedbackDiv.style.color = "#b71c1c";
+                        feedbackDiv.style.display = "block";
+                    }
+                }
+                return;
+            }
+
+            if (state.status === 'correct') {
+                const optEl = document.getElementById(`opt-${q.id}-${state.selected}`);
+                if (optEl) optEl.classList.add('correct');
+                if (feedbackDiv) {
+                    feedbackDiv.innerHTML = `✅ Correct! <strong>Exam Tip:</strong> ${q.tip}`;
+                    feedbackDiv.style.color = "#006100";
+                    feedbackDiv.style.display = "block";
+                }
+            } else if (state.status === 'incorrect') {
+                const wrongEl = document.getElementById(`opt-${q.id}-${state.selected}`);
+                const rightEl = document.getElementById(`opt-${q.id}-${q.correct}`);
+                if (wrongEl) wrongEl.classList.add('incorrect');
+                if (rightEl) rightEl.classList.add('correct');
+                if (feedbackDiv) {
+                    feedbackDiv.innerHTML = `❌ Not quite — the correct answer is <strong>${letters[q.correct]}</strong>. <strong>Exam Tip:</strong> ${q.tip}`;
+                    feedbackDiv.style.color = "#b71c1c";
+                    feedbackDiv.style.display = "block";
+                }
+            }
+        }
+
+        /* --- SCOREBOARD & TOPIC FILTER --- */
+        function updateScoreboard() {
+            let totalCorrect = 0;
+            ['ent1', 'secA', 'secB', 'secC'].forEach(t => {
+                const count = QUIZ_DATA.filter(q => q.topic === t && quizState[q.id].status === 'correct').length;
+                totalCorrect += count;
+                const el = document.getElementById('score-' + t);
+                if (el) el.textContent = `${count} / 10`;
+            });
+            const totalEl = document.getElementById('score-total');
+            if (totalEl) totalEl.textContent = `${totalCorrect} / 40`;
+        }
+
+        function filterTopics(filterValue) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filterValue);
+            });
+            document.querySelectorAll('.topic-section').forEach(sec => {
+                if (filterValue === 'all' || sec.dataset.topic === filterValue) {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+        }
+
+        /* --- MARKBOOK BUILDER FOR TEACHER DASHBOARD --- */
+        function buildMarkbookData() {
+            const letters = ['A', 'B', 'C', 'D'];
+            const items = [];
+            let correctCount = 0;
+
+            QUIZ_DATA.forEach((q, i) => {
+                const st = quizState[q.id];
+                const selectedVal = (st.selected !== null && st.selected !== undefined)
+                    ? `${letters[st.selected]}. ${q.options[st.selected]}`
+                    : '';
+
+                if (st.status === 'correct') correctCount++;
+
+                const cleanLabel = `Q${q.num}. ${q.question}`.replace(/&rarr;/g, '->').replace(/&minus;/g, '-').replace(/&divide;/g, '/');
+                const cleanValue = selectedVal.replace(/&rarr;/g, '->').replace(/&minus;/g, '-').replace(/&divide;/g, '/');
+
+                items.push({
+                    index: i,
+                    label: cleanLabel,
+                    value: cleanValue,
+                    status: st.status
+                });
+            });
+
+            return {
+                items: items,
+                scoreText: `Score: ${correctCount} / ${QUIZ_DATA.length}`
+            };
+        }
+
+        /* --- CLOUD AUTO-SAVE & AUTO-LOAD --- */
+        let saveTimer;
+        function saveProgressToCloud(immediate = false) {
+            const user = auth.currentUser;
+            const statusEl = document.getElementById('cloud-status');
+
+            if (!user || sessionStorage.getItem('teacherMode') === 'true') {
+                return;
+            }
+
+            if (statusEl) statusEl.textContent = '💾 Saving to Cloud...';
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                const structured = buildMarkbookData();
+                const payload = {
+                    pageTitle: document.title || "Component 3: Marketing & Finance for Enterprise - Knowledge Quiz",
+                    lastUpdated: Date.now(),
+                    scoreText: structured.scoreText,
+                    items: structured.items,
+                    quizState: quizState
+                };
+
+                db.collection('users').doc(user.uid).collection('lessons').doc(LESSON_ID)
+                  .set(payload, { merge: true })
+                  .then(() => {
+                      const timeStr = new Date().toLocaleTimeString('en-GB', { hour12: false });
+                      if (statusEl) statusEl.textContent = `✅ Auto-Saved to Cloud at ${timeStr}`;
+                  })
+                  .catch(err => {
+                      console.error("Cloud sync error:", err);
+                      if (statusEl) statusEl.textContent = '⚠️ Cloud Sync error — check connection';
+                  });
+            }, immediate ? 50 : 800);
+        }
+
+        function applySavedData(data) {
+            if (!data) return;
+
+            if (data.quizState && typeof data.quizState === 'object') {
+                QUIZ_DATA.forEach(q => {
+                    if (data.quizState[q.id]) {
+                        quizState[q.id] = {
+                            selected: data.quizState[q.id].selected !== undefined ? data.quizState[q.id].selected : null,
+                            status: data.quizState[q.id].status || 'neutral',
+                            teacherLocked: !!data.quizState[q.id].teacherLocked
+                        };
+                        applyQuestionVisualState(q);
+                    }
+                });
+            }
+            updateScoreboard();
+        }
+
+        auth.onAuthStateChanged(async function(user) {
+            const isTeacher = sessionStorage.getItem('teacherMode') === 'true';
+            const inspectedUid = sessionStorage.getItem('inspectStudentUid');
+            const statusEl = document.getElementById('cloud-status');
+
+            if (isTeacher && inspectedUid) {
+                if (statusEl) statusEl.textContent = '👨‍🏫 Teacher Inspection Mode (Read-Only Student View)';
+                try {
+                    const doc = await db.collection('users').doc(inspectedUid).collection('lessons').doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) {
+                    console.error("Error loading inspected student data:", err);
+                }
+                return;
+            }
+
+            if (user) {
+                try {
+                    const doc = await db.collection('users').doc(user.uid).collection('lessons').doc(LESSON_ID).get();
+                    if (doc.exists) {
+                        applySavedData(doc.data());
+                        if (statusEl) statusEl.textContent = '✅ Cloud Progress Restored';
+                    } else {
+                        if (statusEl) statusEl.textContent = '☁️ Cloud Auto-Save Ready';
+                    }
+                } catch (err) {
+                    console.error("Error loading cloud work:", err);
+                }
+            } else {
+                if (statusEl) statusEl.textContent = '🔒 Sign in on the Hub to auto-save progress to the cloud';
+            }
+        });
+
+        /* --- RESET PAGE MODAL (NO browser confirm()) --- */
+        function openResetModal() {
+            document.getElementById('reset-modal').style.display = 'flex';
+        }
+        function closeResetModal() {
+            document.getElementById('reset-modal').style.display = 'none';
+        }
+        function confirmClearData() {
+            closeResetModal();
+            const user = auth.currentUser;
+            if (user && sessionStorage.getItem('teacherMode') !== 'true') {
+                db.collection('users').doc(user.uid).collection('lessons').doc(LESSON_ID)
+                  .delete()
+                  .finally(() => window.location.reload());
+            } else {
+                window.location.reload();
+            }
+        }
+
+        /* --- TEACHER OVERRIDE MODAL (PASSWORD: 2525) --- */
+        let activeQuestionId = null;
+        function openVerifyModal(qId) {
+            activeQuestionId = qId;
+            document.getElementById('teacher-password-input').value = '';
+            document.getElementById('modal-error-msg').style.display = 'none';
+            document.getElementById('verify-modal').style.display = 'flex';
+            document.getElementById('teacher-password-input').focus();
+        }
+        function closeVerifyModal() {
+            document.getElementById('verify-modal').style.display = 'none';
+            activeQuestionId = null;
+        }
+        function submitVerify() {
+            const pass = document.getElementById('teacher-password-input').value;
+            if (pass === '2525') {
+                const q = QUIZ_DATA.find(item => item.id === activeQuestionId);
+                if (q) {
+                    const st = quizState[q.id];
+                    st.teacherLocked = true;
+                    st.status = (st.status === 'correct') ? 'incorrect' : 'correct';
+                    applyQuestionVisualState(q);
+                    updateScoreboard();
+                    closeVerifyModal();
+                    saveProgressToCloud(true);
+                }
+            } else {
+                document.getElementById('modal-error-msg').style.display = 'block';
+            }
+        }
+        document.getElementById('teacher-password-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') submitVerify();
+        });
+
+        /* --- BOOT QUIZ ON LOAD --- */
+        renderQuiz();
+        updateScoreboard();
+    </script>
+</body>
+</html>
