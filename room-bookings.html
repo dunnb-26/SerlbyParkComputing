@@ -452,7 +452,7 @@
 
 <header>
     <div class="header-left">
-<img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
+        <img src="logo.jpg" alt="Delta Serlby Park Logo">
     </div>
     <div class="header-center">
         <h1>Computer Room Booking System</h1>
@@ -655,7 +655,7 @@
     const PERIODS = ["P1", "P2", "Form", "P3", "P4", "P5"];
     const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
-   // Only school weeks (Monday dates, YYYY-MM-DD) — 39-week academic year, holidays excluded
+    // Only school weeks (Monday dates, YYYY-MM-DD) — 39-week academic year, holidays excluded
     const WEEKS = [
         // HT1 (Autumn 1) — Weeks 1–7
         "2026-08-31",
@@ -666,7 +666,7 @@
         "2026-10-05",
         "2026-10-12",
 
-        // HT2 (Autumn 2) — Weeks 8–14 (skips Oct half term 26 Oct)
+        // HT2 (Autumn 2) — Weeks 8–14 (skips Oct half term)
         "2026-11-02",
         "2026-11-09",
         "2026-11-16",
@@ -708,6 +708,15 @@
         "2027-07-12",
         "2027-07-19"
     ];
+
+    function getHalfTerm(idx) {
+        if (idx <= 6)  return "HT1"; // Weeks 1–7
+        if (idx <= 13) return "HT2"; // Weeks 8–14
+        if (idx <= 19) return "HT3"; // Weeks 15–20
+        if (idx <= 24) return "HT4"; // Weeks 21–25
+        if (idx <= 31) return "HT5"; // Weeks 26–32
+        return "HT6";                // Weeks 33–39
+    }
 
     const INITIAL_BOOKINGS = [
         { date: "2026-12-14", room: "T50", period: "P2", staff: "Mrs King", purpose: "H & C", yearGroup: "Year 11", notes: "" },
@@ -852,7 +861,7 @@
         const sel = document.getElementById("week-select");
         sel.innerHTML = WEEKS.map((wk, idx) => {
             const fri = addDays(wk, 4);
-            return `<option value="${idx}">W/C ${formatShortDate(wk)} – ${formatShortDate(fri)} (${wk.slice(0,4)})</option>`;
+            return `<option value="${idx}">${getHalfTerm(idx)} • W/C ${formatShortDate(wk)} – ${formatShortDate(fri)} (${wk.slice(0,4)})</option>`;
         }).join("");
         jumpToThisWeek();
     }
@@ -890,7 +899,7 @@
         const wk = WEEKS[selectedWeekIdx];
         const fri = addDays(wk, 4);
         document.getElementById("week-banner-text").textContent =
-            `VIEWING: ${formatShortDate(wk)} – ${formatShortDate(fri)} ${wk.slice(0,4)} (Week ${selectedWeekIdx + 1} of ${WEEKS.length})`;
+            `${getHalfTerm(selectedWeekIdx)}  •  ${formatShortDate(wk)} – ${formatShortDate(fri)} ${wk.slice(0,4)} (Week ${selectedWeekIdx + 1} of ${WEEKS.length})`;
 
         const today = toISO(new Date());
         const end = addDays(wk, 6);
