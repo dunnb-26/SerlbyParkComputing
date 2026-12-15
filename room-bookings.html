@@ -1,1374 +1,1164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Computer Room Booking System</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            navy: { DEFAULT: '#1B365D', dark: '#122542', light: '#2A4B7C' },
-            tealbrand: { DEFAULT: '#0F4C5C', accent: '#0D9488' }
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Room Booking System — Delta Serlby Park</title>
+
+    <!-- Firebase Compat SDKs (App + Firestore only — no login required) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --navy: #1B1464;
+            --yellow: #F7931D;
+            --maroon: #822433;
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --border: #d8dee6;
+            --text: #1e293b;
+            --muted: #64748b;
+            --green-bg: #ecfdf5;
+            --green-border: #a7f3d0;
+            --green-text: #047857;
+            --blue-bg: #eff6ff;
+            --blue-border: #bfdbfe;
+            --blue-text: #1e3a8a;
+            --red-bg: #fef2f2;
+            --red-text: #b91c1c;
         }
-      }
-    };
-  </script>
-  <style>
-    body { font-family: 'Inter', system-ui, sans-serif; background-color: #F1F5F9; color: #0F172A; }
-    /* Custom subtle scrollbars for timetable grids */
-    .custom-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
-    .custom-scroll::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 9999px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #64748B; }
-    /* Toast animation */
-    @keyframes slideInUp {
-      from { transform: translateY(16px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .toast-enter { animation: slideInUp 0.22s ease-out forwards; }
-  </style>
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        /* Header */
+        header {
+            background-color: var(--navy);
+            color: white;
+            padding: 16px 24px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            border-bottom: 6px solid var(--maroon);
+            gap: 12px;
+        }
+        .header-left { display: flex; align-items: center; }
+        .header-left img {
+            height: 70px;
+            background-color: white;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        .header-center { text-align: center; }
+        .header-center h1 { margin: 0; font-size: 24px; letter-spacing: 0.5px; }
+        .header-center p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+        .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+
+        .btn {
+            border: none;
+            border-radius: 6px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn:active { transform: scale(0.98); }
+        .btn-gold { background: var(--yellow); color: var(--navy); }
+        .btn-navy { background: var(--navy); color: white; }
+        .btn-maroon { background: var(--maroon); color: white; }
+        .btn-outline { background: white; color: var(--navy); border: 1.5px solid var(--border); }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+        .admin-badge {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #f59e0b;
+        }
+
+        /* Connection Banner */
+        #status-banner {
+            display: none;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+        #status-banner.error { background: var(--red-bg); color: var(--red-text); border-bottom: 1px solid #fecaca; display: block; }
+        #status-banner.info { background: #eff6ff; color: var(--navy); border-bottom: 1px solid #bfdbfe; display: block; }
+
+        /* Sticky Control Bar */
+        .controls-bar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: white;
+            border-bottom: 2px solid var(--border);
+            padding: 12px 24px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .controls-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .week-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .week-select {
+            padding: 9px 14px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--navy);
+            background: #fef3c7;
+            border: 2px solid var(--yellow);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .week-banner-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--navy);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .week-tag {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .tag-current { background: #10b981; color: white; }
+        .tag-upcoming { background: #3b82f6; color: white; }
+        .tag-past { background: #64748b; color: white; }
+
+        /* Navigation Tabs & Room Filters */
+        .subbar {
+            max-width: 1400px;
+            margin: 18px auto 0;
+            padding: 0 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .nav-tabs, .room-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tab-btn, .pill-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border);
+            background: white;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .tab-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+        .pill-btn.active { background: var(--maroon); color: white; border-color: var(--maroon); }
+
+        /* Main Container */
+        main {
+            max-width: 1400px;
+            margin: 16px auto 50px;
+            padding: 0 24px;
+        }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        /* Room Timetable Cards */
+        .room-card {
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.07);
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .room-header {
+            padding: 12px 18px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .room-M58 .room-header { background: #1B1464; }
+        .room-T42 .room-header { background: #0f4c5c; }
+        .room-T50 .room-header { background: #822433; }
+
+        .timetable-wrap { overflow-x: auto; }
+        table.tt {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            min-width: 780px;
+        }
+        table.tt th {
+            background: #f1f5f9;
+            color: var(--navy);
+            padding: 10px 8px;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        table.tt th.period-col { width: 82px; }
+        table.tt td {
+            border: 1px solid var(--border);
+            padding: 6px;
+            vertical-align: middle;
+            height: 64px;
+        }
+        table.tt td.period-label {
+            background: #f8fafc;
+            font-weight: 700;
+            color: var(--navy);
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .slot-btn {
+            width: 100%;
+            height: 100%;
+            min-height: 52px;
+            border-radius: 6px;
+            padding: 6px 8px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            transition: transform 0.1s, box-shadow 0.1s;
+            font-family: inherit;
+        }
+        .slot-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        .slot-available {
+            background: var(--green-bg);
+            border: 1.5px dashed var(--green-border);
+            color: var(--green-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .slot-booked {
+            background: var(--blue-bg);
+            border: 1.5px solid var(--blue-border);
+            color: var(--blue-text);
+        }
+        .slot-staff { font-weight: 700; font-size: 13px; line-height: 1.2; }
+        .slot-meta { font-size: 11.5px; color: #334155; line-height: 1.2; }
+
+        /* All Bookings Table */
+        .card-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.07);
+            border: 1px solid var(--border);
+        }
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .filter-row input, .filter-row select {
+            padding: 8px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        table.data-table th {
+            background: var(--navy);
+            color: white;
+            padding: 10px;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+        table.data-table td {
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+        }
+        table.data-table tr:nth-child(even) { background: #f8fafc; }
+
+        /* Stats Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--navy);
+            text-align: center;
+        }
+        .kpi-card .kpi-val { font-size: 28px; font-weight: 800; color: var(--navy); margin-top: 6px; }
+        .kpi-card .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+        .stats-two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            background: var(--navy);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 { margin: 0; font-size: 18px; }
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-body { padding: 20px; }
+        .slot-summary {
+            background: #f1f5f9;
+            border-left: 4px solid var(--yellow);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .modal-footer {
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+        .detail-row span:first-child { color: var(--muted); font-weight: 600; }
+        .detail-row span:last-child { font-weight: 700; text-align: right; }
+
+        .lock-notice {
+            margin-top: 14px;
+            padding: 10px 12px;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            background: white;
+        }
+
+        @media (max-width: 768px) {
+            header { grid-template-columns: 1fr; text-align: center; }
+            .header-left, .header-right { justify-content: center; }
+        }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- ==================== TOP HEADER ==================== -->
-  <header class="bg-[#1B365D] text-white shadow-md z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
-        <!-- Brand Logo Link -->
-        <a href="index.html" id="brand-logo" class="brand-logo flex items-center gap-3 group focus:outline-none">
-          <div class="w-10 h-10 rounded-xl bg-[#0D9488] flex items-center justify-center shadow-inner group-hover:bg-teal-500 transition-colors shrink-0">
-            <!-- Clean Computer Room SVG Icon (can be swapped for an <img> logo) -->
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-              <line x1="8" y1="21" x2="16" y2="21"></line>
-              <line x1="12" y1="17" x2="12" y2="21"></line>
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-white">Computer Room Booking System</h1>
-            <p class="text-[11px] sm:text-xs text-slate-300 font-medium">Rooms M58 · T42 · T50 &nbsp;|&nbsp; Live Protected Schedule</p>
-          </div>
-        </a>
-
-        <!-- Navigation Tabs -->
-        <nav class="flex items-center bg-[#122542] p-1 rounded-xl border border-white/10 order-3 lg:order-2 w-full lg:w-auto justify-center" aria-label="Main Navigation">
-          <button type="button" data-view="timetable" class="nav-tab flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#0D9488] text-white shadow-sm">
-            Weekly Timetable
-          </button>
-          <button type="button" data-view="bookings" class="nav-tab flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
-            All Bookings
-          </button>
-          <button type="button" data-view="stats" class="nav-tab flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
-            Stats &amp; Overview
-          </button>
-        </nav>
-
-        <!-- Admin Mode Control -->
-        <div class="flex items-center gap-2 order-2 lg:order-3">
-          <span id="admin-active-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 shadow-sm">
-            <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
-            ADMIN ACTIVE
-          </span>
-          <button type="button" id="admin-toggle-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-all">
-            <svg id="admin-lock-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <span id="admin-btn-label">Admin Mode</span>
-          </button>
-        </div>
-      </div>
+<header>
+    <div class="header-left">
+        <a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
     </div>
-  </header>
-
-  <!-- ==================== STICKY WEEK SELECTOR BAR ==================== -->
-  <section class="sticky top-0 z-30 bg-white border-b border-slate-300 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
-      <!-- Top Row: Week Controls + Prominent Active Week Banner -->
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Week Navigation Controls -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="prev-week-btn" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            &larr; Prev Week
-          </button>
-
-          <div class="relative flex-1 sm:flex-none min-w-[205px]">
-            <label for="week-select" class="sr-only">Select Week Commencing</label>
-            <select id="week-select" class="w-full appearance-none bg-amber-50 hover:bg-amber-100/80 border-2 border-amber-400 text-slate-900 font-bold text-xs sm:text-sm rounded-xl pl-3.5 pr-9 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer transition-colors shadow-sm">
-              <!-- Populated by JS -->
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-amber-700">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-              </svg>
-            </div>
-          </div>
-
-          <button type="button" id="next-week-btn" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            Next Week &rarr;
-          </button>
-
-          <button type="button" id="this-week-btn" class="px-3 py-2 rounded-xl bg-[#0F4C5C] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">
-            This Week
-          </button>
-        </div>
-
-        <!-- Prominent Active Week Banner -->
-        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 bg-[#0F4C5C] text-white px-4 py-2 rounded-xl shadow-sm">
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-teal-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span id="active-week-banner" class="text-xs sm:text-sm font-bold tracking-wide">VIEWING: —</span>
-          </div>
-          <span id="week-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500 text-white">
-            &bull; THIS WEEK
-          </span>
-        </div>
-      </div>
-
-      <!-- Bottom Row: Room Filter Pills + Live Sync Status -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-        <div class="flex flex-wrap items-center gap-1.5" id="room-filter-pills">
-          <span class="text-xs font-semibold text-slate-500 mr-1">Filter Room:</span>
-          <button type="button" data-room="ALL" class="room-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-[#1B365D] text-white shadow-sm">All Rooms</button>
-          <button type="button" data-room="M58" class="room-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">M58</button>
-          <button type="button" data-room="T42" class="room-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">T42</button>
-          <button type="button" data-room="T50" class="room-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">T50</button>
-        </div>
-
-        <div class="flex items-center gap-3 text-xs text-slate-500">
-          <span class="hidden sm:inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-sm bg-[#ECFDF5] border border-[#047857]"></span> Available
-          </span>
-          <span class="hidden sm:inline-flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-sm bg-[#EFF6FF] border border-[#1E3A8A]"></span> Booked (Locked)
-          </span>
-          <span id="sync-status" class="inline-flex items-center gap-1.5 font-medium text-teal-700">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Connecting...
-          </span>
-        </div>
-      </div>
+    <div class="header-center">
+        <h1>Computer Room Booking System</h1>
+        <p>Live Cloud Timetable &bull; Rooms M58, T42 &amp; T50</p>
     </div>
-  </section>
-
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-    <!-- Loading Banner -->
-    <div id="loading-state" class="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
-      <div class="inline-block w-8 h-8 border-4 border-[#0D9488] border-t-transparent rounded-full animate-spin mb-3"></div>
-      <p class="text-sm font-semibold text-slate-700">Loading live computer room schedule...</p>
-      <p class="text-xs text-slate-500 mt-1">Syncing with secure cloud database</p>
+    <div class="header-right">
+        <span id="admin-indicator" class="admin-badge" style="display:none;">Admin Mode Active</span>
+        <button id="admin-toggle-btn" class="btn btn-gold" onclick="toggleAdminMode()">Admin Login</button>
     </div>
+</header>
 
+<div id="status-banner"></div>
+
+<div class="controls-bar">
+    <div class="controls-inner">
+        <div class="week-picker-group">
+            <button class="btn btn-outline btn-sm" onclick="changeWeek(-1)">&larr; Prev Week</button>
+            <select id="week-select" class="week-select" onchange="onWeekChange()"></select>
+            <button class="btn btn-outline btn-sm" onclick="changeWeek(1)">Next Week &rarr;</button>
+            <button class="btn btn-navy btn-sm" onclick="jumpToThisWeek()">This Week</button>
+        </div>
+        <div class="week-banner-pill">
+            <span id="week-banner-text">Loading week...</span>
+            <span id="week-status-tag" class="week-tag tag-current">THIS WEEK</span>
+        </div>
+    </div>
+</div>
+
+<div class="subbar">
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchView('timetable', this)">Weekly Timetable</button>
+        <button class="tab-btn" onclick="switchView('all-bookings', this)">All Bookings (<span id="total-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchView('stats', this)">Overview &amp; Stats</button>
+    </div>
+    <div class="room-pills" id="room-filter-pills">
+        <button class="pill-btn active" onclick="filterRoom('ALL', this)">All Rooms</button>
+        <button class="pill-btn" onclick="filterRoom('M58', this)">M58</button>
+        <button class="pill-btn" onclick="filterRoom('T42', this)">T42</button>
+        <button class="pill-btn" onclick="filterRoom('T50', this)">T50</button>
+    </div>
+</div>
+
+<main>
     <!-- VIEW 1: WEEKLY TIMETABLE -->
-    <div id="view-timetable" class="hidden space-y-6">
-      <!-- Room grids rendered dynamically here -->
-    </div>
+    <section id="view-timetable" class="view-section active">
+        <div id="timetables-container"></div>
+    </section>
 
     <!-- VIEW 2: ALL BOOKINGS -->
-    <div id="view-bookings" class="hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-lg font-bold text-[#1B365D]">All Bookings Register</h2>
-            <p class="text-xs text-slate-500">Search, filter, and export all confirmed computer room bookings.</p>
-          </div>
-          <button type="button" id="export-csv-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0F4C5C] hover:bg-[#0D9488] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
-            </svg>
-            Export to CSV
-          </button>
-        </div>
-
-        <!-- Filters -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-          <div class="relative">
-            <input type="text" id="search-bookings-input" placeholder="Search staff, purpose, notes..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-          </div>
-
-          <select id="filter-bookings-room" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
-            <option value="ALL">All Rooms</option>
-            <option value="M58">Room M58</option>
-            <option value="T42">Room T42</option>
-            <option value="T50">Room T50</option>
-          </select>
-
-          <select id="filter-bookings-year" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
-            <option value="ALL">All Year Groups</option>
-            <option value="Year 7">Year 7</option>
-            <option value="Year 8">Year 8</option>
-            <option value="Year 9">Year 9</option>
-            <option value="Year 10">Year 10</option>
-            <option value="Year 11">Year 11</option>
-            <option value="Year 12">Year 12</option>
-            <option value="Year 13">Year 13</option>
-            <option value="Mixed / Club">Mixed / Club</option>
-            <option value="Staff / Other">Staff / Other</option>
-          </select>
-
-          <select id="filter-bookings-scope" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
-            <option value="ALL_TERM">All Term (32 Weeks)</option>
-            <option value="SELECTED_WEEK">Selected Week Only</option>
-          </select>
-        </div>
-
-        <!-- Count Summary -->
-        <div class="text-xs font-semibold text-slate-500 mb-2" id="bookings-table-count">Showing 0 bookings</div>
-
-        <!-- Table -->
-        <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
-          <table class="min-w-full divide-y divide-slate-200 text-sm">
-            <thead class="bg-slate-50 text-slate-700 text-xs uppercase tracking-wider">
-              <tr>
-                <th class="px-4 py-3 text-left font-bold">Date</th>
-                <th class="px-4 py-3 text-left font-bold">Room</th>
-                <th class="px-4 py-3 text-left font-bold">Period</th>
-                <th class="px-4 py-3 text-left font-bold">Booked By</th>
-                <th class="px-4 py-3 text-left font-bold">Year Group</th>
-                <th class="px-4 py-3 text-left font-bold">Purpose / Notes</th>
-                <th id="bookings-admin-col-header" class="hidden px-4 py-3 text-right font-bold">Admin</th>
-              </tr>
-            </thead>
-            <tbody id="bookings-table-body" class="divide-y divide-slate-100 bg-white">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- VIEW 3: STATS & OVERVIEW -->
-    <div id="view-stats" class="hidden space-y-6">
-      <!-- KPI Row -->
-      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Weekly Slots</p>
-          <p class="text-2xl sm:text-3xl font-extrabold text-[#1B365D] mt-1">90</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">3 rooms &times; 30 periods</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Week Booked</p>
-          <p id="stat-week-booked" class="text-2xl sm:text-3xl font-extrabold text-[#1E3A8A] mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Confirmed slots</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Week Available</p>
-          <p id="stat-week-available" class="text-2xl sm:text-3xl font-extrabold text-[#047857] mt-1">90</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Open for booking</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Occupancy</p>
-          <p id="stat-week-occupancy" class="text-2xl sm:text-3xl font-extrabold text-[#0D9488] mt-1">0%</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Selected week</p>
-        </div>
-        <div class="col-span-2 lg:col-span-1 bg-[#1B365D] text-white rounded-2xl p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">All-Term Total</p>
-          <p id="stat-term-total" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
-          <p class="text-[11px] text-teal-300 mt-0.5">Across all 32 weeks</p>
-        </div>
-      </div>
-
-      <!-- Breakdown Charts -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-[#1B365D] uppercase tracking-wider mb-4">Bookings by Room (Selected Week)</h3>
-          <div id="stats-by-room" class="space-y-3.5"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-[#1B365D] uppercase tracking-wider mb-4">Bookings by Day (Selected Week)</h3>
-          <div id="stats-by-day" class="space-y-3"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-[#1B365D] uppercase tracking-wider mb-4">Bookings by Period (Selected Week)</h3>
-          <div id="stats-by-period" class="space-y-3"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-[#1B365D] uppercase tracking-wider mb-4">Bookings by Year Group (Selected Week)</h3>
-          <div id="stats-by-year" class="space-y-3"></div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- ==================== MODAL 1: BOOK A ROOM ==================== -->
-  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-[#1B365D] text-white px-5 py-4 flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold">Book Computer Room</h2>
-          <p class="text-xs text-slate-300">Once confirmed, this slot is locked against overwrites.</p>
-        </div>
-        <button type="button" class="close-modal-btn text-slate-300 hover:text-white p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
-
-      <!-- Read-Only Summary Bar -->
-      <div class="bg-teal-50 border-b border-teal-200 px-5 py-3 flex items-center justify-between text-xs sm:text-sm">
-        <div>
-          <span class="font-bold text-[#0F4C5C]" id="modal-slot-room">Room M58</span>
-          <span class="mx-1.5 text-teal-400">&bull;</span>
-          <span class="font-semibold text-slate-700" id="modal-slot-date">Tue 15 Dec 2026</span>
-        </div>
-        <span class="px-2.5 py-0.5 rounded-full bg-[#0F4C5C] text-white font-bold text-xs" id="modal-slot-period">P1</span>
-      </div>
-
-      <form id="booking-form" class="p-5 space-y-4">
-        <div>
-          <label for="input-staff" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Booked By (Staff Name) *</label>
-          <input type="text" id="input-staff" required placeholder="e.g. Mr Smith" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
-        </div>
-
-        <div>
-          <label for="input-purpose" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Purpose / Activity *</label>
-          <input type="text" id="input-purpose" required placeholder="e.g. GCSE Coursework, Photography" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
-        </div>
-
-        <div>
-          <label for="input-year" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Year Group *</label>
-          <select id="input-year" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
-            <option value="">Select Year Group...</option>
-            <option value="Year 7">Year 7</option>
-            <option value="Year 8">Year 8</option>
-            <option value="Year 9">Year 9</option>
-            <option value="Year 10">Year 10</option>
-            <option value="Year 11">Year 11</option>
-            <option value="Year 12">Year 12</option>
-            <option value="Year 13">Year 13</option>
-            <option value="Mixed / Club">Mixed / Club</option>
-            <option value="Staff / Other">Staff / Other</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="input-notes" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Notes / Software Needed (Optional)</label>
-          <input type="text" id="input-notes" placeholder="e.g. Photoshop, headphones required" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
-        </div>
-
-        <div id="booking-form-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
-
-        <div class="flex items-center justify-end gap-2.5 pt-2">
-          <button type="button" class="close-modal-btn px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Cancel</button>
-          <button type="submit" id="confirm-booking-btn" class="px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F4C5C] text-white text-sm font-bold shadow-sm transition-colors disabled:opacity-50">
-            Confirm &amp; Lock Booking
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: BOOKING DETAILS (READ-ONLY) ==================== -->
-  <div id="details-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-[#1E3A8A] text-white px-5 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <div>
-            <h2 class="text-base font-bold">Confirmed Booking (Locked)</h2>
-            <p class="text-xs text-blue-200">Protected against accidental overwrites</p>
-          </div>
-        </div>
-        <button type="button" class="close-modal-btn text-blue-200 hover:text-white p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-3.5 text-sm">
-        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-4 py-2.5 border border-slate-200">
-          <span class="font-bold text-[#1B365D]" id="detail-room-date">—</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#1E3A8A] text-white font-bold text-xs" id="detail-period">—</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Booked By</p>
-            <p class="font-bold text-slate-900 mt-0.5" id="detail-staff">—</p>
-          </div>
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Year Group</p>
-            <p class="font-semibold text-slate-800 mt-0.5" id="detail-year">—</p>
-          </div>
-        </div>
-
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Purpose / Activity</p>
-          <p class="font-semibold text-slate-800 mt-0.5" id="detail-purpose">—</p>
-        </div>
-
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Notes / Software</p>
-          <p class="text-slate-600 mt-0.5" id="detail-notes">—</p>
-        </div>
-
-        <div class="pt-2 border-t border-slate-100 text-xs text-slate-400 flex items-center justify-between">
-          <span id="detail-timestamp">Booked: —</span>
-        </div>
-
-        <!-- Admin-Only Delete Section -->
-        <div id="detail-admin-actions" class="hidden pt-3 border-t border-red-100">
-          <div id="detail-delete-initial">
-            <button type="button" id="trigger-delete-btn" class="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs sm:text-sm transition-colors">
-              Cancel / Delete Booking (Admin)
-            </button>
-          </div>
-          <div id="detail-delete-confirm" class="hidden bg-red-50 border border-red-200 rounded-xl p-3 space-y-2.5">
-            <p class="text-xs font-bold text-red-800">Are you sure you want to permanently cancel this booking?</p>
-            <div class="flex gap-2">
-              <button type="button" id="cancel-delete-btn" class="flex-1 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold">Keep Booking</button>
-              <button type="button" id="confirm-delete-btn" class="flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Yes, Delete</button>
+    <section id="view-all-bookings" class="view-section">
+        <div class="card-box">
+            <div class="filter-row">
+                <input type="text" id="search-input" placeholder="Search staff, purpose, notes..." oninput="renderAllBookings()" style="flex:1; min-width:220px;">
+                <select id="filter-room-select" onchange="renderAllBookings()">
+                    <option value="ALL">All Rooms</option>
+                    <option value="M58">M58</option>
+                    <option value="T42">T42</option>
+                    <option value="T50">T50</option>
+                </select>
+                <button class="btn btn-navy btn-sm" onclick="exportCSV()">Export CSV</button>
             </div>
-          </div>
+            <div class="timetable-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Day</th>
+                            <th>Room</th>
+                            <th>Period</th>
+                            <th>Booked By</th>
+                            <th>Purpose / Activity</th>
+                            <th>Year Group</th>
+                            <th>Notes</th>
+                            <th id="admin-col-header" style="display:none;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="all-bookings-tbody"></tbody>
+                </table>
+            </div>
         </div>
+    </section>
 
-        <div class="flex justify-end pt-1">
-          <button type="button" class="close-modal-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Close</button>
+    <!-- VIEW 3: OVERVIEW & STATS -->
+    <section id="view-stats" class="view-section">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="stats-two-col">
+            <div class="card-box">
+                <h3 style="margin-top:0; color:var(--navy);">Selected Week — By Room</h3>
+                <table class="data-table">
+                    <thead><tr><th>Room</th><th>Booked</th><th>Available</th><th>% Used</th></tr></thead>
+                    <tbody id="stats-room-tbody"></tbody>
+                </table>
+            </div>
+            <div class="card-box">
+                <h3 style="margin-top:0; color:var(--navy);">Selected Week — By Day</h3>
+                <table class="data-table">
+                    <thead><tr><th>Day</th><th>Booked</th><th>% Used</th></tr></thead>
+                    <tbody id="stats-day-tbody"></tbody>
+                </table>
+            </div>
         </div>
-      </div>
+    </section>
+</main>
+
+<!-- BOOKING MODAL (NEW BOOKING) -->
+<div id="book-modal" class="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Book Computer Room</h2>
+            <button class="modal-close" onclick="closeModal('book-modal')">&times;</button>
+        </div>
+        <form id="booking-form" onsubmit="submitBooking(event)">
+            <div class="modal-body">
+                <div id="book-slot-summary" class="slot-summary"></div>
+                <input type="hidden" id="book-room">
+                <input type="hidden" id="book-date">
+                <input type="hidden" id="book-period">
+
+                <div class="form-group">
+                    <label for="book-staff">Booked By (Staff Name) *</label>
+                    <input type="text" id="book-staff" required placeholder="e.g. Mr Dunn">
+                </div>
+                <div class="form-group">
+                    <label for="book-purpose">Purpose / Activity *</label>
+                    <input type="text" id="book-purpose" required placeholder="e.g. GCSE Coursework, Exams">
+                </div>
+                <div class="form-group">
+                    <label for="book-yg">Year Group *</label>
+                    <select id="book-yg" required>
+                        <option value="">-- Select Year Group --</option>
+                        <option>Year 7</option>
+                        <option>Year 8</option>
+                        <option>Year 9</option>
+                        <option>Year 10</option>
+                        <option>Year 11</option>
+                        <option>Year 12</option>
+                        <option>Year 13</option>
+                        <option>Mixed / Club</option>
+                        <option>Staff / Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="book-notes">Notes / Software Needed (Optional)</label>
+                    <input type="text" id="book-notes" placeholder="e.g. Photoshop, Python">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('book-modal')">Cancel</button>
+                <button type="submit" id="confirm-book-btn" class="btn btn-navy">Confirm Booking</button>
+            </div>
+        </form>
     </div>
-  </div>
+</div>
 
-  <!-- ==================== MODAL 3: ADMIN PIN ==================== -->
-  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200">
-      <div class="bg-[#1B365D] text-white px-5 py-4 flex items-center justify-between">
-        <h2 class="text-base font-bold">Enable Admin Mode</h2>
-        <button type="button" class="close-modal-btn text-slate-300 hover:text-white p-1 rounded-lg">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
-      <form id="admin-pin-form" class="p-5 space-y-4">
-        <p class="text-xs text-slate-600">Enter the admin password to unlock booking cancellations.</p>
-        <div>
-          <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Admin Password</label>
-          <input type="password" id="admin-pin-input" required placeholder="Enter password..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D9488]" />
+<!-- VIEW BOOKING DETAILS MODAL (LOCKED / ADMIN CANCEL) -->
+<div id="detail-modal" class="modal-backdrop">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Booking Details</h2>
+            <button class="modal-close" onclick="closeModal('detail-modal')">&times;</button>
         </div>
-        <div id="admin-pin-error" class="hidden text-xs font-semibold text-red-600">Incorrect password. Please try again.</div>
-        <div class="flex justify-end gap-2">
-          <button type="button" class="close-modal-btn px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1B365D] hover:bg-[#122542] text-white text-sm font-bold">Unlock Admin</button>
+        <div class="modal-body">
+            <div id="detail-content"></div>
+            <div class="lock-notice" id="detail-lock-notice">
+                This slot is locked and cannot be overwritten. To cancel or change it, please unlock Admin Mode.
+            </div>
         </div>
-      </form>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeModal('detail-modal')">Close</button>
+            <button type="button" id="detail-delete-btn" class="btn btn-danger" style="display:none;" onclick="deleteCurrentBooking()">Cancel / Delete Booking</button>
+        </div>
     </div>
-  </div>
+</div>
 
-  <!-- ==================== TOAST CONTAINER ==================== -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+<footer>&copy; 2026 Delta Serlby Park &mdash; Computing &amp; Business Department</footer>
 
-  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, getDoc, setDoc, deleteDoc,
-      onSnapshot, runTransaction, writeBatch
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // =========================================================================
-    // 1. CONSTANTS & CONFIGURATION
-    // =========================================================================
-    const ROOMS = ['M58', 'T42', 'T50'];
-    const ROOM_THEMES = {
-      M58: { headerBg: 'bg-[#1B365D]', badgeBg: 'bg-sky-400/20 text-sky-100', barColor: 'bg-[#1B365D]' },
-      T42: { headerBg: 'bg-[#0F4C5C]', badgeBg: 'bg-teal-400/20 text-teal-100', barColor: 'bg-[#0D9488]' },
-      T50: { headerBg: 'bg-[#334155]', badgeBg: 'bg-indigo-400/20 text-indigo-100', barColor: 'bg-[#475569]' }
+<script>
+    /* ============================================================
+       1. FIREBASE CONFIGURATION (NO LOGIN REQUIRED)
+       ============================================================ */
+    const firebaseConfig = {
+        apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+        authDomain: "serlby-park-computing.firebaseapp.com",
+        projectId: "serlby-park-computing",
+        storageBucket: "serlby-park-computing.firebasestorage.app",
+        messagingSenderId: "648533806051",
+        appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+        measurementId: "G-HDNYEE11WV"
     };
-    const PERIODS = ['P1', 'P2', 'Form', 'P3', 'P4', 'P5'];
-    const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-    const ADMIN_PASSWORD = 'admin';
 
-    // All 28 existing bookings preserved from the school's previous Excel system
-    const INITIAL_SEED_BOOKINGS = [
-      { date: '2026-12-14', room: 'T50', period: 'P2', staff: 'Mrs King', purpose: 'H & C', yearGroup: 'Year 11' },
-      { date: '2026-12-14', room: 'T50', period: 'P3', staff: 'Mrs King', purpose: 'H & C', yearGroup: 'Year 11' },
-      { date: '2026-12-15', room: 'M58', period: 'P5', staff: 'Miss Platts', purpose: 'Lesson', yearGroup: 'Staff / Other' },
-      { date: '2026-12-15', room: 'T42', period: 'P3', staff: 'Miss Arnfield', purpose: 'Photography', yearGroup: 'Year 11' },
-      { date: '2026-12-15', room: 'T42', period: 'P4', staff: 'Miss Arnfield', purpose: 'Photography', yearGroup: 'Year 10' },
-      { date: '2026-12-16', room: 'M58', period: 'P4', staff: 'Mr Barrie', purpose: 'BTEC Performing Arts', yearGroup: 'Year 10' },
-      { date: '2026-12-16', room: 'T42', period: 'P2', staff: 'Mr Dunn', purpose: 'Y11 DDD Cover', yearGroup: 'Year 9' },
-      { date: '2026-12-17', room: 'T42', period: 'P1', staff: 'Mr Whiteman', purpose: 'Lesson', yearGroup: 'Staff / Other' },
-      { date: '2027-01-06', room: 'M58', period: 'P4', staff: 'Mr Barrie', purpose: 'BTEC Performing Arts', yearGroup: 'Year 10' },
-      { date: '2027-01-06', room: 'T50', period: 'P1', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-06', room: 'T50', period: 'P2', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-06', room: 'T50', period: 'Form', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-06', room: 'T50', period: 'P3', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-06', room: 'T50', period: 'P4', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-06', room: 'T50', period: 'P5', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-07', room: 'T50', period: 'P1', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-07', room: 'T50', period: 'P2', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-07', room: 'T50', period: 'Form', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-07', room: 'T50', period: 'P3', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-11', room: 'T50', period: 'P1', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-11', room: 'T50', period: 'P2', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-11', room: 'T50', period: 'Form', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-11', room: 'T50', period: 'P3', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-12', room: 'M58', period: 'P1', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-12', room: 'M58', period: 'P2', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-12', room: 'M58', period: 'Form', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-12', room: 'M58', period: 'P3', staff: 'James Newsome', purpose: 'Exams', yearGroup: 'Year 11' },
-      { date: '2027-01-13', room: 'M58', period: 'P4', staff: 'Mr Barrie', purpose: 'BTEC Performing Arts', yearGroup: 'Year 10' }
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+    const COLLECTION = "roomBookings";
+    const ADMIN_PASSWORD = "admin";
+
+    /* ============================================================
+       2. CONSTANTS & 28 EXISTING BOOKINGS (PRE-SEED)
+       ============================================================ */
+    const ROOMS = ["M58", "T42", "T50"];
+    const PERIODS = ["P1", "P2", "Form", "P3", "P4", "P5"];
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+    // Generate 32 school weeks starting Monday 14 Dec 2026
+    const WEEKS = [];
+    (function buildWeeks() {
+        const start = new Date("2026-12-14T12:00:00");
+        for (let i = 0; i < 32; i++) {
+            const d = new Date(start);
+            d.setDate(start.getDate() + i * 7);
+            WEEKS.push(toISO(d));
+        }
+    })();
+
+    const INITIAL_BOOKINGS = [
+        { date: "2026-12-14", room: "T50", period: "P2", staff: "Mrs King", purpose: "H & C", yearGroup: "Year 11", notes: "" },
+        { date: "2026-12-14", room: "T50", period: "P3", staff: "Mrs King", purpose: "H & C", yearGroup: "Year 11", notes: "" },
+        { date: "2026-12-15", room: "M58", period: "P5", staff: "Miss Platts", purpose: "Lesson", yearGroup: "Staff / Other", notes: "" },
+        { date: "2026-12-15", room: "T42", period: "P3", staff: "Miss Arnfield", purpose: "Photography", yearGroup: "Year 11", notes: "" },
+        { date: "2026-12-15", room: "T42", period: "P4", staff: "Miss Arnfield", purpose: "Photography", yearGroup: "Year 10", notes: "" },
+        { date: "2026-12-16", room: "M58", period: "P4", staff: "Mr Barrie", purpose: "BTEC Performing Arts", yearGroup: "Year 10", notes: "" },
+        { date: "2026-12-16", room: "T42", period: "P2", staff: "Mr Dunn", purpose: "Y11 DDD Cover", yearGroup: "Year 9", notes: "" },
+        { date: "2026-12-17", room: "T42", period: "P1", staff: "Mr Whiteman", purpose: "Lesson", yearGroup: "Staff / Other", notes: "" },
+        { date: "2027-01-06", room: "M58", period: "P4", staff: "Mr Barrie", purpose: "BTEC Performing Arts", yearGroup: "Year 10", notes: "" },
+        { date: "2027-01-06", room: "T50", period: "P1", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-06", room: "T50", period: "P2", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-06", room: "T50", period: "Form", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-06", room: "T50", period: "P3", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-06", room: "T50", period: "P4", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-06", room: "T50", period: "P5", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-07", room: "T50", period: "P1", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-07", room: "T50", period: "P2", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-07", room: "T50", period: "Form", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-07", room: "T50", period: "P3", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-11", room: "T50", period: "P1", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-11", room: "T50", period: "P2", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-11", room: "T50", period: "Form", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-11", room: "T50", period: "P3", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-12", room: "M58", period: "P1", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-12", room: "M58", period: "P2", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-12", room: "M58", period: "Form", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-12", room: "M58", period: "P3", staff: "James Newsome", purpose: "Exams", yearGroup: "Year 11", notes: "" },
+        { date: "2027-01-13", room: "M58", period: "P4", staff: "Mr Barrie", purpose: "BTEC Performing Arts", yearGroup: "Year 10", notes: "" }
     ];
 
-    // =========================================================================
-    // 2. DATE & 32-WEEK SCHEDULE HELPERS
-    // =========================================================================
-    function formatISODate(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    /* ============================================================
+       3. APP STATE & HELPERS
+       ============================================================ */
+    let bookingsMap = {}; // key: "ROOM_YYYY-MM-DD_PERIOD" -> booking object
+    let selectedWeekIdx = 0;
+    let activeRoomFilter = "ALL";
+    let isAdmin = false;
+    let currentDetailId = null;
+
+    function toISO(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
     }
 
-    function parseISODate(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d);
+    function addDays(isoStr, days) {
+        const d = new Date(isoStr + "T12:00:00");
+        d.setDate(d.getDate() + days);
+        return toISO(d);
     }
 
-    function addDays(date, days) {
-      const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      copy.setDate(copy.getDate() + days);
-      return copy;
+    function formatShortDate(isoStr) {
+        const d = new Date(isoStr + "T12:00:00");
+        return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
     }
 
-    function formatShortDate(date, includeYear = true) {
-      const opts = includeYear
-        ? { day: 'numeric', month: 'short', year: 'numeric' }
-        : { day: 'numeric', month: 'short' };
-      return date.toLocaleDateString('en-GB', opts);
+    function formatFullDate(isoStr) {
+        const d = new Date(isoStr + "T12:00:00");
+        return d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
     }
 
-    // Generate all 32 school weeks starting Monday 2026-12-14 through Monday 2027-07-19
-    const WEEKS = [];
-    const START_MONDAY = parseISODate('2026-12-14');
-    for (let i = 0; i < 32; i++) {
-      const mon = addDays(START_MONDAY, i * 7);
-      const fri = addDays(mon, 4);
-      const days = [];
-      for (let d = 0; d < 5; d++) {
-        const dt = addDays(mon, d);
-        days.push({
-          name: DAY_NAMES[d],
-          iso: formatISODate(dt),
-          display: formatShortDate(dt, true)
+    function getDayName(isoStr) {
+        const d = new Date(isoStr + "T12:00:00");
+        return d.toLocaleDateString("en-GB", { weekday: "long" });
+    }
+
+    function slotId(room, date, period) {
+        return `${room}_${date}_${period}`;
+    }
+
+    function escapeHtml(str) {
+        return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+
+    function showBanner(msg, type = "info") {
+        const el = document.getElementById("status-banner");
+        el.className = type;
+        el.textContent = msg;
+    }
+
+    function hideBanner() {
+        const el = document.getElementById("status-banner");
+        el.className = "";
+        el.style.display = "none";
+    }
+
+    /* ============================================================
+       4. FIRESTORE REAL-TIME SYNC & ONE-TIME SEEDING
+       ============================================================ */
+    async function seedInitialBookingsIfNeeded() {
+        const metaRef = db.collection(COLLECTION).doc("_meta_seeded");
+        const metaDoc = await metaRef.get();
+        if (metaDoc.exists) return;
+
+        const batch = db.batch();
+        INITIAL_BOOKINGS.forEach(b => {
+            const id = slotId(b.room, b.date, b.period);
+            batch.set(db.collection(COLLECTION).doc(id), {
+                ...b,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
         });
-      }
-      WEEKS.push({
-        index: i,
-        number: i + 1,
-        mondayISO: formatISODate(mon),
-        fridayISO: formatISODate(fri),
-        dropdownLabel: `Mon ${formatShortDate(mon, true)}`,
-        bannerRange: `${formatShortDate(mon, false)} – ${formatShortDate(fri, true)}`,
-        days
-      });
-    }
-
-    function getTodayISO() {
-      return formatISODate(new Date());
-    }
-
-    function getCurrentWeekIndex() {
-      const todayISO = getTodayISO();
-      const found = WEEKS.findIndex(w => todayISO >= w.mondayISO && todayISO <= w.fridayISO);
-      if (found !== -1) return found;
-      // If today is Saturday/Sunday of one of the weeks, match the Monday just passed
-      for (let i = 0; i < WEEKS.length; i++) {
-        const sunISO = formatISODate(addDays(parseISODate(WEEKS[i].mondayISO), 6));
-        if (todayISO >= WEEKS[i].mondayISO && todayISO <= sunISO) return i;
-      }
-      return 0; // Default to Week 1 (2026-12-14)
-    }
-
-    // =========================================================================
-    // 3. APPLICATION STATE (IN-MEMORY + FIRESTORE ONLY — ZERO LOCALSTORAGE)
-    // =========================================================================
-    const state = {
-      user: null,
-      activeView: 'timetable',
-      selectedWeekIndex: getCurrentWeekIndex(),
-      selectedRoomFilter: 'ALL',
-      adminMode: false,
-      bookingsMap: new Map(), // docId -> booking object
-      activeSlotToBook: null, // { room, date, period, dayName, displayDate }
-      activeDetailId: null
-    };
-
-    // =========================================================================
-    // 4. FIREBASE INITIALIZATION
-    // =========================================================================
-    // When hosting on GitHub Pages, replace the fallback object below with your
-    // own Firebase project's web app config from Firebase Console.
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'computer-room-booking-v1';
-   const firebaseConfig = {
-    apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
-    authDomain: "serlby-park-computing.firebaseapp.com",
-    projectId: "serlby-park-computing",
-    storageBucket: "serlby-park-computing.firebasestorage.app",
-    messagingSenderId: "648533806051",
-    appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
-    measurementId: "G-HDNYEE11WV"
-};
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const bookingsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
-    const bookingDocRef = (docId) => doc(db, 'artifacts', appId, 'public', 'data', 'bookings', docId);
-    const seedMetaDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'system_meta', 'initial_seed_v1');
-
-    // =========================================================================
-    // 5. TOAST NOTIFICATIONS
-    // =========================================================================
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const styles = {
-        success: 'bg-emerald-700 text-white border-emerald-600',
-        error: 'bg-red-700 text-white border-red-600',
-        info: 'bg-[#1B365D] text-white border-slate-700',
-        warning: 'bg-amber-500 text-slate-950 border-amber-400'
-      };
-      const el = document.createElement('div');
-      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
-      el.innerHTML = `<span>${escapeHTML(message)}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 3800);
-    }
-
-    function escapeHTML(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // =========================================================================
-    // 6. FIRESTORE SEEDING & REAL-TIME SUBSCRIPTION
-    // =========================================================================
-    async function ensureInitialSeed() {
-      if (!state.user) return;
-      try {
-        const metaSnap = await getDoc(seedMetaDocRef());
-        if (metaSnap.exists()) return;
-
-        const batch = writeBatch(db);
-        const nowISO = new Date().toISOString();
-        for (const item of INITIAL_SEED_BOOKINGS) {
-          const id = `${item.room}_${item.date}_${item.period}`;
-          batch.set(bookingDocRef(id), {
-            id,
-            date: item.date,
-            room: item.room,
-            period: item.period,
-            staff: item.staff,
-            purpose: item.purpose,
-            yearGroup: item.yearGroup,
-            notes: '',
-            createdAt: nowISO,
-            seeded: true
-          });
-        }
-        batch.set(seedMetaDocRef(), {
-          seededAt: nowISO,
-          count: INITIAL_SEED_BOOKINGS.length
-        });
+        batch.set(metaRef, { seededAt: firebase.firestore.FieldValue.serverTimestamp(), count: INITIAL_BOOKINGS.length });
         await batch.commit();
-      } catch (err) {
-        console.error('Seed check error:', err);
-      }
     }
 
-    function subscribeToBookings() {
-      if (!state.user) return;
-      onSnapshot(
-        bookingsColRef(),
-        (snapshot) => {
-          state.bookingsMap.clear();
-          snapshot.forEach((docSnap) => {
-            state.bookingsMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
-          });
+    function initDatabase() {
+        showBanner("Connecting to live booking database...", "info");
 
-          document.getElementById('loading-state').classList.add('hidden');
-          const syncEl = document.getElementById('sync-status');
-          syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live Synced`;
-
-          renderCurrentView();
-        },
-        (error) => {
-          console.error('Firestore snapshot error:', error);
-          const syncEl = document.getElementById('sync-status');
-          syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> Sync Error`;
-          showToast('Unable to sync with database. Check your connection.', 'error');
-        }
-      );
-    }
-
-    // =========================================================================
-    // 7. ZERO-OVERWRITE TRANSACTIONAL BOOKING & ADMIN DELETE
-    // =========================================================================
-    async function createBookingTransaction(slot, formData) {
-      if (!state.user) {
-        throw new Error('Not authenticated. Please refresh the page.');
-      }
-      const docId = `${slot.room}_${slot.date}_${slot.period}`;
-      const ref = bookingDocRef(docId);
-
-      await runTransaction(db, async (transaction) => {
-        const existingSnap = await transaction.get(ref);
-        if (existingSnap.exists()) {
-          const existing = existingSnap.data();
-          throw new Error(`This slot was just booked by ${existing.staff} and cannot be overwritten!`);
-        }
-        transaction.set(ref, {
-          id: docId,
-          date: slot.date,
-          room: slot.room,
-          period: slot.period,
-          staff: formData.staff.trim(),
-          purpose: formData.purpose.trim(),
-          yearGroup: formData.yearGroup,
-          notes: formData.notes.trim(),
-          createdAt: new Date().toISOString(),
-          createdByUid: state.user.uid
+        seedInitialBookingsIfNeeded().catch(err => {
+            console.error("Seed error:", err);
         });
-      });
-    }
 
-    async function deleteBookingById(docId) {
-      if (!state.user || !state.adminMode) return;
-      await deleteDoc(bookingDocRef(docId));
-      showToast('Booking cancelled and slot reopened.', 'info');
-    }
-
-    // =========================================================================
-    // 8. RENDERING — WEEK BAR & NAVIGATION
-    // =========================================================================
-    function populateWeekDropdown() {
-      const select = document.getElementById('week-select');
-      select.innerHTML = WEEKS.map(w =>
-        `<option value="${w.index}">${w.dropdownLabel} (Wk ${w.number})</option>`
-      ).join('');
-    }
-
-    function updateWeekBarUI() {
-      const week = WEEKS[state.selectedWeekIndex];
-      document.getElementById('week-select').value = String(state.selectedWeekIndex);
-      document.getElementById('prev-week-btn').disabled = state.selectedWeekIndex === 0;
-      document.getElementById('next-week-btn').disabled = state.selectedWeekIndex === WEEKS.length - 1;
-      document.getElementById('active-week-banner').textContent =
-        `VIEWING: ${week.bannerRange} (Week ${week.number} of ${WEEKS.length})`;
-
-      const todayISO = getTodayISO();
-      const pill = document.getElementById('week-status-pill');
-      if (todayISO >= week.mondayISO && todayISO <= week.fridayISO) {
-        pill.textContent = '● THIS WEEK';
-        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500 text-white';
-      } else if (todayISO < week.mondayISO) {
-        pill.textContent = 'UPCOMING WEEK';
-        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-sky-500 text-white';
-      } else {
-        pill.textContent = 'PAST WEEK';
-        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-500 text-white';
-      }
-    }
-
-    function updateNavTabsUI() {
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const isActive = btn.dataset.view === state.activeView;
-        btn.className = isActive
-          ? 'nav-tab flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#0D9488] text-white shadow-sm'
-          : 'nav-tab flex-1 lg:flex-none px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
-      });
-
-      document.getElementById('view-timetable').classList.toggle('hidden', state.activeView !== 'timetable');
-      document.getElementById('view-bookings').classList.toggle('hidden', state.activeView !== 'bookings');
-      document.getElementById('view-stats').classList.toggle('hidden', state.activeView !== 'stats');
-    }
-
-    function updateRoomPillsUI() {
-      document.querySelectorAll('.room-pill').forEach(btn => {
-        const isActive = btn.dataset.room === state.selectedRoomFilter;
-        btn.className = isActive
-          ? 'room-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-[#1B365D] text-white shadow-sm'
-          : 'room-pill px-3 py-1 rounded-full text-xs font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
-      });
-    }
-
-    function updateAdminUI() {
-      const badge = document.getElementById('admin-active-badge');
-      const label = document.getElementById('admin-btn-label');
-      const btn = document.getElementById('admin-toggle-btn');
-
-      if (state.adminMode) {
-        badge.classList.remove('hidden');
-        badge.classList.add('inline-flex');
-        label.textContent = 'Exit Admin';
-        btn.classList.add('bg-amber-500/20', 'border-amber-400/50');
-      } else {
-        badge.classList.add('hidden');
-        badge.classList.remove('inline-flex');
-        label.textContent = 'Admin Mode';
-        btn.classList.remove('bg-amber-500/20', 'border-amber-400/50');
-      }
-      renderCurrentView();
-    }
-
-    function renderCurrentView() {
-      updateWeekBarUI();
-      updateNavTabsUI();
-      if (state.activeView === 'timetable') renderTimetable();
-      else if (state.activeView === 'bookings') renderBookingsTable();
-      else if (state.activeView === 'stats') renderStats();
-    }
-
-    // =========================================================================
-    // 9. VIEW 1: WEEKLY TIMETABLE
-    // =========================================================================
-    function renderTimetable() {
-      const container = document.getElementById('view-timetable');
-      const week = WEEKS[state.selectedWeekIndex];
-      const todayISO = getTodayISO();
-      const roomsToRender = state.selectedRoomFilter === 'ALL' ? ROOMS : [state.selectedRoomFilter];
-
-      container.innerHTML = roomsToRender.map(room => {
-        // Count weekly occupancy for this room
-        let bookedCount = 0;
-        for (const day of week.days) {
-          for (const period of PERIODS) {
-            if (state.bookingsMap.has(`${room}_${day.iso}_${period}`)) bookedCount++;
-          }
-        }
-        const pct = Math.round((bookedCount / 30) * 100);
-        const theme = ROOM_THEMES[room];
-
-        const headerCells = week.days.map(day => {
-          const isToday = day.iso === todayISO;
-          return `
-            <th class="px-2.5 py-2.5 text-left border-b border-slate-200 min-w-[148px] ${isToday ? 'bg-amber-50/90' : 'bg-slate-50'}">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase tracking-wider ${isToday ? 'text-amber-800' : 'text-slate-700'}">${day.name}</span>
-                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-900 text-[10px] font-extrabold">TODAY</span>' : ''}
-              </div>
-              <div class="text-[11px] font-medium ${isToday ? 'text-amber-700' : 'text-slate-500'}">${day.display}</div>
-            </th>
-          `;
-        }).join('');
-
-        const bodyRows = PERIODS.map(period => {
-          const cells = week.days.map(day => {
-            const docId = `${room}_${day.iso}_${period}`;
-            const booking = state.bookingsMap.get(docId);
-            const isToday = day.iso === todayISO;
-
-            if (booking) {
-              return `
-                <td class="p-1.5 align-top border-b border-r border-slate-200/80 ${isToday ? 'bg-amber-50/30' : ''}">
-                  <button type="button" data-action="view-booking" data-id="${escapeHTML(docId)}"
-                    class="w-full text-left p-2.5 rounded-xl bg-[#EFF6FF] hover:bg-blue-100/90 border border-blue-200 transition-all shadow-2xs group">
-                    <div class="flex items-start justify-between gap-1">
-                      <span class="text-xs font-extrabold text-[#1E3A8A] leading-snug truncate">${escapeHTML(booking.staff)}</span>
-                      <svg class="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" title="Locked Booking">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                      </svg>
-                    </div>
-                    <div class="mt-1 flex items-center gap-1 flex-wrap">
-                      <span class="inline-block px-1.5 py-0.5 rounded-md bg-blue-200/70 text-[#1E3A8A] text-[10px] font-bold">${escapeHTML(booking.yearGroup)}</span>
-                    </div>
-                    <p class="mt-1 text-[11px] text-slate-600 font-medium truncate">${escapeHTML(booking.purpose)}</p>
-                  </button>
-                </td>
-              `;
+        db.collection(COLLECTION).onSnapshot(
+            snapshot => {
+                hideBanner();
+                const nextMap = {};
+                snapshot.forEach(doc => {
+                    if (doc.id.startsWith("_meta")) return;
+                    nextMap[doc.id] = { id: doc.id, ...doc.data() };
+                });
+                bookingsMap = nextMap;
+                renderAll();
+            },
+            err => {
+                console.error("Firestore error:", err);
+                showBanner(
+                    `Could not connect to Firestore (${err.code}). Check your Firestore Rules allow read/write on /${COLLECTION}/{id}.`,
+                    "error"
+                );
             }
+        );
+    }
+
+    /* ============================================================
+       5. WEEK SELECTOR LOGIC
+       ============================================================ */
+    function initWeekSelector() {
+        const sel = document.getElementById("week-select");
+        sel.innerHTML = WEEKS.map((wk, idx) => {
+            const fri = addDays(wk, 4);
+            return `<option value="${idx}">W/C ${formatShortDate(wk)} – ${formatShortDate(fri)} (${wk.slice(0,4)})</option>`;
+        }).join("");
+        jumpToThisWeek();
+    }
+
+    function jumpToThisWeek() {
+        const today = toISO(new Date());
+        let found = 0;
+        for (let i = 0; i < WEEKS.length; i++) {
+            const endOfWeek = addDays(WEEKS[i], 6);
+            if (today >= WEEKS[i] && today <= endOfWeek) {
+                found = i;
+                break;
+            }
+            if (today > endOfWeek) found = Math.min(i + 1, WEEKS.length - 1);
+        }
+        selectedWeekIdx = found;
+        document.getElementById("week-select").value = String(found);
+        renderAll();
+    }
+
+    function changeWeek(delta) {
+        const next = selectedWeekIdx + delta;
+        if (next < 0 || next >= WEEKS.length) return;
+        selectedWeekIdx = next;
+        document.getElementById("week-select").value = String(next);
+        renderAll();
+    }
+
+    function onWeekChange() {
+        selectedWeekIdx = parseInt(document.getElementById("week-select").value, 10);
+        renderAll();
+    }
+
+    function updateWeekBanner() {
+        const wk = WEEKS[selectedWeekIdx];
+        const fri = addDays(wk, 4);
+        document.getElementById("week-banner-text").textContent =
+            `VIEWING: ${formatShortDate(wk)} – ${formatShortDate(fri)} ${wk.slice(0,4)} (Week ${selectedWeekIdx + 1} of ${WEEKS.length})`;
+
+        const today = toISO(new Date());
+        const end = addDays(wk, 6);
+        const tag = document.getElementById("week-status-tag");
+        if (today >= wk && today <= end) {
+            tag.textContent = "● THIS WEEK";
+            tag.className = "week-tag tag-current";
+        } else if (today < wk) {
+            tag.textContent = "UPCOMING";
+            tag.className = "week-tag tag-upcoming";
+        } else {
+            tag.textContent = "PAST WEEK";
+            tag.className = "week-tag tag-past";
+        }
+    }
+
+    /* ============================================================
+       6. RENDERING VIEWS
+       ============================================================ */
+    function renderAll() {
+        updateWeekBanner();
+        document.getElementById("total-count").textContent = Object.keys(bookingsMap).length;
+        renderTimetables();
+        renderAllBookings();
+        renderStats();
+    }
+
+    function renderTimetables() {
+        const wk = WEEKS[selectedWeekIdx];
+        const weekDates = [0, 1, 2, 3, 4].map(d => addDays(wk, d));
+        const roomsToShow = activeRoomFilter === "ALL" ? ROOMS : [activeRoomFilter];
+
+        const container = document.getElementById("timetables-container");
+        container.innerHTML = roomsToShow.map(room => {
+            let roomBookedCount = 0;
+            weekDates.forEach(dt => {
+                PERIODS.forEach(p => {
+                    if (bookingsMap[slotId(room, dt, p)]) roomBookedCount++;
+                });
+            });
+            const pct = Math.round((roomBookedCount / 30) * 100);
+
+            const dayHeaders = weekDates.map((dt, idx) =>
+                `<th>${DAYS[idx]}<br><span style="font-weight:400; color:#475569;">${formatShortDate(dt)}</span></th>`
+            ).join("");
+
+            const rows = PERIODS.map(period => {
+                const cells = weekDates.map(dt => {
+                    const id = slotId(room, dt, period);
+                    const b = bookingsMap[id];
+                    if (b) {
+                        return `<td>
+                            <button class="slot-btn slot-booked" onclick="openDetailModal('${id}')">
+                                <span class="slot-staff">${escapeHtml(b.staff)}</span>
+                                <span class="slot-meta">${escapeHtml(b.purpose)}${b.yearGroup ? " (" + escapeHtml(b.yearGroup) + ")" : ""}</span>
+                            </button>
+                        </td>`;
+                    } else {
+                        return `<td>
+                            <button class="slot-btn slot-available" onclick="openBookModal('${room}','${dt}','${period}')">
+                                + Available
+                            </button>
+                        </td>`;
+                    }
+                }).join("");
+                return `<tr><td class="period-label">${period}</td>${cells}</tr>`;
+            }).join("");
 
             return `
-              <td class="p-1.5 align-top border-b border-r border-slate-200/80 ${isToday ? 'bg-amber-50/30' : ''}">
-                <button type="button" data-action="book-slot"
-                  data-room="${room}" data-date="${day.iso}" data-period="${period}"
-                  data-dayname="${day.name}" data-displaydate="${day.display}"
-                  class="w-full h-[76px] flex flex-col items-center justify-center rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 border border-dashed border-emerald-300 text-[#047857] transition-all">
-                  <span class="text-xs font-bold">+ Available</span>
-                </button>
-              </td>
+                <div class="room-card room-${room}">
+                    <div class="room-header">
+                        <span>Computer Room ${room}</span>
+                        <span style="font-size:13px; font-weight:600;">Booked: ${roomBookedCount} / 30 (${pct}%)</span>
+                    </div>
+                    <div class="timetable-wrap">
+                        <table class="tt">
+                            <thead>
+                                <tr><th class="period-col">Period</th>${dayHeaders}</tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                </div>
             `;
-          }).join('');
+        }).join("");
+    }
 
-          return `
+    function renderAllBookings() {
+        const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
+        const rmFilter = document.getElementById("filter-room-select").value;
+        document.getElementById("admin-col-header").style.display = isAdmin ? "" : "none";
+
+        const list = Object.values(bookingsMap)
+            .filter(b => {
+                if (rmFilter !== "ALL" && b.room !== rmFilter) return false;
+                if (!q) return true;
+                return [b.staff, b.purpose, b.yearGroup, b.notes, b.room, b.date].join(" ").toLowerCase().includes(q);
+            })
+            .sort((a, b) => (a.date + a.room + PERIODS.indexOf(a.period)).localeCompare(b.date + b.room + PERIODS.indexOf(b.period)));
+
+        const tbody = document.getElementById("all-bookings-tbody");
+        if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="${isAdmin ? 9 : 8}" style="text-align:center; padding:24px; color:#64748b;">No bookings found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = list.map(b => `
             <tr>
-              <td class="px-3 py-2 font-extrabold text-xs text-[#1B365D] bg-slate-50 border-b border-r border-slate-200 text-center w-20">
-                ${period}
-              </td>
-              ${cells}
+                <td>${formatFullDate(b.date)}</td>
+                <td>${getDayName(b.date)}</td>
+                <td><strong>${escapeHtml(b.room)}</strong></td>
+                <td>${escapeHtml(b.period)}</td>
+                <td><strong>${escapeHtml(b.staff)}</strong></td>
+                <td>${escapeHtml(b.purpose)}</td>
+                <td>${escapeHtml(b.yearGroup)}</td>
+                <td>${escapeHtml(b.notes)}</td>
+                ${isAdmin ? `<td><button class="btn btn-danger btn-sm" onclick="deleteBookingById('${b.id}')">Delete</button></td>` : ""}
             </tr>
-          `;
-        }).join('');
-
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="${theme.headerBg} text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="text-base sm:text-lg font-extrabold tracking-tight">Room ${room}</span>
-                <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${theme.badgeBg}">Computer Suite</span>
-              </div>
-              <div class="text-xs sm:text-sm font-bold bg-black/20 px-3 py-1 rounded-full">
-                Booked: ${bookedCount} / 30 (${pct}%)
-              </div>
-            </div>
-            <div class="overflow-x-auto custom-scroll">
-              <table class="w-full border-collapse">
-                <thead>
-                  <tr>
-                    <th class="px-3 py-2.5 text-center text-xs font-extrabold uppercase tracking-wider text-slate-600 bg-slate-100 border-b border-r border-slate-200 w-20">Period</th>
-                    ${headerCells}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${bodyRows}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 10. VIEW 2: ALL BOOKINGS TABLE & CSV EXPORT
-    // =========================================================================
-    function getFilteredBookings() {
-      const search = document.getElementById('search-bookings-input').value.trim().toLowerCase();
-      const roomFilter = document.getElementById('filter-bookings-room').value;
-      const yearFilter = document.getElementById('filter-bookings-year').value;
-      const scope = document.getElementById('filter-bookings-scope').value;
-      const week = WEEKS[state.selectedWeekIndex];
-
-      const periodOrder = Object.fromEntries(PERIODS.map((p, i) => [p, i]));
-
-      return Array.from(state.bookingsMap.values())
-        .filter(b => {
-          if (scope === 'SELECTED_WEEK' && (b.date < week.mondayISO || b.date > week.fridayISO)) return false;
-          if (roomFilter !== 'ALL' && b.room !== roomFilter) return false;
-          if (yearFilter !== 'ALL' && b.yearGroup !== yearFilter) return false;
-          if (search) {
-            const hay = `${b.staff} ${b.purpose} ${b.notes || ''} ${b.room} ${b.yearGroup}`.toLowerCase();
-            if (!hay.includes(search)) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => {
-          if (a.date !== b.date) return a.date.localeCompare(b.date);
-          if (periodOrder[a.period] !== periodOrder[b.period]) return periodOrder[a.period] - periodOrder[b.period];
-          return a.room.localeCompare(b.room);
-        });
-    }
-
-    function renderBookingsTable() {
-      const list = getFilteredBookings();
-      document.getElementById('bookings-table-count').textContent =
-        `Showing ${list.length} booking${list.length === 1 ? '' : 's'}`;
-
-      const adminHeader = document.getElementById('bookings-admin-col-header');
-      adminHeader.classList.toggle('hidden', !state.adminMode);
-
-      const tbody = document.getElementById('bookings-table-body');
-      if (list.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="${state.adminMode ? 7 : 6}" class="px-4 py-8 text-center text-sm text-slate-500">
-              No bookings match your current filters.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = list.map(b => {
-        const dt = parseISODate(b.date);
-        const dayShort = dt.toLocaleDateString('en-GB', { weekday: 'short' });
-        const dateLabel = `${dayShort} ${formatShortDate(dt, true)}`;
-        return `
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHTML(dateLabel)}</td>
-            <td class="px-4 py-3 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-[#1B365D]">${escapeHTML(b.room)}</span>
-            </td>
-            <td class="px-4 py-3 font-bold text-slate-700 whitespace-nowrap">${escapeHTML(b.period)}</td>
-            <td class="px-4 py-3 font-bold text-[#1E3A8A] whitespace-nowrap">${escapeHTML(b.staff)}</td>
-            <td class="px-4 py-3 whitespace-nowrap">
-              <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-[#1E3A8A]">${escapeHTML(b.yearGroup)}</span>
-            </td>
-            <td class="px-4 py-3 text-slate-700">
-              <div class="font-medium">${escapeHTML(b.purpose)}</div>
-              ${b.notes ? `<div class="text-xs text-slate-400">${escapeHTML(b.notes)}</div>` : ''}
-            </td>
-            ${state.adminMode ? `
-              <td class="px-4 py-3 text-right whitespace-nowrap">
-                <button type="button" data-action="view-booking" data-id="${escapeHTML(b.id)}"
-                  class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">
-                  Cancel
-                </button>
-              </td>
-            ` : ''}
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function exportBookingsCSV() {
-      const list = getFilteredBookings();
-      const headers = ['Date', 'Room', 'Period', 'Booked By', 'Year Group', 'Purpose', 'Notes'];
-      const rows = list.map(b => [
-        b.date, b.room, b.period, b.staff, b.yearGroup, b.purpose, b.notes || ''
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-
-      const csv = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `computer-room-bookings-${getTodayISO()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${list.length} bookings to CSV.`, 'success');
-    }
-
-    // =========================================================================
-    // 11. VIEW 3: STATS & OVERVIEW
-    // =========================================================================
-    function renderProgressBar(label, count, max, colorClass = 'bg-[#0D9488]') {
-      const pct = max > 0 ? Math.round((count / max) * 100) : 0;
-      return `
-        <div>
-          <div class="flex items-center justify-between text-xs font-semibold mb-1">
-            <span class="text-slate-700">${escapeHTML(label)}</span>
-            <span class="text-slate-500">${count}${max ? ` / ${max} (${pct}%)` : ''}</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div class="h-full ${colorClass} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-          </div>
-        </div>
-      `;
+        `).join("");
     }
 
     function renderStats() {
-      const week = WEEKS[state.selectedWeekIndex];
-      const allBookings = Array.from(state.bookingsMap.values());
-      const weekBookings = allBookings.filter(b => b.date >= week.mondayISO && b.date <= week.fridayISO);
+        const wk = WEEKS[selectedWeekIdx];
+        const weekDates = [0, 1, 2, 3, 4].map(d => addDays(wk, d));
+        const weekBookings = Object.values(bookingsMap).filter(b => weekDates.includes(b.date));
 
-      const booked = weekBookings.length;
-      const available = Math.max(0, 90 - booked);
-      const occupancy = Math.round((booked / 90) * 100);
+        const totalSlots = 90;
+        const booked = weekBookings.length;
+        const avail = totalSlots - booked;
+        const occ = Math.round((booked / totalSlots) * 100);
 
-      document.getElementById('stat-week-booked').textContent = booked;
-      document.getElementById('stat-week-available').textContent = available;
-      document.getElementById('stat-week-occupancy').textContent = `${occupancy}%`;
-      document.getElementById('stat-term-total').textContent = allBookings.length;
-
-      // By Room (max 30 each)
-      document.getElementById('stats-by-room').innerHTML = ROOMS.map(r => {
-        const count = weekBookings.filter(b => b.room === r).length;
-        return renderProgressBar(`Room ${r}`, count, 30, ROOM_THEMES[r].barColor);
-      }).join('');
-
-      // By Day (max 18 each = 3 rooms * 6 periods)
-      document.getElementById('stats-by-day').innerHTML = week.days.map(d => {
-        const count = weekBookings.filter(b => b.date === d.iso).length;
-        return renderProgressBar(`${d.name} (${d.display})`, count, 18, 'bg-[#0F4C5C]');
-      }).join('');
-
-      // By Period (max 15 each = 3 rooms * 5 days)
-      document.getElementById('stats-by-period').innerHTML = PERIODS.map(p => {
-        const count = weekBookings.filter(b => b.period === p).length;
-        return renderProgressBar(p, count, 15, 'bg-[#1E3A8A]');
-      }).join('');
-
-      // By Year Group
-      const yearCounts = {};
-      weekBookings.forEach(b => {
-        yearCounts[b.yearGroup] = (yearCounts[b.yearGroup] || 0) + 1;
-      });
-      const yearEntries = Object.entries(yearCounts).sort((a, b) => b[1] - a[1]);
-      const yearContainer = document.getElementById('stats-by-year');
-      if (yearEntries.length === 0) {
-        yearContainer.innerHTML = `<p class="text-xs text-slate-400">No bookings recorded for this week yet.</p>`;
-      } else {
-        yearContainer.innerHTML = yearEntries.map(([yg, count]) =>
-          renderProgressBar(yg, count, booked, 'bg-[#0D9488]')
-        ).join('');
-      }
-    }
-
-    // =========================================================================
-    // 12. MODALS & INTERACTIONS
-    // =========================================================================
-    function closeAllModals() {
-      document.getElementById('booking-modal').classList.add('hidden');
-      document.getElementById('details-modal').classList.add('hidden');
-      document.getElementById('admin-modal').classList.add('hidden');
-    }
-
-    function openBookingModal(slot) {
-      state.activeSlotToBook = slot;
-      document.getElementById('modal-slot-room').textContent = `Room ${slot.room}`;
-      document.getElementById('modal-slot-date').textContent = `${slot.dayName} ${slot.displayDate}`;
-      document.getElementById('modal-slot-period').textContent = slot.period;
-
-      document.getElementById('booking-form').reset();
-      document.getElementById('booking-form-error').classList.add('hidden');
-      document.getElementById('booking-modal').classList.remove('hidden');
-      document.getElementById('input-staff').focus();
-    }
-
-    function openDetailsModal(docId) {
-      const booking = state.bookingsMap.get(docId);
-      if (!booking) return;
-      state.activeDetailId = docId;
-
-      const dt = parseISODate(booking.date);
-      const dayName = dt.toLocaleDateString('en-GB', { weekday: 'long' });
-
-      document.getElementById('detail-room-date').textContent = `Room ${booking.room} · ${dayName} ${formatShortDate(dt, true)}`;
-      document.getElementById('detail-period').textContent = booking.period;
-      document.getElementById('detail-staff').textContent = booking.staff;
-      document.getElementById('detail-year').textContent = booking.yearGroup;
-      document.getElementById('detail-purpose').textContent = booking.purpose;
-      document.getElementById('detail-notes').textContent = booking.notes || 'None specified';
-
-      const ts = booking.createdAt ? new Date(booking.createdAt).toLocaleString('en-GB') : 'Pre-existing booking';
-      document.getElementById('detail-timestamp').textContent = `Recorded: ${ts}`;
-
-      // Reset admin confirmation UI
-      document.getElementById('detail-admin-actions').classList.toggle('hidden', !state.adminMode);
-      document.getElementById('detail-delete-initial').classList.remove('hidden');
-      document.getElementById('detail-delete-confirm').classList.add('hidden');
-
-      document.getElementById('details-modal').classList.remove('hidden');
-    }
-
-    // Event Delegation for Timetable & All Bookings Buttons
-    document.addEventListener('click', (e) => {
-      const bookBtn = e.target.closest('[data-action="book-slot"]');
-      if (bookBtn) {
-        openBookingModal({
-          room: bookBtn.dataset.room,
-          date: bookBtn.dataset.date,
-          period: bookBtn.dataset.period,
-          dayName: bookBtn.dataset.dayname,
-          displayDate: bookBtn.dataset.displaydate
-        });
-        return;
-      }
-
-      const viewBtn = e.target.closest('[data-action="view-booking"]');
-      if (viewBtn) {
-        openDetailsModal(viewBtn.dataset.id);
-        return;
-      }
-
-      if (e.target.closest('.close-modal-btn')) {
-        closeAllModals();
-      }
-    });
-
-    // Brand Logo resets to Weekly Timetable home view
-    document.getElementById('brand-logo').addEventListener('click', (e) => {
-      e.preventDefault();
-      state.activeView = 'timetable';
-      state.selectedRoomFilter = 'ALL';
-      updateRoomPillsUI();
-      renderCurrentView();
-    });
-
-    // Header Navigation Tabs
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.activeView = btn.dataset.view;
-        renderCurrentView();
-      });
-    });
-
-    // Week Selector Controls
-    document.getElementById('week-select').addEventListener('change', (e) => {
-      state.selectedWeekIndex = Number(e.target.value);
-      renderCurrentView();
-    });
-    document.getElementById('prev-week-btn').addEventListener('click', () => {
-      if (state.selectedWeekIndex > 0) {
-        state.selectedWeekIndex--;
-        renderCurrentView();
-      }
-    });
-    document.getElementById('next-week-btn').addEventListener('click', () => {
-      if (state.selectedWeekIndex < WEEKS.length - 1) {
-        state.selectedWeekIndex++;
-        renderCurrentView();
-      }
-    });
-    document.getElementById('this-week-btn').addEventListener('click', () => {
-      state.selectedWeekIndex = getCurrentWeekIndex();
-      renderCurrentView();
-    });
-
-    // Room Filter Pills
-    document.querySelectorAll('.room-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.selectedRoomFilter = btn.dataset.room;
-        updateRoomPillsUI();
-        if (state.activeView !== 'timetable') {
-          state.activeView = 'timetable';
-        }
-        renderCurrentView();
-      });
-    });
-
-    // All Bookings Filters & CSV
-    ['search-bookings-input', 'filter-bookings-room', 'filter-bookings-year', 'filter-bookings-scope'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderBookingsTable);
-      document.getElementById(id).addEventListener('change', renderBookingsTable);
-    });
-    document.getElementById('export-csv-btn').addEventListener('click', exportBookingsCSV);
-
-    // Booking Form Submission
-    document.getElementById('booking-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!state.activeSlotToBook) return;
-
-      const submitBtn = document.getElementById('confirm-booking-btn');
-      const errBox = document.getElementById('booking-form-error');
-      errBox.classList.add('hidden');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving...';
-
-      try {
-        await createBookingTransaction(state.activeSlotToBook, {
-          staff: document.getElementById('input-staff').value,
-          purpose: document.getElementById('input-purpose').value,
-          yearGroup: document.getElementById('input-year').value,
-          notes: document.getElementById('input-notes').value
-        });
-        closeAllModals();
-        showToast(`Booked Room ${state.activeSlotToBook.room} (${state.activeSlotToBook.period}) successfully!`, 'success');
-      } catch (err) {
-        errBox.textContent = err.message || 'Could not complete booking.';
-        errBox.classList.remove('hidden');
-        showToast(err.message || 'Booking clash detected!', 'error');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Confirm & Lock Booking';
-      }
-    });
-
-    // Admin Mode Toggle & PIN Modal
-    document.getElementById('admin-toggle-btn').addEventListener('click', () => {
-      if (state.adminMode) {
-        state.adminMode = false;
-        updateAdminUI();
-        showToast('Admin Mode disabled.', 'info');
-      } else {
-        document.getElementById('admin-pin-input').value = '';
-        document.getElementById('admin-pin-error').classList.add('hidden');
-        document.getElementById('admin-modal').classList.remove('hidden');
-        document.getElementById('admin-pin-input').focus();
-      }
-    });
-
-    document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const pin = document.getElementById('admin-pin-input').value.trim();
-      if (pin === ADMIN_PASSWORD) {
-        state.adminMode = true;
-        closeAllModals();
-        updateAdminUI();
-        showToast('Admin Mode enabled. You can now cancel bookings.', 'warning');
-      } else {
-        document.getElementById('admin-pin-error').classList.remove('hidden');
-      }
-    });
-
-    // Admin Delete Confirmation inside Details Modal
-    document.getElementById('trigger-delete-btn').addEventListener('click', () => {
-      document.getElementById('detail-delete-initial').classList.add('hidden');
-      document.getElementById('detail-delete-confirm').classList.remove('hidden');
-    });
-    document.getElementById('cancel-delete-btn').addEventListener('click', () => {
-      document.getElementById('detail-delete-confirm').classList.add('hidden');
-      document.getElementById('detail-delete-initial').classList.remove('hidden');
-    });
-    document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
-      if (!state.activeDetailId) return;
-      try {
-        await deleteBookingById(state.activeDetailId);
-        closeAllModals();
-      } catch (err) {
-        showToast('Failed to cancel booking.', 'error');
-      }
-    });
-
-    // Close modals on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeAllModals();
-    });
-
-    // =========================================================================
-    // 13. BOOTSTRAP APPLICATION (AUTH FIRST -> SEED -> LIVE LISTENER)
-    // =========================================================================
-    async function initApp() {
-      populateWeekDropdown();
-      updateWeekBarUI();
-      updateRoomPillsUI();
-
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          state.user = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          state.user = cred.user;
-        }
-        await ensureInitialSeed();
-        subscribeToBookings();
-      } catch (err) {
-        console.error('Initialization error:', err);
-        document.getElementById('loading-state').innerHTML = `
-          <p class="text-sm font-bold text-red-600">Could not connect to the booking database.</p>
-          <p class="text-xs text-slate-500 mt-1">If hosting on GitHub Pages, make sure you have added your Firebase config in index.html.</p>
+        document.getElementById("kpi-grid").innerHTML = `
+            <div class="kpi-card"><div class="kpi-lbl">Week Slots</div><div class="kpi-val">${totalSlots}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Booked (Wk)</div><div class="kpi-val" style="color:#1e3a8a;">${booked}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Available (Wk)</div><div class="kpi-val" style="color:#047857;">${avail}</div></div>
+            <div class="kpi-card"><div class="kpi-lbl">Occupancy</div><div class="kpi-val">${occ}%</div></div>
         `;
-      }
+
+        document.getElementById("stats-room-tbody").innerHTML = ROOMS.map(rm => {
+            const c = weekBookings.filter(b => b.room === rm).length;
+            return `<tr><td><strong>${rm}</strong></td><td>${c}</td><td>${30 - c}</td><td>${Math.round((c / 30) * 100)}%</td></tr>`;
+        }).join("");
+
+        document.getElementById("stats-day-tbody").innerHTML = weekDates.map((dt, idx) => {
+            const c = weekBookings.filter(b => b.date === dt).length;
+            return `<tr><td><strong>${DAYS[idx]}</strong> (${formatShortDate(dt)})</td><td>${c}</td><td>${Math.round((c / 18) * 100)}%</td></tr>`;
+        }).join("");
     }
 
-    initApp();
-  </script>
+    /* ============================================================
+       7. BOOKING CREATION (TRANSACTION = ZERO OVERWRITES)
+       ============================================================ */
+    function openBookModal(room, date, period) {
+        document.getElementById("booking-form").reset();
+        document.getElementById("book-room").value = room;
+        document.getElementById("book-date").value = date;
+        document.getElementById("book-period").value = period;
+        document.getElementById("book-slot-summary").textContent =
+            `Room ${room}  •  ${formatFullDate(date)}  •  ${period}`;
+        document.getElementById("book-modal").classList.add("open");
+        setTimeout(() => document.getElementById("book-staff").focus(), 50);
+    }
+
+    async function submitBooking(e) {
+        e.preventDefault();
+        const btn = document.getElementById("confirm-book-btn");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        const room = document.getElementById("book-room").value;
+        const date = document.getElementById("book-date").value;
+        const period = document.getElementById("book-period").value;
+        const staff = document.getElementById("book-staff").value.trim();
+        const purpose = document.getElementById("book-purpose").value.trim();
+        const yearGroup = document.getElementById("book-yg").value;
+        const notes = document.getElementById("book-notes").value.trim();
+
+        const id = slotId(room, date, period);
+        const docRef = db.collection(COLLECTION).doc(id);
+
+        try {
+            await db.runTransaction(async tx => {
+                const existing = await tx.get(docRef);
+                if (existing.exists) {
+                    throw new Error("ALREADY_BOOKED");
+                }
+                tx.set(docRef, {
+                    room, date, period, staff, purpose, yearGroup, notes,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            });
+            closeModal("book-modal");
+        } catch (err) {
+            if (err.message === "ALREADY_BOOKED") {
+                alert("This slot has just been booked by someone else and cannot be overwritten. Please choose another available slot.");
+            } else {
+                alert("Could not save booking: " + err.message);
+            }
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Confirm Booking";
+        }
+    }
+
+    /* ============================================================
+       8. VIEW DETAILS & ADMIN CANCEL
+       ============================================================ */
+    function openDetailModal(id) {
+        const b = bookingsMap[id];
+        if (!b) return;
+        currentDetailId = id;
+
+        document.getElementById("detail-content").innerHTML = `
+            <div class="detail-row"><span>Room</span><span>${escapeHtml(b.room)}</span></div>
+            <div class="detail-row"><span>Date</span><span>${formatFullDate(b.date)}</span></div>
+            <div class="detail-row"><span>Period</span><span>${escapeHtml(b.period)}</span></div>
+            <div class="detail-row"><span>Booked By</span><span>${escapeHtml(b.staff)}</span></div>
+            <div class="detail-row"><span>Purpose</span><span>${escapeHtml(b.purpose)}</span></div>
+            <div class="detail-row"><span>Year Group</span><span>${escapeHtml(b.yearGroup || "—")}</span></div>
+            <div class="detail-row"><span>Notes</span><span>${escapeHtml(b.notes || "—")}</span></div>
+        `;
+        document.getElementById("detail-delete-btn").style.display = isAdmin ? "inline-block" : "none";
+        document.getElementById("detail-lock-notice").style.display = isAdmin ? "none" : "block";
+        document.getElementById("detail-modal").classList.add("open");
+    }
+
+    async function deleteCurrentBooking() {
+        if (!isAdmin || !currentDetailId) return;
+        await deleteBookingById(currentDetailId);
+        closeModal("detail-modal");
+    }
+
+    async function deleteBookingById(id) {
+        if (!isAdmin) return;
+        const b = bookingsMap[id];
+        if (!b) return;
+        if (!confirm(`Cancel booking for ${b.staff} (${b.room}, ${formatFullDate(b.date)}, ${b.period})?`)) return;
+        try {
+            await db.collection(COLLECTION).doc(id).delete();
+        } catch (err) {
+            alert("Could not delete booking: " + err.message);
+        }
+    }
+
+    function toggleAdminMode() {
+        if (isAdmin) {
+            isAdmin = false;
+            document.getElementById("admin-indicator").style.display = "none";
+            document.getElementById("admin-toggle-btn").textContent = "Admin Login";
+            renderAll();
+            return;
+        }
+        const pwd = prompt("Enter Admin password:");
+        if (pwd === ADMIN_PASSWORD) {
+            isAdmin = true;
+            document.getElementById("admin-indicator").style.display = "inline-block";
+            document.getElementById("admin-toggle-btn").textContent = "Exit Admin";
+            renderAll();
+        } else if (pwd !== null) {
+            alert("Incorrect password.");
+        }
+    }
+
+    /* ============================================================
+       9. UI NAVIGATION & CSV EXPORT
+       ============================================================ */
+    function switchView(viewId, btnEl) {
+        document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
+        document.getElementById("view-" + viewId).classList.add("active");
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+        document.getElementById("room-filter-pills").style.display = viewId === "timetable" ? "flex" : "none";
+    }
+
+    function filterRoom(room, btnEl) {
+        activeRoomFilter = room;
+        document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+        renderTimetables();
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+    }
+
+    function exportCSV() {
+        const headers = ["Date", "Day", "Room", "Period", "Booked By", "Purpose", "Year Group", "Notes"];
+        const rows = Object.values(bookingsMap)
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .map(b => [b.date, getDayName(b.date), b.room, b.period, b.staff, b.purpose, b.yearGroup, b.notes]
+                .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+        const csv = [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "computer-room-bookings.csv";
+        a.click();
+    }
+
+    // Close modals when clicking backdrop
+    document.querySelectorAll(".modal-backdrop").forEach(bg => {
+        bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("open"); });
+    });
+
+    // Boot
+    window.onload = () => {
+        initWeekSelector();
+        initDatabase();
+    };
+</script>
 </body>
 </html>
