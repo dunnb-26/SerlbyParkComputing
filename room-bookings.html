@@ -76,7 +76,6 @@
         .btn-gold { background: var(--yellow); color: var(--navy); }
         .btn-navy { background: var(--navy); color: white; }
         .btn-maroon { background: var(--maroon); color: white; }
-        .btn-green { background: #047857; color: white; }
         .btn-outline { background: white; color: var(--navy); border: 1.5px solid var(--border); }
         .btn-danger { background: #dc2626; color: white; }
         .btn-sm { padding: 6px 12px; font-size: 13px; }
@@ -91,7 +90,7 @@
             border: 1px solid #f59e0b;
         }
 
-        /* Status Banner */
+        /* Connection Banner */
         #status-banner {
             display: none;
             padding: 12px 24px;
@@ -101,7 +100,6 @@
         }
         #status-banner.error { background: var(--red-bg); color: var(--red-text); border-bottom: 1px solid #fecaca; display: block; }
         #status-banner.info { background: #eff6ff; color: var(--navy); border-bottom: 1px solid #bfdbfe; display: block; }
-        #status-banner.warn { background: #fef3c7; color: #92400e; border-bottom: 1px solid #f59e0b; display: block; }
         #status-banner.success { background: var(--green-bg); color: var(--green-text); border-bottom: 1px solid var(--green-border); display: block; }
 
         /* Sticky Control Bar */
@@ -296,7 +294,7 @@
             margin-bottom: 16px;
             align-items: center;
         }
-        .filter-row input[type="text"], .filter-row select {
+        .filter-row input, .filter-row select {
             padding: 8px 12px;
             border: 1.5px solid var(--border);
             border-radius: 6px;
@@ -516,8 +514,6 @@
                     <option value="T50">T50</option>
                 </select>
                 <button class="btn btn-navy btn-sm" onclick="exportCSV()">Export CSV</button>
-                <button id="import-csv-btn" class="btn btn-green btn-sm" style="display:none;" onclick="document.getElementById('csv-file-input').click()">Import CSV to Firebase</button>
-                <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;" onchange="handleCSVImport(event)">
             </div>
             <div class="timetable-wrap">
                 <table class="data-table">
@@ -634,59 +630,203 @@
 
 <script>
     /* ============================================================
-       1. PASTE YOUR NEW FIREBASE CONFIG HERE
-       (Firebase Console -> Project settings -> Your apps -> Config)
+       1. FIREBASE CONFIGURATION (NO LOGIN REQUIRED)
        ============================================================ */
     const firebaseConfig = {
-        const firebaseConfig = {
-  apiKey: "AIzaSyBSqiDjKcbeYXcmHj0EKHqkWFIlM4LSWWE",
-  authDomain: "computer-room-bookings.firebaseapp.com",
-  projectId: "computer-room-bookings",
-  storageBucket: "computer-room-bookings.firebasestorage.app",
-  messagingSenderId: "393677316248",
-  appId: "1:393677316248:web:97758c58eb3f432ceef0ed",
-  measurementId: "G-4F3QVCQ0NV"
+        apiKey: "AIzaSyBSqiDjKcbeYXcmHj0EKHqkWFIlM4LSWWE",
+        authDomain: "computer-room-bookings.firebaseapp.com",
+        projectId: "computer-room-bookings",
+        storageBucket: "computer-room-bookings.firebasestorage.app",
+        messagingSenderId: "393677316248",
+        appId: "1:393677316248:web:97758c58eb3f432ceef0ed",
+        measurementId: "G-4F3QVCQ0NV"
     };
 
-    let db = null;
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
     const COLLECTION = "roomBookings";
     const ADMIN_PASSWORD = "admin";
 
     /* ============================================================
-       2. CONSTANTS & SCHOOL CALENDAR (39 SCHOOL WEEKS, HT1-HT6)
+       2. CONSTANTS & 353 BOOKINGS FROM computer-room-bookings (2).csv
        ============================================================ */
     const ROOMS = ["M58", "T42", "T50"];
     const PERIODS = ["P1", "P2", "Form", "P3", "P4", "P5"];
     const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
+    // Only school weeks (Monday dates, YYYY-MM-DD) — 39-week academic year, holidays excluded
     const WEEKS = [
         // HT1 (Autumn 1) — Weeks 1–7
-        "2026-08-31", "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12",
+        "2026-08-31",
+        "2026-09-07",
+        "2026-09-14",
+        "2026-09-21",
+        "2026-09-28",
+        "2026-10-05",
+        "2026-10-12",
+
         // HT2 (Autumn 2) — Weeks 8–14 (skips Oct half term)
-        "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14",
+        "2026-11-02",
+        "2026-11-09",
+        "2026-11-16",
+        "2026-11-23",
+        "2026-11-30",
+        "2026-12-07",
+        "2026-12-14",
+
         // HT3 (Spring 1) — Weeks 15–20
-        "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08",
+        "2027-01-04",
+        "2027-01-11",
+        "2027-01-18",
+        "2027-01-25",
+        "2027-02-01",
+        "2027-02-08",
+
         // HT4 (Spring 2) — Weeks 21–25
-        "2027-02-22", "2027-03-01", "2027-03-08", "2027-03-15", "2027-03-22",
+        "2027-02-22",
+        "2027-03-01",
+        "2027-03-08",
+        "2027-03-15",
+        "2027-03-22",
+
         // HT5 (Summer 1) — Weeks 26–32
-        "2027-04-12", "2027-04-19", "2027-04-26", "2027-05-03", "2027-05-10", "2027-05-17", "2027-05-24",
+        "2027-04-12",
+        "2027-04-19",
+        "2027-04-26",
+        "2027-05-03",
+        "2027-05-10",
+        "2027-05-17",
+        "2027-05-24",
+
         // HT6 (Summer 2) — Weeks 33–39
-        "2027-06-07", "2027-06-14", "2027-06-21", "2027-06-28", "2027-07-05", "2027-07-12", "2027-07-19"
+        "2027-06-07",
+        "2027-06-14",
+        "2027-06-21",
+        "2027-06-28",
+        "2027-07-05",
+        "2027-07-12",
+        "2027-07-19"
     ];
 
     function getHalfTerm(idx) {
-        if (idx <= 6)  return "HT1";
-        if (idx <= 13) return "HT2";
-        if (idx <= 19) return "HT3";
-        if (idx <= 24) return "HT4";
-        if (idx <= 31) return "HT5";
-        return "HT6";
+        if (idx <= 6)  return "HT1"; // Weeks 1–7
+        if (idx <= 13) return "HT2"; // Weeks 8–14
+        if (idx <= 19) return "HT3"; // Weeks 15–20
+        if (idx <= 24) return "HT4"; // Weeks 21–25
+        if (idx <= 31) return "HT5"; // Weeks 26–32
+        return "HT6";                // Weeks 33–39
     }
+
+    // Compact grouped backup (Room|Period|Booked By|Purpose|Year Group|Notes|Dates)
+    const INITIAL_BOOKINGS = `
+M58|P1|James Newsome|Exams|Year 11||2027-01-12
+M58|P1|Miss Platts|Catch Up Exams|Year 10||2026-12-18
+M58|P1|Miss Underwood|Spanish|Staff / Other||2026-12-16
+M58|P1|Miss Underwood|Spanish|Year 10||2026-12-17
+M58|P1|Mr Whiteman|c|Year 10||2027-01-07
+M58|P1|Mrs Phillips|C/A|Year 10||2027-01-04,2027-01-11,2027-01-14,2027-01-18,2027-01-21,2027-01-25,2027-01-28,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-08,2027-02-11,2027-02-22,2027-02-23,2027-02-25,2027-03-01,2027-03-02,2027-03-04,2027-03-08,2027-03-09,2027-03-11,2027-03-15,2027-03-16,2027-03-18,2027-03-22,2027-03-23,2027-03-25,2027-04-12,2027-04-13,2027-04-15,2027-04-19,2027-04-20,2027-04-22,2027-04-26,2027-04-27,2027-04-29,2027-05-03,2027-05-04,2027-05-06,2027-05-10,2027-05-11,2027-05-13,2027-05-17,2027-05-18,2027-05-20,2027-05-24,2027-05-25,2027-05-27
+M58|P2|James Newsome|Exams|Year 11||2027-01-12
+M58|P2|Miss Natriss|Reading Plus|Other||2027-01-06
+M58|P2|Miss Natriss|Reading Plus|Year 8||2026-12-16
+M58|P2|Miss Phillips|Cover|Staff / Other||2026-12-15
+M58|P2|Miss Platts|Spanish|Year 7||2026-12-17
+M58|P2|Miss Smith|Reading Plus|Year 9||2027-01-05,2027-01-19
+M58|P2|Mrs Phillips|C/A|Year 10||2027-02-02,2027-02-03,2027-03-16,2027-03-18,2027-04-19,2027-04-20
+M58|Form|James Newsome|Exams|Year 11||2027-01-12
+M58|Form|Miss Kerr-Robinson|Reading Plus|Year 7||2026-12-15
+M58|Form|Mr Dunn|Student Voice Surveys|Other||2027-01-11,2027-01-13,2027-01-14
+M58|Form|Mrs Phillips|C/A|Year 10||2027-02-02,2027-02-03,2027-03-16,2027-03-18,2027-04-19,2027-04-20
+M58|P3|James Newsome|Exams|Year 11||2027-01-12
+M58|P3|Miss Arnfield|Photography|Year 11||2026-12-15
+M58|P3|Miss Platts|Spanish|Year 8||2026-12-16
+M58|P3|Miss Underwood|Spanish|Year 9||2026-12-17
+M58|P3|Mrs Phillips|C/A|Year 10||2027-02-02,2027-02-03,2027-03-16,2027-03-18,2027-04-19,2027-04-20
+M58|P4|Miss Arnfield|Photography|Year 10||2026-12-15
+M58|P4|Mr Barrie|BTEC Performing Arts|Year 10||2026-12-16,2027-01-06,2027-01-13
+M58|P4|Mrs Phillips|C/A|Year 10||2027-01-05,2027-02-02,2027-02-03,2027-02-23,2027-03-02,2027-03-09,2027-03-16,2027-03-18,2027-03-23,2027-04-13,2027-04-19,2027-04-20,2027-04-27,2027-05-04,2027-05-11,2027-05-18,2027-05-25
+M58|P5|Fothergill|GCSE Ao1|Year 11|photoshop|2027-01-08
+M58|P5|Miss Platts|Lesson|Staff / Other||2026-12-15,2026-12-17
+M58|P5|Miss Platts|Spanish|Other||2027-01-07
+M58|P5|Miss Platts|Spanish|Year 8||2026-12-16
+T42|P1|H.Arnfield|Yr 11 DD 3D|Year 11||2026-12-16
+T42|P1|Miss Hunt|Coursework|Year 10||2027-01-07
+T42|P1|Mr Whiteman|Coursework|Year 10||2027-01-14,2027-01-21,2027-01-28,2027-02-02,2027-02-04,2027-02-11,2027-02-25,2027-03-04,2027-03-11,2027-03-16,2027-03-25,2027-04-15,2027-04-19,2027-04-22,2027-04-29,2027-05-06,2027-05-13,2027-05-20,2027-05-27,2027-06-10,2027-06-17,2027-06-24,2027-07-01,2027-07-08,2027-07-15,2027-07-22
+T42|P1|Mr Whiteman|Lesson|Staff / Other||2026-12-17
+T42|P2|Fothergill|GCSE Ao1|Year 11|Exam|2027-01-05,2027-01-12,2027-01-19,2027-01-26,2027-02-09
+T42|P2|Fothergill|GCSE Exam|Year 11|Ao4|2027-02-23,2027-03-02,2027-03-09
+T42|P2|Mr Dunn|Y11 DDD Cover|Year 9||2026-12-16
+T42|P2|Mr Whiteman|Coursework|Year 10||2027-02-02,2027-03-16,2027-04-19
+T42|Form|Barnes|Y10|Year 10||2027-01-06
+T42|Form|Miss Barnes|Coursework|Year 10||2026-12-16
+T42|Form|Miss Kerr-Robinson|Reading Plus|Year 7||2026-12-17
+T42|Form|Mr Dunn|Student Voice Survey|Other||2027-01-14
+T42|Form|Mr Dunn|Student Voice Surveys|Other||2027-01-11,2027-01-12,2027-01-13
+T42|P3|Miss Underwood|Y11 DDD Cover|Year 8||2026-12-16
+T42|P3|Mr Whiteman|Coursework|Staff / Other||2026-12-15
+T42|P3|Mr Whiteman|Coursework|Year 10||2027-02-02,2027-03-16,2027-04-19
+T42|P4|Fothergill|GCSE Ao1|Year 10||2027-03-03,2027-03-10
+T42|P4|Fothergill|GCSE Ao1|Year 10|Ao4|2027-01-13,2027-01-20,2027-01-27,2027-02-03,2027-02-10,2027-02-24
+T42|P4|H.Arnfield|Yr 11 DDD- Photography|Year 11||2026-12-16
+T42|P4|Miss Barnes|Y10|Year 10||2027-01-06
+T42|P4|Mr Whiteman|Coursework|Staff / Other||2026-12-15
+T42|P4|Mr Whiteman|Coursework|Year 10||2027-01-05,2027-01-12,2027-01-19,2027-01-26,2027-02-02,2027-02-09,2027-02-23,2027-03-02,2027-03-09,2027-03-16,2027-03-23,2027-04-13,2027-04-19,2027-04-27,2027-05-04,2027-05-11,2027-05-18,2027-05-25,2027-06-08,2027-06-15,2027-06-22,2027-06-29,2027-07-06,2027-07-13,2027-07-20
+T42|P5|Barnes|y10|Year 10||2026-12-18
+T42|P5|Fothergill|Exam|Year 10||2027-04-20
+T42|P5|Fothergill|Exam|Year 11||2027-03-16,2027-03-17,2027-03-23,2027-03-24,2027-04-13,2027-04-14,2027-04-21,2027-04-27,2027-04-28,2027-05-04,2027-05-05,2027-05-11,2027-05-12
+T42|P5|Fothergill|GCSE Ao1|Year 10||2027-03-05,2027-03-12
+T42|P5|Fothergill|GCSE Ao1|Year 10|Ao4|2027-01-15,2027-01-22,2027-01-29,2027-02-05,2027-02-12,2027-02-26
+T42|P5|Fothergill|GCSE Ao1|Year 11|Exam|2027-01-04,2027-01-05,2027-01-06,2027-01-11,2027-01-12,2027-01-13,2027-01-18,2027-01-19,2027-01-20,2027-01-25,2027-01-26,2027-01-27,2027-02-01,2027-02-02,2027-02-03,2027-02-08,2027-02-09,2027-02-10
+T42|P5|Fothergill|GCSE Ao1|Year 11|photoshop|2026-12-16
+T42|P5|Fothergill|GCSE Exam|Year 11|Ao4|2027-02-22,2027-02-23,2027-02-24,2027-03-01,2027-03-02,2027-03-03,2027-03-08,2027-03-09,2027-03-10
+T42|P5|Miss Arnfield|Coursework|Year 10||2026-12-17
+T42|P5|Miss barnes|y10|Year 10||2027-01-08
+T50|P1|Barnes|Y10|Year 10||2027-02-05
+T50|P1|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|P1|Miss Barnes|Y10|Year 10||2027-03-19,2027-04-21
+T50|P1|Miss Hunt|Coursework|Year 10||2026-12-15,2026-12-17
+T50|P1|Mrs Phillips|C/A|Year 10||2027-01-05
+T50|P2|Barnes|Y10|Year 10||2027-02-05
+T50|P2|Fothergill|GCSE Ao1|Year 11|Exam|2027-02-02
+T50|P2|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|P2|Miss Arnfield|Year 11 Deadline|Year 11||2026-12-15
+T50|P2|Miss Barnes|Y10|Year 10||2027-03-19,2027-04-21
+T50|P2|Mrs King|DofE|Year 9||2026-12-17
+T50|Form|Barnes|Y10|Year 10||2026-12-18
+T50|Form|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|Form|Miss Barnes|Y10|Year 10||2026-12-16,2027-02-05,2027-03-19,2027-04-21
+T50|Form|Mr Dunn|Student Voice Surveys|Other||2027-01-12,2027-01-13,2027-01-14
+T50|P3|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|P3|Miss Barnes|Y10|Year 10||2027-02-05,2027-03-19,2027-04-21
+T50|P3|Miss Phillips|Cover|Staff / Other||2026-12-15
+T50|P3|Mrs King|DofE|Year 9||2026-12-17
+T50|P4|Barnes|Y10|Year 10||2027-01-13,2027-01-20,2027-02-10,2027-03-03,2027-03-10,2027-03-17,2027-03-24,2027-04-14,2027-04-21,2027-04-28,2027-05-05,2027-05-12
+T50|P4|James Newsome|Exams|Year 11||2027-01-06
+T50|P4|Miss Barnes|Coursework|Year 10||2026-12-16
+T50|P4|Miss Barnes|Y10|Year 10||2027-02-03,2027-02-05,2027-02-24,2027-03-19,2027-05-19,2027-05-26,2027-06-09,2027-06-16,2027-06-23,2027-06-30,2027-07-07,2027-07-14,2027-07-21
+T50|P4|Miss Hunt|Coursework|Other||2027-01-05
+T50|P4|Miss Hunt|Coursework|Year 10||2026-12-15
+T50|P4|barnes|Y10|Year 10||2027-01-27
+T50|P5|Barnes|Y10|Year 10||2027-01-15,2027-02-05,2027-02-12,2027-02-26,2027-03-05,2027-03-12,2027-03-19,2027-03-26,2027-04-16,2027-04-23,2027-04-30,2027-05-07
+T50|P5|James Newsome|Exams|Year 11||2027-01-06
+T50|P5|Miss Barnes|Y10|Year 10||2027-04-21,2027-05-14,2027-05-21,2027-05-28,2027-06-11,2027-06-18,2027-06-25,2027-07-02,2027-07-09,2027-07-16,2027-07-23
+T50|P5|Miss Hunt|Coursework|Other||2027-01-07
+T50|P5|Mrs King|DofE|Year 9||2026-12-16
+T50|P5|barnes|Y10|Year 10||2027-01-22,2027-01-29
+T50|P5|y10|exam|Year 10||2026-12-18,2027-01-08
+`.trim().split("\n").filter(Boolean).flatMap(line => {
+        const [room, period, staff, purpose, yearGroup, notes, dates] = line.trim().split("|");
+        if (!dates) return [];
+        return dates.split(",").filter(Boolean).map(date => ({
+            date: date.trim(), room, period, staff, purpose, yearGroup, notes
+        }));
+    });
 
     /* ============================================================
        3. APP STATE & HELPERS
        ============================================================ */
-    let bookingsMap = {};
+    let bookingsMap = {}; // key: "ROOM_YYYY-MM-DD_PERIOD" -> booking object
     let selectedWeekIdx = 0;
     let activeRoomFilter = "ALL";
     let isAdmin = false;
@@ -741,38 +881,70 @@
         el.style.display = "none";
     }
 
-    function isConfigPlaceholder() {
-        return !firebaseConfig || !firebaseConfig.apiKey || String(firebaseConfig.apiKey).includes("PASTE_NEW");
+    /* ============================================================
+       4. FIRESTORE REAL-TIME SYNC & ONE-TIME REINSTATE (NO OVERWRITES)
+       ============================================================ */
+    async function seedInitialBookingsIfNeeded() {
+        const metaRef = db.collection(COLLECTION).doc("_meta_reinstated_v2");
+        const metaDoc = await metaRef.get();
+        if (metaDoc.exists) return 0;
+
+        const existingSnap = await db.collection(COLLECTION).get();
+        const existingIds = new Set();
+        existingSnap.forEach(doc => existingIds.add(doc.id));
+
+        const missing = INITIAL_BOOKINGS.filter(b => !existingIds.has(slotId(b.room, b.date, b.period)));
+
+        if (missing.length > 0) {
+            showBanner(`Reinstating ${missing.length} missing booking(s) into Firebase...`, "info");
+            const CHUNK_SIZE = 400;
+            for (let i = 0; i < missing.length; i += CHUNK_SIZE) {
+                const chunk = missing.slice(i, i + CHUNK_SIZE);
+                const batch = db.batch();
+                chunk.forEach(b => {
+                    const id = slotId(b.room, b.date, b.period);
+                    batch.set(db.collection(COLLECTION).doc(id), {
+                        ...b,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                });
+                await batch.commit();
+            }
+        }
+
+        await metaRef.set({
+            seededAt: firebase.firestore.FieldValue.serverTimestamp(),
+            backupCount: INITIAL_BOOKINGS.length,
+            addedCount: missing.length
+        });
+        return missing.length;
     }
 
-    /* ============================================================
-       4. FIRESTORE REAL-TIME SYNC (CLEAN — NO HARDCODED BOOKINGS)
-       ============================================================ */
-    function initDatabase() {
-        if (isConfigPlaceholder()) {
-            showBanner(
-                "Almost ready: paste your new firebaseConfig into Section 1 of this file to connect to Firebase.",
-                "warn"
-            );
-            return;
-        }
-
-        try {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-            db = firebase.firestore();
-        } catch (err) {
-            console.error("Firebase init error:", err);
-            showBanner(`Firebase setup error (${err.message}). Check your firebaseConfig block.`, "error");
-            return;
-        }
-
+    async function initDatabase() {
         showBanner("Connecting to live booking database...", "info");
+
+        let seedError = false;
+        try {
+            const restoredCount = await seedInitialBookingsIfNeeded();
+            if (restoredCount > 0) {
+                showBanner(`Restored ${restoredCount} booking(s) into Firebase. All bookings are now live.`, "success");
+                setTimeout(() => {
+                    if (document.getElementById("status-banner").className === "success") hideBanner();
+                }, 7000);
+            }
+        } catch (err) {
+            seedError = true;
+            console.error("Restore error:", err);
+            showBanner(
+                `Could not reinstate bookings (${err.code || err.message}). Check your Firestore Rules allow read/write on /${COLLECTION}/{id}.`,
+                "error"
+            );
+        }
 
         db.collection(COLLECTION).onSnapshot(
             snapshot => {
-                if (document.getElementById("status-banner").className !== "success") hideBanner();
+                const bannerClass = document.getElementById("status-banner").className;
+                if (!seedError && bannerClass !== "success") hideBanner();
                 const nextMap = {};
                 snapshot.forEach(doc => {
                     if (doc.id.startsWith("_meta")) return;
@@ -792,176 +964,7 @@
     }
 
     /* ============================================================
-       5. ADMIN CSV IMPORT (PUSHES CSV STRAIGHT INTO FIREBASE)
-       ============================================================ */
-    function parseCSVLine(line) {
-        const cols = [];
-        let cur = "";
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-            const ch = line[i];
-            if (inQuotes) {
-                if (ch === '"' && line[i + 1] === '"') {
-                    cur += '"';
-                    i++;
-                } else if (ch === '"') {
-                    inQuotes = false;
-                } else {
-                    cur += ch;
-                }
-            } else {
-                if (ch === '"') {
-                    inQuotes = true;
-                } else if (ch === ',') {
-                    cols.push(cur.trim());
-                    cur = "";
-                } else {
-                    cur += ch;
-                }
-            }
-        }
-        cols.push(cur.trim());
-        return cols;
-    }
-
-    function normalizeDate(raw) {
-        const s = String(raw || "").trim();
-        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-        const uk = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-        if (uk) return `${uk[3]}-${uk[2].padStart(2, "0")}-${uk[1].padStart(2, "0")}`;
-        return "";
-    }
-
-    async function handleCSVImport(e) {
-        const fileInput = e.target;
-        const file = fileInput.files[0];
-        fileInput.value = "";
-        if (!file) return;
-
-        if (!isAdmin) {
-            alert("Please log into Admin Mode first.");
-            return;
-        }
-        if (!db) {
-            alert("Database is not connected yet. Paste your firebaseConfig into Section 1 first.");
-            return;
-        }
-
-        try {
-            const rawText = (await file.text()).replace(/^\uFEFF/, "");
-            const lines = rawText.split(/\r?\n/).filter(l => l.trim() !== "");
-            if (lines.length < 2) {
-                alert("That CSV file appears to be empty.");
-                return;
-            }
-
-            const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
-            const idx = nameOptions => headers.findIndex(h => nameOptions.includes(h));
-
-            const iDate = idx(["date"]);
-            const iRoom = idx(["room"]);
-            const iPeriod = idx(["period"]);
-            const iStaff = idx(["booked by", "booked by (staff)", "staff", "staff name"]);
-            const iPurpose = idx(["purpose", "purpose / activity", "booked for", "activity"]);
-            const iYG = idx(["year group", "year"]);
-            const iNotes = idx(["notes", "notes / software needed"]);
-
-            if (iDate === -1 || iRoom === -1 || iPeriod === -1 || iStaff === -1) {
-                alert("Could not find required columns (Date, Room, Period, Booked By) in that CSV.");
-                return;
-            }
-
-            const parsed = [];
-            const seenInCsv = new Set();
-            let invalidCount = 0;
-
-            for (let r = 1; r < lines.length; r++) {
-                const cols = parseCSVLine(lines[r]);
-                const date = normalizeDate(cols[iDate]);
-                const room = String(cols[iRoom] || "").trim().toUpperCase();
-                const periodRaw = String(cols[iPeriod] || "").trim();
-                const period = PERIODS.find(p => p.toLowerCase() === periodRaw.toLowerCase()) || "";
-                const staff = String(cols[iStaff] || "").trim();
-                const purpose = iPurpose !== -1 ? String(cols[iPurpose] || "").trim() : "";
-                const yearGroup = iYG !== -1 ? String(cols[iYG] || "").trim() : "";
-                const notes = iNotes !== -1 ? String(cols[iNotes] || "").trim() : "";
-
-                if (!date || !ROOMS.includes(room) || !period || !staff) {
-                    invalidCount++;
-                    continue;
-                }
-                const id = slotId(room, date, period);
-                if (seenInCsv.has(id)) continue;
-                seenInCsv.add(id);
-
-                parsed.push({ id, date, room, period, staff, purpose, yearGroup, notes });
-            }
-
-            if (!parsed.length) {
-                alert("No valid bookings found in that CSV file.");
-                return;
-            }
-
-            showBanner("Checking existing bookings in Firebase before importing...", "info");
-            const snap = await db.collection(COLLECTION).get();
-            const existingIds = new Set();
-            snap.forEach(doc => existingIds.add(doc.id));
-
-            const toUpload = parsed.filter(b => !existingIds.has(b.id));
-            const skippedExisting = parsed.length - toUpload.length;
-
-            if (!toUpload.length) {
-                hideBanner();
-                alert(`All ${parsed.length} valid bookings from that CSV are already in Firebase. Nothing was overwritten.`);
-                return;
-            }
-
-            const msg =
-                `Ready to upload from "${file.name}":\n\n` +
-                `• New bookings to add: ${toUpload.length}\n` +
-                `• Already in Firebase (will be skipped): ${skippedExisting}\n` +
-                (invalidCount ? `• Invalid / incomplete rows skipped: ${invalidCount}\n` : "") +
-                `\nContinue?`;
-
-            if (!confirm(msg)) {
-                hideBanner();
-                return;
-            }
-
-            showBanner(`Uploading ${toUpload.length} bookings to Firebase...`, "info");
-
-            const CHUNK_SIZE = 400;
-            for (let i = 0; i < toUpload.length; i += CHUNK_SIZE) {
-                const chunk = toUpload.slice(i, i + CHUNK_SIZE);
-                const batch = db.batch();
-                chunk.forEach(b => {
-                    batch.set(db.collection(COLLECTION).doc(b.id), {
-                        date: b.date,
-                        room: b.room,
-                        period: b.period,
-                        staff: b.staff,
-                        purpose: b.purpose,
-                        yearGroup: b.yearGroup,
-                        notes: b.notes,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                });
-                await batch.commit();
-            }
-
-            showBanner(
-                `Import complete: added ${toUpload.length} booking(s) to Firebase (${skippedExisting} already existed and were kept safely).`,
-                "success"
-            );
-            setTimeout(() => hideBanner(), 7000);
-        } catch (err) {
-            console.error("CSV import error:", err);
-            showBanner(`Import failed: ${err.code || err.message}`, "error");
-        }
-    }
-
-    /* ============================================================
-       6. WEEK SELECTOR LOGIC
+       5. WEEK SELECTOR LOGIC
        ============================================================ */
     function initWeekSelector() {
         const sel = document.getElementById("week-select");
@@ -1023,7 +1026,7 @@
     }
 
     /* ============================================================
-       7. RENDERING VIEWS
+       6. RENDERING VIEWS
        ============================================================ */
     function renderAll() {
         updateWeekBanner();
@@ -1097,7 +1100,6 @@
         const q = (document.getElementById("search-input").value || "").toLowerCase().trim();
         const rmFilter = document.getElementById("filter-room-select").value;
         document.getElementById("admin-col-header").style.display = isAdmin ? "" : "none";
-        document.getElementById("import-csv-btn").style.display = isAdmin ? "inline-block" : "none";
 
         const list = Object.values(bookingsMap)
             .filter(b => {
@@ -1157,13 +1159,9 @@
     }
 
     /* ============================================================
-       8. BOOKING CREATION (TRANSACTION PREVENTS OVERWRITES)
+       7. BOOKING CREATION (TRANSACTION PREVENTS OVERWRITES)
        ============================================================ */
     function openBookModal(room, date, period) {
-        if (!db) {
-            alert("Database not connected yet. Paste your new firebaseConfig into Section 1 first.");
-            return;
-        }
         document.getElementById("booking-form").reset();
         document.getElementById("book-room").value = room;
         document.getElementById("book-date").value = date;
@@ -1176,7 +1174,6 @@
 
     async function submitBooking(e) {
         e.preventDefault();
-        if (!db) return;
         const btn = document.getElementById("confirm-book-btn");
         btn.disabled = true;
         btn.textContent = "Saving...";
@@ -1217,7 +1214,7 @@
     }
 
     /* ============================================================
-       9. VIEW DETAILS & ADMIN CANCEL
+       8. VIEW DETAILS & ADMIN CANCEL
        ============================================================ */
     function openDetailModal(id) {
         const b = bookingsMap[id];
@@ -1245,7 +1242,7 @@
     }
 
     async function deleteBookingById(id) {
-        if (!isAdmin || !db) return;
+        if (!isAdmin) return;
         const b = bookingsMap[id];
         if (!b) return;
         if (!confirm(`Cancel booking for ${b.staff} (${b.room}, ${formatFullDate(b.date)}, ${b.period})?`)) return;
@@ -1276,7 +1273,7 @@
     }
 
     /* ============================================================
-       10. UI NAVIGATION & CSV EXPORT
+       9. UI NAVIGATION & CSV EXPORT
        ============================================================ */
     function switchView(viewId, btnEl) {
         document.querySelectorAll(".view-section").forEach(s => s.classList.remove("active"));
@@ -1308,10 +1305,7 @@
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "computer-room-bookings.csv";
-        document.body.appendChild(a);
         a.click();
-        a.remove();
-        URL.revokeObjectURL(a.href);
     }
 
     // Close modals when clicking backdrop
