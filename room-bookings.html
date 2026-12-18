@@ -211,8 +211,11 @@
             align-items: center;
             font-weight: 700;
             font-size: 16px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
         .room-M58 .room-header { background: #1B1464; }
+        .room-T41 .room-header { background: #334155; }
         .room-T42 .room-header { background: #0f4c5c; }
         .room-T50 .room-header { background: #822433; }
 
@@ -221,7 +224,7 @@
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
-            min-width: 780px;
+            min-width: 820px;
         }
         table.tt th {
             background: #f1f5f9;
@@ -231,7 +234,7 @@
             border: 1px solid var(--border);
             text-align: center;
         }
-        table.tt th.period-col { width: 82px; }
+        table.tt th.period-col { width: 96px; }
         table.tt td {
             border: 1px solid var(--border);
             padding: 6px;
@@ -276,6 +279,17 @@
             border: 1.5px solid var(--blue-border);
             color: var(--blue-text);
         }
+        .slot-ask-ppa {
+            background: #fef3c7;
+            border: 1.5px solid #f59e0b;
+            color: #92400e;
+        }
+        .slot-ask-epc {
+            background: #1e293b;
+            border: 1.5px solid #0f172a;
+            color: #f8fafc;
+        }
+        .slot-ask-epc .slot-meta { color: #fde68a; }
         .slot-staff { font-weight: 700; font-size: 13px; line-height: 1.2; }
         .slot-meta { font-size: 11.5px; color: #334155; line-height: 1.2; }
 
@@ -457,7 +471,7 @@
     </div>
     <div class="header-center">
         <h1>Computer Room Booking System</h1>
-        <p>Live Cloud Timetable &bull; Rooms M58, T42 &amp; T50</p>
+        <p>Live Cloud Timetable &bull; Rooms M58, T41, T42 &amp; T50</p>
     </div>
     <div class="header-right">
         <span id="admin-indicator" class="admin-badge" style="display:none;">Admin Mode Active</span>
@@ -491,6 +505,7 @@
     <div class="room-pills" id="room-filter-pills">
         <button class="pill-btn active" onclick="filterRoom('ALL', this)">All Rooms</button>
         <button class="pill-btn" onclick="filterRoom('M58', this)">M58</button>
+        <button class="pill-btn" onclick="filterRoom('T41', this)">T41</button>
         <button class="pill-btn" onclick="filterRoom('T42', this)">T42</button>
         <button class="pill-btn" onclick="filterRoom('T50', this)">T50</button>
     </div>
@@ -510,6 +525,7 @@
                 <select id="filter-room-select" onchange="renderAllBookings()">
                     <option value="ALL">All Rooms</option>
                     <option value="M58">M58</option>
+                    <option value="T41">T41</option>
                     <option value="T42">T42</option>
                     <option value="T50">T50</option>
                 </select>
@@ -650,64 +666,26 @@
     const ADMIN_PASSWORD = "admin";
 
     /* ============================================================
-       2. CONSTANTS & 353 BOOKINGS FROM computer-room-bookings (2).csv
+       2. CONSTANTS, SCHOOL WEEKS & T41 BLOCK TIMETABLE
        ============================================================ */
-    const ROOMS = ["M58", "T42", "T50"];
-    const PERIODS = ["P1", "P2", "Form", "P3", "P4", "P5"];
+    const ROOMS = ["M58", "T41", "T42", "T50"];
+    const PERIODS = ["P1", "P2", "Form", "P3", "P4", "P5", "After School"];
     const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
     // Only school weeks (Monday dates, YYYY-MM-DD) — 39-week academic year, holidays excluded
     const WEEKS = [
         // HT1 (Autumn 1) — Weeks 1–7
-        "2026-08-31",
-        "2026-09-07",
-        "2026-09-14",
-        "2026-09-21",
-        "2026-09-28",
-        "2026-10-05",
-        "2026-10-12",
-
+        "2026-08-31", "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12",
         // HT2 (Autumn 2) — Weeks 8–14 (skips Oct half term)
-        "2026-11-02",
-        "2026-11-09",
-        "2026-11-16",
-        "2026-11-23",
-        "2026-11-30",
-        "2026-12-07",
-        "2026-12-14",
-
+        "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14",
         // HT3 (Spring 1) — Weeks 15–20
-        "2027-01-04",
-        "2027-01-11",
-        "2027-01-18",
-        "2027-01-25",
-        "2027-02-01",
-        "2027-02-08",
-
+        "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08",
         // HT4 (Spring 2) — Weeks 21–25
-        "2027-02-22",
-        "2027-03-01",
-        "2027-03-08",
-        "2027-03-15",
-        "2027-03-22",
-
+        "2027-02-22", "2027-03-01", "2027-03-08", "2027-03-15", "2027-03-22",
         // HT5 (Summer 1) — Weeks 26–32
-        "2027-04-12",
-        "2027-04-19",
-        "2027-04-26",
-        "2027-05-03",
-        "2027-05-10",
-        "2027-05-17",
-        "2027-05-24",
-
+        "2027-04-12", "2027-04-19", "2027-04-26", "2027-05-03", "2027-05-10", "2027-05-17", "2027-05-24",
         // HT6 (Summer 2) — Weeks 33–39
-        "2027-06-07",
-        "2027-06-14",
-        "2027-06-21",
-        "2027-06-28",
-        "2027-07-05",
-        "2027-07-12",
-        "2027-07-19"
+        "2027-06-07", "2027-06-14", "2027-06-21", "2027-06-28", "2027-07-05", "2027-07-12", "2027-07-19"
     ];
 
     function getHalfTerm(idx) {
@@ -719,8 +697,152 @@
         return "HT6";                // Weeks 33–39
     }
 
+    // T41 repeating block timetable (Week 2 of January = Mon 11 Jan 2027 onwards)
+    // Kept as a template so it uses 0 extra Firestore reads per page load.
+    const T41_START_DATE = "2027-01-11";
+    const T41_STAFF = "Mr Dunn";
+    const T41_TIMETABLE = {
+        0: [ // Monday (After School open)
+            ["P1",   "10b CiM",             "Year 10", ""],
+            ["P2",   "7x2 Comp",            "Year 7",  ""],
+            ["Form", "10e (WoTW)",          "Year 10", "Form / Break"],
+            ["P3",   "8y1 Comp",            "Year 8",  ""],
+            ["P4",   "PPA – Ask to book",   "",        "Email Mr Dunn to request"],
+            ["P5",   "PPA – Ask to book",   "",        "Email Mr Dunn to request"]
+        ],
+        1: [ // Tuesday
+            ["P1",           "10b CiM",               "Year 10", ""],
+            ["P2",           "PPA – Ask to book",     "",        "Email Mr Dunn to request"],
+            ["Form",         "10e (Intervention)",    "Year 10", "Form / Break"],
+            ["P3",           "7y1 EPC – Ask to book", "Year 7",  "Email Mr Dunn to request"],
+            ["P4",           "9y1 Comp",              "Year 9",  ""],
+            ["P5",           "9x2 EPC – Ask to book", "Year 9",  "Email Mr Dunn to request"],
+            ["After School", "CPD",                   "",        "Staff CPD"]
+        ],
+        2: [ // Wednesday
+            ["P1",           "PPA – Ask to book",     "",        "Email Mr Dunn to request"],
+            ["P2",           "9y2 Comp",              "Year 9",  ""],
+            ["Form",         "10e (Careers)",         "Year 10", "Form / Break"],
+            ["P3",           "9x1 Comp",              "Year 9",  ""],
+            ["P4",           "10a Ent",               "Year 10", ""],
+            ["P5",           "8x1 EPC – Ask to book", "Year 8",  "Email Mr Dunn to request"],
+            ["After School", "Intervention",          "",        "After school intervention"]
+        ],
+        3: [ // Thursday (After School open)
+            ["P1",   "9x2 Comp",               "Year 9",  ""],
+            ["P2",   "10x1 EPC – Ask to book", "Year 10", "Email Mr Dunn to request"],
+            ["Form", "10e (Assembly)",         "Year 10", "Form / Break"],
+            ["P3",   "7y1 Comp",               "Year 7",  ""],
+            ["P4",   "7x1 Comp",               "Year 7",  "Split around lunch"],
+            ["P5",   "8x1 Comp",               "Year 8",  ""]
+        ],
+        4: [ // Friday
+            ["P1",           "8y2 Comp",                 "Year 8",  ""],
+            ["P2",           "7y2 Comp",                 "Year 7",  ""],
+            ["Form",         "10e (Attendance/Rewards)", "Year 10", "Form / Break"],
+            ["P3",           "PPA – Ask to book",        "",        "Email Mr Dunn to request"],
+            ["P4",           "8x2 Comp",                 "Year 8",  ""],
+            ["P5",           "10a Ent",                  "Year 10", ""],
+            ["After School", "Intervention",             "",        "After school intervention"]
+        ]
+    };
+
     // Compact grouped backup (Room|Period|Booked By|Purpose|Year Group|Notes|Dates)
     const INITIAL_BOOKINGS = `
+M58|P1|James Newsome|Exams|Year 11||2027-01-12
+M58|P1|Miss Platts|Catch Up Exams|Year 10||2026-12-18
+M58|P1|Miss Underwood|Spanish|Staff / Other||2026-12-16
+M58|P1|Miss Underwood|Spanish|Year 10||2026-12-17
+M58|P1|Mr Whiteman|c|Year 10||2027-01-07
+M58|P1|Mrs Phillips|C/A|Year 10||2027-01-04,2027-01-11,2027-01-14,2027-01-18,2027-01-21,2027-01-25,2027-01-28,2027-02-01,2027-02-02,2027-02-03,2027-02-04,2027-02-08,2027-02-11,2027-02-22,2027-02-23,2027-02-25,2027-03-01,2027-03-02,2027-03-04,2027-03-08,2027-03-09,2027-03-11,2027-03-15,2027-03-16,2027-03-18,2027-03-22,2027-03-23,2027-03-25,2027-04-12,2027-04-13,2027-04-15,2027-04-19,2027-04-20,2027-04-22,2027-04-26,2027-04-27,2027-04-29,2027-05-03,2027-05-04,2027-05-06,2027-05-10,2027-05-11,2027-05-13,2027-05-17,2027-05-18,2027-05-20,2027-05-24,2027-05-25,2027-05-27
+M58|P2|James Newsome|Exams|Year 11||2027-01-12
+M58|P2|Miss Natriss|Reading Plus|Other||2027-01-06
+M58|P2|Miss Natriss|Reading Plus|Year 8||2026-12-16
+M58|P2|Miss Phillips|Cover|Staff / Other||2026-12-15
+M58|P2|Miss Platts|Spanish|Year 7||2026-12-17
+M58|P2|Miss Smith|Reading Plus|Year 9||2027-01-05,2027-01-19
+M58|P2|Mrs Phillips|C/A|Year 10||2027-02-02,2027-02-03,2027-03-16,2027-03-18,2027-04-19,2027-04-20
+M58|Form|James Newsome|Exams|Year 11||2027-01-12
+M58|Form|Miss Kerr-Robinson|Reading Plus|Year 7||2026-12-15
+M58|Form|Mr Dunn|Student Voice Surveys|Other||2027-01-11,2027-01-13,2027-01-14
+M58|Form|Mrs Phillips|C/A|Year 10||2027-02-02,2027-02-03,2027-03-16,2027-03-18,2027-04-19,2027-04-20
+M58|P3|James Newsome|Exams|Year 11||2027-01-12
+M58|P3|Miss Arnfield|Photography|Year 11||2026-12-15
+M58|P3|Miss Platts|Spanish|Year 8||2026-12-16
+M58|P3|Miss Underwood|Spanish|Year 9||2026-12-17
+M58|P3|Mrs Phillips|C/A|Year 10||2027-02-02,2027-02-03,2027-03-16,2027-03-18,2027-04-19,2027-04-20
+M58|P4|Miss Arnfield|Photography|Year 10||2026-12-15
+M58|P4|Mr Barrie|BTEC Performing Arts|Year 10||2026-12-16,2027-01-06,2027-01-13
+M58|P4|Mrs Phillips|C/A|Year 10||2027-01-05,2027-02-02,2027-02-03,2027-02-23,2027-03-02,2027-03-09,2027-03-16,2027-03-18,2027-03-23,2027-04-13,2027-04-19,2027-04-20,2027-04-27,2027-05-04,2027-05-11,2027-05-18,2027-05-25
+M58|P5|Fothergill|GCSE Ao1|Year 11|photoshop|2027-01-08
+M58|P5|Miss Platts|Lesson|Staff / Other||2026-12-15,2026-12-17
+M58|P5|Miss Platts|Spanish|Other||2027-01-07
+M58|P5|Miss Platts|Spanish|Year 8||2026-12-16
+T42|P1|H.Arnfield|Yr 11 DD 3D|Year 11||2026-12-16
+T42|P1|Miss Hunt|Coursework|Year 10||2027-01-07
+T42|P1|Mr Whiteman|Coursework|Year 10||2027-01-14,2027-01-21,2027-01-28,2027-02-02,2027-02-04,2027-02-11,2027-02-25,2027-03-04,2027-03-11,2027-03-16,2027-03-25,2027-04-15,2027-04-19,2027-04-22,2027-04-29,2027-05-06,2027-05-13,2027-05-20,2027-05-27,2027-06-10,2027-06-17,2027-06-24,2027-07-01,2027-07-08,2027-07-15,2027-07-22
+T42|P1|Mr Whiteman|Lesson|Staff / Other||2026-12-17
+T42|P2|Fothergill|GCSE Ao1|Year 11|Exam|2027-01-05,2027-01-12,2027-01-19,2027-01-26,2027-02-09
+T42|P2|Fothergill|GCSE Exam|Year 11|Ao4|2027-02-23,2027-03-02,2027-03-09
+T42|P2|Mr Dunn|Y11 DDD Cover|Year 9||2026-12-16
+T42|P2|Mr Whiteman|Coursework|Year 10||2027-02-02,2027-03-16,2027-04-19
+T42|Form|Barnes|Y10|Year 10||2027-01-06
+T42|Form|Miss Barnes|Coursework|Year 10||2026-12-16
+T42|Form|Miss Kerr-Robinson|Reading Plus|Year 7||2026-12-17
+T42|Form|Mr Dunn|Student Voice Survey|Other||2027-01-14
+T42|Form|Mr Dunn|Student Voice Surveys|Other||2027-01-11,2027-01-12,2027-01-13
+T42|P3|Miss Underwood|Y11 DDD Cover|Year 8||2026-12-16
+T42|P3|Mr Whiteman|Coursework|Staff / Other||2026-12-15
+T42|P3|Mr Whiteman|Coursework|Year 10||2027-02-02,2027-03-16,2027-04-19
+T42|P4|Fothergill|GCSE Ao1|Year 10||2027-03-03,2027-03-10
+T42|P4|Fothergill|GCSE Ao1|Year 10|Ao4|2027-01-13,2027-01-20,2027-01-27,2027-02-03,2027-02-10,2027-02-24
+T42|P4|H.Arnfield|Yr 11 DDD- Photography|Year 11||2026-12-16
+T42|P4|Miss Barnes|Y10|Year 10||2027-01-06
+T42|P4|Mr Whiteman|Coursework|Staff / Other||2026-12-15
+T42|P4|Mr Whiteman|Coursework|Year 10||2027-01-05,2027-01-12,2027-01-19,2027-01-26,2027-02-02,2027-02-09,2027-02-23,2027-03-02,2027-03-09,2027-03-16,2027-03-23,2027-04-13,2027-04-19,2027-04-27,2027-05-04,2027-05-11,2027-05-18,2027-05-25,2027-06-08,2027-06-15,2027-06-22,2027-06-29,2027-07-06,2027-07-13,2027-07-20
+T42|P5|Barnes|y10|Year 10||2026-12-18
+T42|P5|Fothergill|Exam|Year 10||2027-04-20
+T42|P5|Fothergill|Exam|Year 11||2027-03-16,2027-03-17,2027-03-23,2027-03-24,2027-04-13,2027-04-14,2027-04-21,2027-04-27,2027-04-28,2027-05-04,2027-05-05,2027-05-11,2027-05-12
+T42|P5|Fothergill|GCSE Ao1|Year 10||2027-03-05,2027-03-12
+T42|P5|Fothergill|GCSE Ao1|Year 10|Ao4|2027-01-15,2027-01-22,2027-01-29,2027-02-05,2027-02-12,2027-02-26
+T42|P5|Fothergill|GCSE Ao1|Year 11|Exam|2027-01-04,2027-01-05,2027-01-06,2027-01-11,2027-01-12,2027-01-13,2027-01-18,2027-01-19,2027-01-20,2027-01-25,2027-01-26,2027-01-27,2027-02-01,2027-02-02,2027-02-03,2027-02-08,2027-02-09,2027-02-10
+T42|P5|Fothergill|GCSE Ao1|Year 11|photoshop|2026-12-16
+T42|P5|Fothergill|GCSE Exam|Year 11|Ao4|2027-02-22,2027-02-23,2027-02-24,2027-03-01,2027-03-02,2027-03-03,2027-03-08,2027-03-09,2027-03-10
+T42|P5|Miss Arnfield|Coursework|Year 10||2026-12-17
+T42|P5|Miss barnes|y10|Year 10||2027-01-08
+T50|P1|Barnes|Y10|Year 10||2027-02-05
+T50|P1|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|P1|Miss Barnes|Y10|Year 10||2027-03-19,2027-04-21
+T50|P1|Miss Hunt|Coursework|Year 10||2026-12-15,2026-12-17
+T50|P1|Mrs Phillips|C/A|Year 10||2027-01-05
+T50|P2|Barnes|Y10|Year 10||2027-02-05
+T50|P2|Fothergill|GCSE Ao1|Year 11|Exam|2027-02-02
+T50|P2|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|P2|Miss Arnfield|Year 11 Deadline|Year 11||2026-12-15
+T50|P2|Miss Barnes|Y10|Year 10||2027-03-19,2027-04-21
+T50|P2|Mrs King|DofE|Year 9||2026-12-17
+T50|Form|Barnes|Y10|Year 10||2026-12-18
+T50|Form|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|Form|Miss Barnes|Y10|Year 10||2026-12-16,2027-02-05,2027-03-19,2027-04-21
+T50|Form|Mr Dunn|Student Voice Surveys|Other||2027-01-12,2027-01-13,2027-01-14
+T50|P3|James Newsome|Exams|Year 11||2027-01-06,2027-01-07,2027-01-11
+T50|P3|Miss Barnes|Y10|Year 10||2027-02-05,2027-03-19,2027-04-21
+T50|P3|Miss Phillips|Cover|Staff / Other||2026-12-15
+T50|P3|Mrs King|DofE|Year 9||2026-12-17
+T50|P4|Barnes|Y10|Year 10||2027-01-13,2027-01-20,2027-02-10,2027-03-03,2027-03-10,2027-03-17,2027-03-24,2027-04-14,2027-04-21,2027-04-28,2027-05-05,2027-05-12
+T50|P4|James Newsome|Exams|Year 11||2027-01-06
+T50|P4|Miss Barnes|Coursework|Year 10||2026-12-16
+T50|P4|Miss Barnes|Y10|Year 10||2027-02-03,2027-02-05,2027-02-24,2027-03-19,2027-05-19,2027-05-26,2027-06-09,2027-06-16,2027-06-23,2027-06-30,2027-07-07,2027-07-14,2027-07-21
+T50|P4|Miss Hunt|Coursework|Other||2027-01-05
+T50|P4|Miss Hunt|Coursework|Year 10||2026-12-15
+T50|P4|barnes|Y10|Year 10||2027-01-27
+T50|P5|Barnes|Y10|Year 10||2027-01-15,2027-02-05,2027-02-12,2027-02-26,2027-03-05,2027-03-12,2027-03-19,2027-03-26,2027-04-16,2027-04-23,2027-04-30,2027-05-07
+T50|P5|James Newsome|Exams|Year 11||2027-01-06
+T50|P5|Miss Barnes|Y10|Year 10||2027-04-21,2027-05-14,2027-05-21,2027-05-28,2027-06-11,2027-06-18,2027-06-25,2027-07-02,2027-07-09,2027-07-16,2027-07-23
+T50|P5|Miss Hunt|Coursework|Other||2027-01-07
+T50|P5|Mrs King|DofE|Year 9||2026-12-16
+T50|P5|barnes|Y10|Year 10||2027-01-22,2027-01-29
+T50|P5|y10|exam|Year 10||2026-12-18,2027-01-08
 `.trim().split("\n").filter(Boolean).flatMap(line => {
         const [room, period, staff, purpose, yearGroup, notes, dates] = line.trim().split("|");
         if (!dates) return [];
@@ -732,7 +854,8 @@
     /* ============================================================
        3. APP STATE & HELPERS
        ============================================================ */
-    let bookingsMap = {}; // key: "ROOM_YYYY-MM-DD_PERIOD" -> booking object
+    let firestoreDocs = {}; // raw docs from Firestore (including cancelled overrides)
+    let bookingsMap = {};   // merged view: T41 block template + Firestore overrides
     let selectedWeekIdx = 0;
     let activeRoomFilter = "ALL";
     let isAdmin = false;
@@ -785,6 +908,44 @@
         const el = document.getElementById("status-banner");
         el.className = "";
         el.style.display = "none";
+    }
+
+    function rebuildBookingsMap() {
+        const merged = {};
+
+        // 1. Add T41 repeating block timetable from Mon 11 Jan 2027 onwards
+        WEEKS.forEach(wk => {
+            if (wk < T41_START_DATE) return;
+            for (let dayIdx = 0; dayIdx < 5; dayIdx++) {
+                const dt = addDays(wk, dayIdx);
+                const entries = T41_TIMETABLE[dayIdx] || [];
+                entries.forEach(([period, purpose, yearGroup, notes]) => {
+                    const id = slotId("T41", dt, period);
+                    merged[id] = {
+                        id,
+                        room: "T41",
+                        date: dt,
+                        period,
+                        staff: T41_STAFF,
+                        purpose,
+                        yearGroup,
+                        notes,
+                        isBlock: true
+                    };
+                });
+            }
+        });
+
+        // 2. Apply live Firestore docs (overrides / single-slot cancellations / all other rooms)
+        Object.values(firestoreDocs).forEach(doc => {
+            if (doc.cancelled) {
+                delete merged[doc.id];
+            } else {
+                merged[doc.id] = doc;
+            }
+        });
+
+        bookingsMap = merged;
     }
 
     /* ============================================================
@@ -851,12 +1012,13 @@
             snapshot => {
                 const bannerClass = document.getElementById("status-banner").className;
                 if (!seedError && bannerClass !== "success") hideBanner();
-                const nextMap = {};
+                const nextDocs = {};
                 snapshot.forEach(doc => {
                     if (doc.id.startsWith("_meta")) return;
-                    nextMap[doc.id] = { id: doc.id, ...doc.data() };
+                    nextDocs[doc.id] = { id: doc.id, ...doc.data() };
                 });
-                bookingsMap = nextMap;
+                firestoreDocs = nextDocs;
+                rebuildBookingsMap();
                 renderAll();
             },
             err => {
@@ -878,6 +1040,7 @@
             const fri = addDays(wk, 4);
             return `<option value="${idx}">${getHalfTerm(idx)} • W/C ${formatShortDate(wk)} – ${formatShortDate(fri)} (${wk.slice(0,4)})</option>`;
         }).join("");
+        rebuildBookingsMap();
         jumpToThisWeek();
     }
 
@@ -942,10 +1105,18 @@
         renderStats();
     }
 
+    function getBookedSlotClass(b) {
+        const p = String(b.purpose || "").toLowerCase();
+        if (p.includes("ppa") && p.includes("ask to book")) return "slot-ask-ppa";
+        if (p.includes("epc") && p.includes("ask to book")) return "slot-ask-epc";
+        return "slot-booked";
+    }
+
     function renderTimetables() {
         const wk = WEEKS[selectedWeekIdx];
         const weekDates = [0, 1, 2, 3, 4].map(d => addDays(wk, d));
         const roomsToShow = activeRoomFilter === "ALL" ? ROOMS : [activeRoomFilter];
+        const slotsPerRoomWeek = DAYS.length * PERIODS.length;
 
         const container = document.getElementById("timetables-container");
         container.innerHTML = roomsToShow.map(room => {
@@ -955,7 +1126,7 @@
                     if (bookingsMap[slotId(room, dt, p)]) roomBookedCount++;
                 });
             });
-            const pct = Math.round((roomBookedCount / 30) * 100);
+            const pct = Math.round((roomBookedCount / slotsPerRoomWeek) * 100);
 
             const dayHeaders = weekDates.map((dt, idx) =>
                 `<th>${DAYS[idx]}<br><span style="font-weight:400; color:#475569;">${formatShortDate(dt)}</span></th>`
@@ -966,8 +1137,9 @@
                     const id = slotId(room, dt, period);
                     const b = bookingsMap[id];
                     if (b) {
+                        const cls = getBookedSlotClass(b);
                         return `<td>
-                            <button class="slot-btn slot-booked" onclick="openDetailModal('${id}')">
+                            <button class="slot-btn ${cls}" onclick="openDetailModal('${id}')">
                                 <span class="slot-staff">${escapeHtml(b.staff)}</span>
                                 <span class="slot-meta">${escapeHtml(b.purpose)}${b.yearGroup ? " (" + escapeHtml(b.yearGroup) + ")" : ""}</span>
                             </button>
@@ -983,11 +1155,15 @@
                 return `<tr><td class="period-label">${period}</td>${cells}</tr>`;
             }).join("");
 
+            const roomNote = room === "T41"
+                ? ` <span style="font-size:12px; font-weight:400; opacity:0.9;">(Block timetable from 11 Jan 2027)</span>`
+                : "";
+
             return `
                 <div class="room-card room-${room}">
                     <div class="room-header">
-                        <span>Computer Room ${room}</span>
-                        <span style="font-size:13px; font-weight:600;">Booked: ${roomBookedCount} / 30 (${pct}%)</span>
+                        <span>Computer Room ${room}${roomNote}</span>
+                        <span style="font-size:13px; font-weight:600;">Booked: ${roomBookedCount} / ${slotsPerRoomWeek} (${pct}%)</span>
                     </div>
                     <div class="timetable-wrap">
                         <table class="tt">
@@ -1011,7 +1187,7 @@
             .filter(b => {
                 if (rmFilter !== "ALL" && b.room !== rmFilter) return false;
                 if (!q) return true;
-                return [b.staff, b.purpose, b.yearGroup, b.notes, b.room, b.date].join(" ").toLowerCase().includes(q);
+                return [b.staff, b.purpose, b.yearGroup, b.notes, b.room, b.date, b.period].join(" ").toLowerCase().includes(q);
             })
             .sort((a, b) => (a.date + a.room + PERIODS.indexOf(a.period)).localeCompare(b.date + b.room + PERIODS.indexOf(b.period)));
 
@@ -1031,7 +1207,7 @@
                 <td>${escapeHtml(b.purpose)}</td>
                 <td>${escapeHtml(b.yearGroup)}</td>
                 <td>${escapeHtml(b.notes)}</td>
-                ${isAdmin ? `<td><button class="btn btn-danger btn-sm" onclick="deleteBookingById('${b.id}')">Delete</button></td>` : ""}
+                ${isAdmin ? `<td><button class="btn btn-danger btn-sm" onclick="deleteBookingById('${b.id}')">${b.isBlock ? "Free Slot" : "Delete"}</button></td>` : ""}
             </tr>
         `).join("");
     }
@@ -1041,7 +1217,9 @@
         const weekDates = [0, 1, 2, 3, 4].map(d => addDays(wk, d));
         const weekBookings = Object.values(bookingsMap).filter(b => weekDates.includes(b.date));
 
-        const totalSlots = 90;
+        const slotsPerRoomWeek = DAYS.length * PERIODS.length; // 35
+        const slotsPerDay = ROOMS.length * PERIODS.length;     // 28
+        const totalSlots = ROOMS.length * slotsPerRoomWeek;    // 140
         const booked = weekBookings.length;
         const avail = totalSlots - booked;
         const occ = Math.round((booked / totalSlots) * 100);
@@ -1055,12 +1233,12 @@
 
         document.getElementById("stats-room-tbody").innerHTML = ROOMS.map(rm => {
             const c = weekBookings.filter(b => b.room === rm).length;
-            return `<tr><td><strong>${rm}</strong></td><td>${c}</td><td>${30 - c}</td><td>${Math.round((c / 30) * 100)}%</td></tr>`;
+            return `<tr><td><strong>${rm}</strong></td><td>${c}</td><td>${slotsPerRoomWeek - c}</td><td>${Math.round((c / slotsPerRoomWeek) * 100)}%</td></tr>`;
         }).join("");
 
         document.getElementById("stats-day-tbody").innerHTML = weekDates.map((dt, idx) => {
             const c = weekBookings.filter(b => b.date === dt).length;
-            return `<tr><td><strong>${DAYS[idx]}</strong> (${formatShortDate(dt)})</td><td>${c}</td><td>${Math.round((c / 18) * 100)}%</td></tr>`;
+            return `<tr><td><strong>${DAYS[idx]}</strong> (${formatShortDate(dt)})</td><td>${c}</td><td>${Math.round((c / slotsPerDay) * 100)}%</td></tr>`;
         }).join("");
     }
 
@@ -1098,7 +1276,7 @@
         try {
             await db.runTransaction(async tx => {
                 const existing = await tx.get(docRef);
-                if (existing.exists) {
+                if (existing.exists && !existing.data().cancelled) {
                     throw new Error("ALREADY_BOOKED");
                 }
                 tx.set(docRef, {
@@ -1120,7 +1298,7 @@
     }
 
     /* ============================================================
-       8. VIEW DETAILS & ADMIN CANCEL
+       8. VIEW DETAILS & ADMIN CANCEL (SUPPORTS T41 SINGLE-SLOT FREEING)
        ============================================================ */
     function openDetailModal(id) {
         const b = bookingsMap[id];
@@ -1136,8 +1314,20 @@
             <div class="detail-row"><span>Year Group</span><span>${escapeHtml(b.yearGroup || "—")}</span></div>
             <div class="detail-row"><span>Notes</span><span>${escapeHtml(b.notes || "—")}</span></div>
         `;
-        document.getElementById("detail-delete-btn").style.display = isAdmin ? "inline-block" : "none";
-        document.getElementById("detail-lock-notice").style.display = isAdmin ? "none" : "block";
+
+        const delBtn = document.getElementById("detail-delete-btn");
+        delBtn.style.display = isAdmin ? "inline-block" : "none";
+        delBtn.textContent = b.isBlock ? "Free Up This Slot (One Date)" : "Cancel / Delete Booking";
+
+        const lockNotice = document.getElementById("detail-lock-notice");
+        if (b.isBlock && String(b.purpose || "").toLowerCase().includes("ask to book")) {
+            lockNotice.textContent = "This T41 slot is marked Ask to book. To request it, please email Mr Dunn.";
+        } else if (b.isBlock) {
+            lockNotice.textContent = "This is a recurring T41 block booking. To request a change, please email Mr Dunn.";
+        } else {
+            lockNotice.textContent = "This slot is locked and cannot be overwritten. To cancel or change it, please email Mr Dunn.";
+        }
+        lockNotice.style.display = isAdmin ? "none" : "block";
         document.getElementById("detail-modal").classList.add("open");
     }
 
@@ -1151,11 +1341,26 @@
         if (!isAdmin) return;
         const b = bookingsMap[id];
         if (!b) return;
-        if (!confirm(`Cancel booking for ${b.staff} (${b.room}, ${formatFullDate(b.date)}, ${b.period})?`)) return;
+
+        const msg = b.isBlock
+            ? `Free up T41 block slot on ${formatFullDate(b.date)}, ${b.period} (${b.purpose})? This only clears this single date.`
+            : `Cancel booking for ${b.staff} (${b.room}, ${formatFullDate(b.date)}, ${b.period})?`;
+        if (!confirm(msg)) return;
+
         try {
-            await db.collection(COLLECTION).doc(id).delete();
+            if (b.isBlock) {
+                await db.collection(COLLECTION).doc(id).set({
+                    room: b.room,
+                    date: b.date,
+                    period: b.period,
+                    cancelled: true,
+                    cancelledAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } else {
+                await db.collection(COLLECTION).doc(id).delete();
+            }
         } catch (err) {
-            alert("Could not delete booking: " + err.message);
+            alert("Could not update booking: " + err.message);
         }
     }
 
