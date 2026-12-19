@@ -616,21 +616,21 @@
                     <!-- Left Toolbox (Blocks Mode) -->
                     <div class="eb-toolbox" id="eb-toolbox">
                         <div class="eb-toolbox-heading">Statements</div>
-                        <button type="button" class="eb-tool-item" onclick="addBlock('print', '')">
+                        <button type="button" class="eb-tool-item" onclick="addBlock('print')">
                             <span class="eb-cat-icon" style="background:#eb8c1e;">!</span>
                             <span>print("...")</span>
                         </button>
 
                         <div class="eb-toolbox-heading">Comments</div>
-                        <button type="button" class="eb-tool-item" onclick="addBlock('comment', 'My comment')">
+                        <button type="button" class="eb-tool-item" onclick="addBlock('comment')">
                             <span class="eb-cat-icon" style="background:#64748b;">#</span>
                             <span># Comment</span>
                         </button>
 
                         <div class="eb-toolbox-heading">Imports / Time</div>
-                        <button type="button" class="eb-tool-item" onclick="addBlock('sleep', '1')">
+                        <button type="button" class="eb-tool-item" onclick="addBlock('sleep')">
                             <span class="eb-cat-icon" style="background:#d91b5c;">⏱</span>
-                            <span>time.sleep(1)</span>
+                            <span>time.sleep(...)</span>
                         </button>
 
                         <div class="eb-toolbox-heading" style="margin-top:auto;">Workspace</div>
@@ -655,7 +655,7 @@
                             <span>main.py (Python 3)</span>
                             <span>Remember: Python is case-sensitive!</span>
                         </div>
-                        <textarea id="eb-python-textarea" class="eb-python-textarea" spellcheck="false" placeholder="# Start code here&#10;print(&quot;Hello, my name is John&quot;)"></textarea>
+                        <textarea id="eb-python-textarea" class="eb-python-textarea" spellcheck="false" placeholder="# Type your Python code here..."></textarea>
                     </div>
 
                     <!-- Right Code & Output Panel -->
@@ -1004,7 +1004,7 @@ My favourite hobby is ...</div>
             };
         });
 
-        /* --- 4. EDUBLOCKS STUDIO LOGIC --- */
+        /* --- 4. EDUBLOCKS STUDIO LOGIC (BLANK BLOCKS) --- */
         function generatePythonFromBlocks(blocks) {
             let lines = ["# Start code here"];
             let needsTime = blocks.some(b => b.type === "sleep");
@@ -1017,7 +1017,7 @@ My favourite hobby is ...</div>
                 } else if (b.type === "comment") {
                     lines.push(`# ${b.value || ""}`);
                 } else if (b.type === "sleep") {
-                    const secs = (b.value || "1").trim() || "1";
+                    const secs = (b.value || "").trim();
                     lines.push(`time.sleep(${secs})`);
                 }
             });
@@ -1075,9 +1075,9 @@ My favourite hobby is ...</div>
                 const inp = document.createElement("input");
                 inp.type = "text";
                 inp.className = "eb-block-input";
-                inp.value = block.value;
-                inp.placeholder = block.type === "print" ? "Type text to print..." : (block.type === "sleep" ? "1" : "Comment...");
-                if (block.type === "sleep") inp.style.minWidth = "55px";
+                inp.value = block.value !== undefined ? block.value : "";
+                inp.placeholder = block.type === "print" ? "text" : (block.type === "sleep" ? "seconds" : "comment");
+                if (block.type === "sleep") inp.style.minWidth = "70px";
 
                 inp.addEventListener("input", function () {
                     state.blocks[index].value = this.value;
@@ -1128,8 +1128,8 @@ My favourite hobby is ...</div>
             renderCodePanel(generatePythonFromBlocks(state.blocks));
         }
 
-        function addBlock(type, defaultVal) {
-            taskState[currentTaskId].blocks.push({ type: type, value: defaultVal });
+        function addBlock(type) {
+            taskState[currentTaskId].blocks.push({ type: type, value: "" });
             renderBlocksCanvas();
             updateTaskCardUI(currentTaskId);
             saveProgress(false);
@@ -1240,6 +1240,13 @@ My favourite hobby is ...</div>
                 if (!line || line.startsWith("#")) continue;
                 if (/^import\s+time$/.test(line)) continue;
                 if (/^time\.sleep\(\s*\d+(\.\d+)?\s*\)$/.test(line)) continue;
+                if (/^time\.sleep\(\s*\)$/.test(line)) {
+                    return {
+                        ok: false,
+                        lines: output,
+                        error: `Line ${lineNum} — SyntaxError: time.sleep() needs a number of seconds inside the brackets (e.g. time.sleep(1)).`
+                    };
+                }
 
                 if (/^Print\s*\(/.test(line)) {
                     return {
