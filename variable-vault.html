@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <!-- NAME THAT APPEARS ON THE TAB -->
-    <title>Variable Vault - Lesson</title>
+    <title>Variable Vault - Edu Blocks</title>
     
     <link rel="stylesheet" href="style.css">
 
@@ -406,7 +406,7 @@
             outline: none;
         }
         .eb-block-input.wide { width: 140px; }
-        .eb-block-input.narrow { width: 52px; min-width: 48px; text-align: center; }
+        .eb-block-input.narrow { width: 58px; min-width: 52px; text-align: center; }
         .eb-block-input:focus {
             box-shadow: 0 0 0 2px #1e3a8a;
         }
@@ -593,7 +593,7 @@
             <div class="task-card edublocks-card no-print" id="edublocks-studio">
                 <div class="eb-topbar">
                     <div class="eb-brand">
-                        <span class="eb-brand-badge">Coding Studio</span>
+                        <span class="eb-brand-badge">EduBlocks Studio</span>
                         <span>Variable Vault Workspace</span>
                     </div>
                     <div class="eb-controls">
@@ -1046,26 +1046,26 @@
             let lines = ["# Start code here"];
             blocks.forEach(b => {
                 if (b.type === "var_num") {
-                    const v = (b.varName || "score").trim();
-                    const n = (b.val === "" || b.val === undefined) ? "0" : String(b.val).trim();
+                    const v = (b.varName || "").trim();
+                    const n = (b.val === undefined || b.val === null) ? "" : String(b.val).trim();
                     lines.push(`${v} = ${n}`);
                 } else if (b.type === "var_str") {
-                    const v = (b.varName || "name").trim();
+                    const v = (b.varName || "").trim();
                     lines.push(`${v} = "${cleanStr(b.val)}"`);
                 } else if (b.type === "var_math") {
-                    const v = (b.varName || "score").trim();
+                    const v = (b.varName || "").trim();
                     const op = b.op || "+";
-                    const n = (b.val === "" || b.val === undefined) ? "1" : String(b.val).trim();
+                    const n = (b.val === undefined || b.val === null) ? "" : String(b.val).trim();
                     lines.push(`${v} = ${v} ${op} ${n}`);
                 } else if (b.type === "print_var") {
-                    const v = (b.varName || "score").trim();
+                    const v = (b.varName || "").trim();
                     lines.push(`print(${v})`);
                 } else if (b.type === "print_concat_tv") {
-                    const v = (b.varName || "name").trim();
+                    const v = (b.varName || "").trim();
                     lines.push(`print("${cleanStr(b.text)}" + ${v})`);
                 } else if (b.type === "print_concat_vtv") {
-                    const v1 = (b.var1 || "player_name").trim();
-                    const v2 = (b.var2 || "game").trim();
+                    const v1 = (b.var1 || "").trim();
+                    const v2 = (b.var2 || "").trim();
                     lines.push(`print(${v1} + "${cleanStr(b.text)}" + ${v2})`);
                 }
             });
@@ -1097,7 +1097,7 @@
             document.getElementById("eb-code-view").innerHTML = html;
         }
 
-        /* --- 5. BLOCKS CANVAS RENDERING --- */
+        /* --- 5. BLOCKS CANVAS RENDERING (BLANK BLOCKS) --- */
         function makeInput(value, placeholder, cls, onChange) {
             const inp = document.createElement("input");
             inp.type = "text";
@@ -1135,20 +1135,19 @@
                 if (block.type === "var_num") {
                     div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
                     div.appendChild(makeSpan("="));
-                    div.appendChild(makeInput(block.val, "0", "narrow", v => block.val = v));
+                    div.appendChild(makeInput(block.val, "number", "narrow", v => block.val = v));
                 } else if (block.type === "var_str") {
                     div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
                     div.appendChild(makeSpan('= "'));
                     div.appendChild(makeInput(block.val, "text", "wide", v => block.val = v));
                     div.appendChild(makeSpan('"'));
                 } else if (block.type === "var_math") {
-                    div.appendChild(makeInput(block.varName, "score", "", v => block.varName = v));
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
                     div.appendChild(makeSpan("="));
-                    const mirrorSpan = makeSpan((block.varName || "score").trim());
+                    const mirrorSpan = makeSpan((block.varName || "___").trim());
                     div.appendChild(mirrorSpan);
-                    // Keep mirror text in sync as student types variable name
                     div.firstChild.addEventListener("input", function () {
-                        mirrorSpan.textContent = (this.value || "score").trim();
+                        mirrorSpan.textContent = (this.value || "___").trim();
                     });
                     const sel = document.createElement("select");
                     sel.className = "eb-block-select";
@@ -1166,24 +1165,24 @@
                         saveProgress(false);
                     });
                     div.appendChild(sel);
-                    div.appendChild(makeInput(block.val, "1", "narrow", v => block.val = v));
+                    div.appendChild(makeInput(block.val, "num", "narrow", v => block.val = v));
                 } else if (block.type === "print_var") {
                     div.appendChild(makeSpan("print("));
                     div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
                     div.appendChild(makeSpan(")"));
                 } else if (block.type === "print_concat_tv") {
                     div.appendChild(makeSpan('print("'));
-                    div.appendChild(makeInput(block.text, "Hello ", "wide", v => block.text = v));
+                    div.appendChild(makeInput(block.text, "text", "wide", v => block.text = v));
                     div.appendChild(makeSpan('" +'));
-                    div.appendChild(makeInput(block.varName, "name", "", v => block.varName = v));
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
                     div.appendChild(makeSpan(")"));
                 } else if (block.type === "print_concat_vtv") {
                     div.appendChild(makeSpan("print("));
-                    div.appendChild(makeInput(block.var1, "player_name", "", v => block.var1 = v));
+                    div.appendChild(makeInput(block.var1, "var 1", "", v => block.var1 = v));
                     div.appendChild(makeSpan('+ "'));
-                    div.appendChild(makeInput(block.text, " is playing ", "wide", v => block.text = v));
+                    div.appendChild(makeInput(block.text, "text", "wide", v => block.text = v));
                     div.appendChild(makeSpan('" +'));
-                    div.appendChild(makeInput(block.var2, "game", "", v => block.var2 = v));
+                    div.appendChild(makeInput(block.var2, "var 2", "", v => block.var2 = v));
                     div.appendChild(makeSpan(")"));
                 }
 
@@ -1224,12 +1223,12 @@
 
         function addBlock(type) {
             const defaults = {
-                var_num: { type: "var_num", varName: "score", val: "0" },
-                var_str: { type: "var_str", varName: "name", val: "Alex" },
-                var_math: { type: "var_math", varName: "score", op: "+", val: "1" },
-                print_var: { type: "print_var", varName: "score" },
-                print_concat_tv: { type: "print_concat_tv", text: "Hello ", varName: "name" },
-                print_concat_vtv: { type: "print_concat_vtv", var1: "player_name", text: " is playing ", var2: "game" }
+                var_num: { type: "var_num", varName: "", val: "" },
+                var_str: { type: "var_str", varName: "", val: "" },
+                var_math: { type: "var_math", varName: "", op: "+", val: "" },
+                print_var: { type: "print_var", varName: "" },
+                print_concat_tv: { type: "print_concat_tv", text: "", varName: "" },
+                print_concat_vtv: { type: "print_concat_vtv", var1: "", text: "", var2: "" }
             };
             taskState[currentTaskId].blocks.push(Object.assign({}, defaults[type]));
             renderBlocksCanvas();
@@ -1387,7 +1386,7 @@
                         current += ch;
                     } else if ((ch === "+" || ch === "-") && parenDepth === 0) {
                         if (current.trim() === "" && ch === "-") {
-                            current += ch; // Negative number
+                            current += ch;
                         } else {
                             tokens.push({ kind: "term", raw: current.trim() });
                             tokens.push({ kind: "op", op: ch });
@@ -1405,7 +1404,6 @@
         function evalTerm(raw, env, lineNum) {
             const norm = raw.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").trim();
 
-            // str(...) helper
             const strCall = norm.match(/^str\s*\((.*)\)$/);
             if (strCall) {
                 const inner = evalExpr(strCall[1], env, lineNum);
@@ -1413,7 +1411,6 @@
                 return { ok: true, type: "str", value: String(inner.value), usedVar: inner.usedVar, usedConcat: inner.usedConcat };
             }
 
-            // String literal
             const strMatch = norm.match(/^"((?:[^"\\]|\\.)*)"$/) || norm.match(/^'((?:[^'\\]|\\.)*)'$/);
             if (strMatch) {
                 return { ok: true, type: "str", value: strMatch[1].replace(/\\"/g, '"').replace(/\\'/g, "'"), usedVar: false, usedConcat: false };
@@ -1422,12 +1419,10 @@
                 return { ok: false, error: `Line ${lineNum} — SyntaxError: Unclosed speech marks.` };
             }
 
-            // Number literal
             if (/^-?\d+(\.\d+)?$/.test(norm)) {
                 return { ok: true, type: "num", value: Number(norm), usedVar: false, usedConcat: false };
             }
 
-            // Variable lookup
             if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(norm)) {
                 if (Object.prototype.hasOwnProperty.call(env, norm)) {
                     return { ok: true, type: env[norm].type, value: env[norm].value, usedVar: true, usedConcat: false };
@@ -1495,7 +1490,6 @@
                 const line = rawLines[i].trim();
                 if (!line || line.startsWith("#")) continue;
 
-                // Capital Print catch
                 if (/^Print\s*\(/.test(line)) {
                     return {
                         ok: false,
@@ -1503,7 +1497,6 @@
                     };
                 }
 
-                // print(...) statement
                 const printMatch = line.match(/^print\s*\((.*)\)$/);
                 if (printMatch) {
                     const inner = printMatch[1].trim();
@@ -1528,7 +1521,6 @@
                     return { ok: false, error: `Line ${lineNum} — SyntaxError: Missing closing bracket ')' at the end of print().` };
                 }
 
-                // Variable assignment: lhs = rhs
                 const eqIdx = line.indexOf("=");
                 if (eqIdx > 0 && line[eqIdx + 1] !== "=") {
                     const lhs = line.slice(0, eqIdx).trim();
@@ -1609,7 +1601,6 @@
 
             consoleEl.textContent = result.lines.join("\n");
 
-            // 1. Check required variables were created
             const definedLower = Object.keys(result.env).map(k => k.toLowerCase());
             const missingVars = (config.requiredVars || []).filter(v => !definedLower.includes(v.toLowerCase()));
             if (missingVars.length > 0) {
@@ -1618,14 +1609,12 @@
                 return;
             }
 
-            // 2. Check variable was actually used in print (not hardcoded text)
             if (!result.usedVarInPrint) {
                 fbEl.classList.add("err");
                 fbEl.textContent = "⚠️ You printed fixed text instead of your variable! Print the variable name without speech marks.";
                 return;
             }
 
-            // 3. Check variable update requirement
             if (config.requireUpdateVar) {
                 const count = result.assignCounts[config.requireUpdateVar.toLowerCase()] || 0;
                 if (count < 2) {
@@ -1635,14 +1624,12 @@
                 }
             }
 
-            // 4. Check concatenation requirement
             if (config.requireConcat && !result.usedConcatInPrint) {
                 fbEl.classList.add("err");
                 fbEl.textContent = '⚠️ Remember to use concatenation (+) to join your text and variable together!';
                 return;
             }
 
-            // 5. Check exact output lines
             const exactMatch =
                 result.lines.length === config.expected.length &&
                 config.expected.every((exp, idx) => result.lines[idx].trim().toLowerCase() === exp.trim().toLowerCase());
@@ -1665,7 +1652,6 @@
                 updateTaskCardUI(currentTaskId);
                 saveProgress(true);
             } else {
-                // Helpful missing-space check for concatenation tasks
                 const noSpaceMatch =
                     result.lines.length === config.expected.length &&
                     config.expected.every((exp, idx) =>
