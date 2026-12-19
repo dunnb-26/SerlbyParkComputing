@@ -96,29 +96,42 @@
             background-color: #ecfdf5;
             border-color: #008f39;
         }
+        .subtask-box.task-both-done {
+            background-color: #fefce8;
+            border-color: #dfaa2b;
+        }
         .subtask-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 10px;
+            align-items: flex-start;
+            gap: 8px;
             margin-bottom: 10px;
+            flex-wrap: wrap;
         }
         .subtask-title {
             font-weight: bold;
             font-size: 16px;
             color: #1e293b;
         }
+        .badge-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
         .status-pill {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 999px;
             background: #e2e8f0;
-            color: #475569;
+            color: #64748b;
             white-space: nowrap;
         }
-        .status-pill.auto-pass { background: #dcfce7; color: #166534; }
-        .status-pill.teacher-pass { background: #008f39; color: white; }
+        .status-pill.passed {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
 
         .expected-output {
             background: #1e242b;
@@ -146,35 +159,25 @@
         .subtask-actions {
             margin-top: auto;
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
-        .btn-open-studio {
+        .btn-open-blocks, .btn-open-python {
             flex: 1;
-            background-color: #0284c7;
+            min-width: 135px;
             color: white;
             border: none;
-            padding: 10px 14px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        .btn-open-studio:hover { background-color: #0369a1; }
-
-        .teacher-verify-btn {
-            background-color: #1e3a8a;
-            color: white;
-            border: none;
-            padding: 10px 14px;
+            padding: 10px 12px;
             border-radius: 6px;
             font-size: 13px;
             font-weight: bold;
             cursor: pointer;
             transition: background-color 0.2s;
         }
-        .teacher-verify-btn:hover { background-color: #152960; }
+        .btn-open-blocks { background-color: #0284c7; }
+        .btn-open-blocks:hover { background-color: #0369a1; }
+        .btn-open-python { background-color: #1e3a8a; }
+        .btn-open-python:hover { background-color: #152960; }
 
         /* =========================================================
            EMBEDDED EDUBLOCKS-STYLE STUDIO
@@ -238,7 +241,7 @@
         }
         .eb-run-btn:hover { background: #16a34a; color: white; }
 
-        /* Pathway Toggle (Matches PPT Screenshot) */
+        /* Pathway Toggle */
         .eb-pathway-bar {
             background: #f8fafc;
             border-bottom: 1px solid #e2e8f0;
@@ -430,7 +433,7 @@
             border: 1px dashed #94a3b8;
         }
 
-        /* Python Text Editor (Text Only Mode) */
+        /* Python Text Editor */
         .eb-python-editor-wrap {
             display: none;
             background: #1e242b;
@@ -517,45 +520,13 @@
             display: none;
         }
         .eb-console-feedback.ok { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+        .eb-console-feedback.both { background: #713f12; color: #fef08a; border: 1px solid #facc15; }
         .eb-console-feedback.err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
         .eb-console-feedback.info { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
 
-        /* Buttons & Modal */
+        /* Reset Button */
         .btn-pdf { background-color: #217346; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; display: block; text-align: center; width: 100%; max-width: 300px; }
         .btn-pdf:hover { background-color: #124d2d; }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 9999;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-box {
-            background: white;
-            padding: 25px;
-            border-radius: 8px;
-            width: 90%;
-            max-width: 360px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-            text-align: center;
-        }
-        .modal-box h3 { margin-top: 0; color: #1e3a8a; }
-        .modal-box input {
-            width: 100%;
-            padding: 10px;
-            margin: 12px 0;
-            font-size: 16px;
-            border: 2px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
-        .modal-actions button { padding: 10px 18px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; }
-        .btn-confirm { background-color: #008f39; color: white; }
-        .btn-cancel { background-color: #ccc; color: #333; }
     </style>
 </head>
 
@@ -606,18 +577,18 @@
                 <div class="eb-topbar">
                     <div class="eb-brand">
                         <span class="eb-brand-badge">EduBlocks Studio</span>
-                        <span>Code Kick-off Workspace</span>
+                        <span>Blocks &amp; Python Workspace</span>
                     </div>
                     <div class="eb-controls">
                         <select id="eb-task-selector" class="eb-task-select" onchange="selectTask(this.value)">
-                            <option value="red1">Red Task 1 (Blocks)</option>
-                            <option value="red2">Red Task 2 (Blocks)</option>
-                            <option value="amber1">Amber Task 1 (Blocks)</option>
-                            <option value="amber2">Amber Task 2 (Blocks)</option>
-                            <option value="green1">Green Task 1 (Python)</option>
-                            <option value="green2">Green Task 2 (Python)</option>
-                            <option value="blue1">Blue Task 1 (Python)</option>
-                            <option value="blue2">Blue Task 2 (Python)</option>
+                            <option value="red1">Red 1: Say Hello</option>
+                            <option value="red2">Red 2: Two-Line Sequence</option>
+                            <option value="amber1">Amber 1: Student Intro</option>
+                            <option value="amber2">Amber 2: Fix the Morning Sequence</option>
+                            <option value="green1">Green 1: Spot &amp; Fix the Bug</option>
+                            <option value="green2">Green 2: Sequence Rules</option>
+                            <option value="blue1">Blue 1: Coding Constructs</option>
+                            <option value="blue2">Blue 2: About Me Challenge</option>
                         </select>
                         <button type="button" class="eb-run-btn" onclick="runAndCheckCurrentTask()">&#9654; Run &amp; Check</button>
                     </div>
@@ -628,15 +599,15 @@
                     <div class="pathway-toggle">
                         <button type="button" class="pathway-btn active" id="mode-btn-blocks" onclick="setStudioMode('blocks')">
                             <span class="pw-title">🧩 Blocks</span>
-                            <span class="pw-sub">Great for Red &amp; Amber</span>
+                            <span class="pw-sub">Visual block coding</span>
                         </button>
                         <button type="button" class="pathway-btn" id="mode-btn-python" onclick="setStudioMode('python')">
-                            <span class="pw-title">🐍 Text only</span>
-                            <span class="pw-sub">Python for Green &amp; Blue</span>
+                            <span class="pw-title">🐍 Python</span>
+                            <span class="pw-sub">Text-based Python</span>
                         </button>
                     </div>
                     <div class="eb-active-prompt" id="eb-active-prompt">
-                        <strong>Current Task:</strong> Select a task below or from the menu above.
+                        <strong>Current Task:</strong> Choose Blocks, Python, or try BOTH on any task!
                     </div>
                 </div>
 
@@ -702,25 +673,28 @@
                 </div>
             </div>
 
-            <!-- RED TASK (BLOCKS PATHWAY - 2 TASKS) -->
+            <!-- RED TASK (2 TASKS - BLOCKS, PYTHON, OR BOTH) -->
             <div class="task-card task-maroon">
-                <h2>Red Task: First Steps with Blocks</h2>
+                <h2>Red Task: First Programs</h2>
                 <div class="instruction-box">
-                    <strong>Pathway: 🧩 Blocks Mode</strong> — Snap <code>print("...")</code> blocks together in the EduBlocks Studio above, then click <strong>Run &amp; Check</strong>.
+                    Complete each task in <strong>🧩 Blocks</strong>, <strong>🐍 Python</strong>, or challenge yourself to complete <strong>BOTH</strong>! Click <strong>Run &amp; Check</strong> in the studio to auto-mark your work.
                 </div>
                 <div class="subtask-grid">
                     <!-- Red 1 -->
                     <div class="subtask-box" id="box-red1">
                         <div class="subtask-header">
                             <span class="subtask-title">Red 1: Say Hello</span>
-                            <span class="status-pill" id="pill-red1">Not Started</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-red1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-red1">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">Using <strong>blocks</strong>, create a program that prints:</p>
+                        <p style="margin:0; font-size:14px; color:#334155;">Create a program that prints:</p>
                         <div class="expected-output">Hello, my name is John</div>
                         <div class="saved-code-preview" id="preview-red1"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('red1')">🧩 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('red1')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('red1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('red1', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
 
@@ -728,41 +702,47 @@
                     <div class="subtask-box" id="box-red2">
                         <div class="subtask-header">
                             <span class="subtask-title">Red 2: Two-Line Sequence</span>
-                            <span class="status-pill" id="pill-red2">Not Started</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-red2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-red2">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">Using <strong>2 blocks</strong> in the right order, create a program that prints:</p>
+                        <p style="margin:0; font-size:14px; color:#334155;">Create a 2-line program in the right order that prints:</p>
                         <div class="expected-output">Welcome to Computing
 I am using Edu Blocks</div>
                         <div class="saved-code-preview" id="preview-red2"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('red2')">🧩 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('red2')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('red2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('red2', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- AMBER TASK (BLOCKS PATHWAY - 2 TASKS) -->
+            <!-- AMBER TASK (2 TASKS - BLOCKS, PYTHON, OR BOTH) -->
             <div class="task-card task-amber">
-                <h2>Amber Task: Sequencing with Blocks</h2>
+                <h2>Amber Task: Mastering Sequence</h2>
                 <div class="instruction-box">
-                    <strong>Pathway: 🧩 Blocks Mode</strong> — Computers follow instructions in the exact order given. Build multi-line sequences using blocks.
+                    Computers follow instructions in the exact order given. Build or reorder these sequences in <strong>Blocks</strong>, <strong>Python</strong>, or <strong>both</strong>.
                 </div>
                 <div class="subtask-grid">
                     <!-- Amber 1 -->
                     <div class="subtask-box" id="box-amber1">
                         <div class="subtask-header">
                             <span class="subtask-title">Amber 1: Student Intro</span>
-                            <span class="status-pill" id="pill-amber1">Not Started</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-amber1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-amber1">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">Using <strong>blocks</strong>, create a program that prints these 3 lines in order:</p>
+                        <p style="margin:0; font-size:14px; color:#334155;">Create a program that prints these 3 lines in order:</p>
                         <div class="expected-output">Hello, my name is John
 I am 12 years old
 I go to Serlby Park Academy</div>
                         <div class="saved-code-preview" id="preview-amber1"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('amber1')">🧩 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('amber1')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('amber1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('amber1', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
 
@@ -770,83 +750,95 @@ I go to Serlby Park Academy</div>
                     <div class="subtask-box" id="box-amber2">
                         <div class="subtask-header">
                             <span class="subtask-title">Amber 2: Fix the Morning Sequence</span>
-                            <span class="status-pill" id="pill-amber2">Not Started</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-amber2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-amber2">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">Use the <strong>↑ ↓ arrows</strong> on the scrambled blocks in the studio so they run in the correct order:</p>
+                        <p style="margin:0; font-size:14px; color:#334155;">Reorder the scrambled instructions (using ↑ ↓ in Blocks or moving lines in Python) so they run in the right order:</p>
                         <div class="expected-output">Wake up
 Have a shower
 Get dressed
 Go to school</div>
                         <div class="saved-code-preview" id="preview-amber2"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('amber2')">🧩 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('amber2')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('amber2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('amber2', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- GREEN TASK (PYTHON PATHWAY - 2 TASKS) -->
+            <!-- GREEN TASK (2 TASKS - BLOCKS, PYTHON, OR BOTH) -->
             <div class="task-card task-green">
-                <h2>Green Task: Moving to Python Text</h2>
+                <h2>Green Task: Debugging &amp; Accuracy</h2>
                 <div class="instruction-box">
-                    <strong>Pathway: 🐍 Text only (Python)</strong> — Switch to Python mode. Remember: Python is <strong>case-sensitive</strong>, so <code>print</code> must be lowercase!
+                    Spot and fix errors carefully! Try completing these in <strong>Blocks</strong>, <strong>Python</strong>, or <strong>both</strong>.
                 </div>
                 <div class="subtask-grid">
                     <!-- Green 1 -->
                     <div class="subtask-box" id="box-green1">
                         <div class="subtask-header">
-                            <span class="subtask-title">Green 1: Debug &amp; Run Python</span>
-                            <span class="status-pill" id="pill-green1">Not Started</span>
+                            <span class="subtask-title">Green 1: Spot &amp; Fix the Bug</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-green1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-green1">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">Fix the capital <code>P</code> error in <code>Print("Hello my name is John")</code> and run it in Python so it prints:</p>
+                        <p style="margin:0; font-size:14px; color:#334155;">Fix the bug in the starter code (a spelling error in Blocks, or the capital <code>P</code> in Python <code>Print(...)</code>) so it prints:</p>
                         <div class="expected-output">Hello my name is John</div>
                         <div class="saved-code-preview" id="preview-green1"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('green1')">🐍 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('green1')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('green1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('green1', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
 
                     <!-- Green 2 -->
                     <div class="subtask-box" id="box-green2">
                         <div class="subtask-header">
-                            <span class="subtask-title">Green 2: Two-Line Python</span>
-                            <span class="status-pill" id="pill-green2">Not Started</span>
+                            <span class="subtask-title">Green 2: Sequence Rules</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-green2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-green2">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">In <strong>Python</strong>, write a 2-line program in the correct sequence that prints:</p>
-                        <div class="expected-output">Python is text-based
+                        <p style="margin:0; font-size:14px; color:#334155;">Create a 2-line program in the correct sequence that prints:</p>
+                        <div class="expected-output">Computers follow instructions in order
 Sequence matters</div>
                         <div class="saved-code-preview" id="preview-green2"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('green2')">🐍 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('green2')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('green2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('green2', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- BLUE TASK (PYTHON PATHWAY - 2 TASKS) -->
+            <!-- BLUE TASK (2 TASKS - BLOCKS, PYTHON, OR BOTH) -->
             <div class="task-card task-navy">
-                <h2>Blue Task: Python Sequencing Mastery</h2>
+                <h2>Blue Task: Coding Mastery</h2>
                 <div class="instruction-box">
-                    <strong>Pathway: 🐍 Text only (Python)</strong> — Write complete multi-line Python programs from scratch with accurate syntax and sequencing.
+                    Build complete multi-line programs from scratch. Complete them in <strong>Blocks</strong>, <strong>Python</strong>, or aim for gold by completing <strong>BOTH</strong>!
                 </div>
                 <div class="subtask-grid">
                     <!-- Blue 1 -->
                     <div class="subtask-box" id="box-blue1">
                         <div class="subtask-header">
-                            <span class="subtask-title">Blue 1: Full Python Intro</span>
-                            <span class="status-pill" id="pill-blue1">Not Started</span>
+                            <span class="subtask-title">Blue 1: Coding Constructs</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-blue1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-blue1">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">Using <strong>Python</strong>, write a 3-line program that prints:</p>
-                        <div class="expected-output">Hello, my name is John
-I am 12 years old
-I go to Serlby Park Academy</div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Create a 3-line program that prints the 3 programming constructs from today's lesson in order:</p>
+                        <div class="expected-output">Sequence
+Selection
+Iteration</div>
                         <div class="saved-code-preview" id="preview-blue1"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('blue1')">🐍 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('blue1')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('blue1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('blue1', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
 
@@ -854,18 +846,21 @@ I go to Serlby Park Academy</div>
                     <div class="subtask-box" id="box-blue2">
                         <div class="subtask-header">
                             <span class="subtask-title">Blue 2: About Me Challenge</span>
-                            <span class="status-pill" id="pill-blue2">Not Started</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-blue2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-blue2">🐍 Python</span>
+                            </div>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#334155;">Using <strong>Python</strong>, write your own <strong>4-line profile</strong> using 4 separate <code>print()</code> statements (Name, Age, School, Favourite Hobby):</p>
+                        <p style="margin:0; font-size:14px; color:#334155;">Create your own <strong>4-line profile</strong> using 4 separate <code>print()</code> statements (Name, Age, School, Favourite Hobby):</p>
                         <div class="expected-output">(Any 4 lines about yourself, e.g.)
 My name is ...
 I am ... years old
 I go to Serlby Park Academy
 My favourite hobby is ...</div>
                         <div class="saved-code-preview" id="preview-blue2"></div>
-                        <div class="subtask-actions">
-                            <button type="button" class="btn-open-studio no-print" onclick="openTaskInStudio('blue2')">🐍 Open in Studio</button>
-                            <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('blue2')">👨‍🏫 Verify</button>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('blue2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('blue2', 'python')">🐍 Do in Python</button>
                         </div>
                     </div>
                 </div>
@@ -893,19 +888,6 @@ My favourite hobby is ...</div>
         </main>
     </div>
 
-    <!-- TEACHER VERIFICATION MODAL -->
-    <div id="verify-modal" class="modal-overlay no-print">
-        <div class="modal-box">
-            <h3>👨‍🏫 Teacher Verification</h3>
-            <p style="font-size: 14px; color: #555; margin: 0;">Enter teacher passcode to verify or unverify this task:</p>
-            <input type="password" id="teacher-passcode" placeholder="Enter passcode...">
-            <div class="modal-actions">
-                <button class="btn-confirm" onclick="confirmVerification()">Verify</button>
-                <button class="btn-cancel" onclick="closeVerifyModal()">Cancel</button>
-            </div>
-        </div>
-    </div>
-
     <!-- RESET PAGE BUTTON -->
     <div id="action-buttons" style="display: flex; justify-content: center; gap: 15px; margin: 20px auto 50px auto;">
         <button class="btn-pdf no-print" style="background-color: #d32f2f; max-width: 150px;" onclick="clearData()">Reset Page</button>
@@ -916,7 +898,7 @@ My favourite hobby is ...</div>
         &copy; 2026 Delta Serlby Park - Computing &amp; Business Department
     </footer>
 
-    <!-- SCRIPT: EDUBLOCKS ENGINE, AUTO-MARKING & FIREBASE SYNC -->
+    <!-- SCRIPT: EDUBLOCKS ENGINE, DUAL-MODE AUTO-MARKING & FIREBASE SYNC -->
     <script>
         /* --- 1. FIREBASE CONFIGURATION & INITIALIZATION --- */
         const firebaseConfig = {
@@ -935,91 +917,90 @@ My favourite hobby is ...</div>
         const auth = firebase.auth();
         const db = firebase.firestore();
 
-        const LESSON_ID = "y8-code-kickoff";
+        const LESSON_ID = "y7-code-kickoff";
         window.LESSON_ID = LESSON_ID;
-        const TEACHER_PASSCODE = "delta";
 
-        /* --- 2. TASK DEFINITIONS (2 PER RAGB) --- */
+        /* --- 2. TASK DEFINITIONS (ALL 8 SUPPORT BLOCKS, PYTHON, OR BOTH) --- */
         const TASK_CONFIG = {
             red1: {
                 title: "Red 1: Say Hello",
-                mode: "blocks",
-                prompt: 'Using Blocks, print: "Hello, my name is John"',
+                prompt: 'Print: "Hello, my name is John" (in Blocks, Python, or both!).',
                 expected: ["Hello, my name is John"],
-                starterBlocks: []
+                starterBlocks: [],
+                starterPython: '# Start code here\n'
             },
             red2: {
                 title: "Red 2: Two-Line Sequence",
-                mode: "blocks",
-                prompt: 'Using 2 Blocks, print "Welcome to Computing" then "I am using Edu Blocks"',
+                prompt: 'Print "Welcome to Computing" then "I am using Edu Blocks" in order.',
                 expected: ["Welcome to Computing", "I am using Edu Blocks"],
-                starterBlocks: []
+                starterBlocks: [],
+                starterPython: '# Start code here\n'
             },
             amber1: {
                 title: "Amber 1: Student Intro",
-                mode: "blocks",
-                prompt: 'Using Blocks, print all 3 lines about John in the correct order.',
+                prompt: 'Print all 3 lines about John (Name, Age 12, Serlby Park Academy) in order.',
                 expected: ["Hello, my name is John", "I am 12 years old", "I go to Serlby Park Academy"],
-                starterBlocks: []
+                starterBlocks: [],
+                starterPython: '# Start code here\n'
             },
             amber2: {
                 title: "Amber 2: Fix the Morning Sequence",
-                mode: "blocks",
-                prompt: 'Reorder the scrambled blocks using ↑ ↓ so the morning routine is in the right sequence.',
+                prompt: 'Put the 4 scrambled morning steps into the right sequence!',
                 expected: ["Wake up", "Have a shower", "Get dressed", "Go to school"],
                 starterBlocks: [
                     { type: "print", value: "Get dressed" },
                     { type: "print", value: "Go to school" },
                     { type: "print", value: "Wake up" },
                     { type: "print", value: "Have a shower" }
-                ]
+                ],
+                starterPython: '# Put these 4 lines into the correct sequence!\nprint("Get dressed")\nprint("Go to school")\nprint("Wake up")\nprint("Have a shower")'
             },
             green1: {
-                title: "Green 1: Debug & Run Python",
-                mode: "python",
-                prompt: 'Fix the syntax error (capital P) and run so it prints: "Hello my name is John"',
+                title: "Green 1: Spot & Fix the Bug",
+                prompt: 'Fix the bug so your program prints: "Hello my name is John"',
                 expected: ["Hello my name is John"],
-                starterPython: '# Start code here\nPrint("Hello my name is John")'
+                starterBlocks: [
+                    { type: "print", value: "Helo my name is Jon" }
+                ],
+                starterPython: '# Fix the syntax error below!\nPrint("Hello my name is John")'
             },
             green2: {
-                title: "Green 2: Two-Line Python",
-                mode: "python",
-                prompt: 'Write 2 Python print statements: "Python is text-based" then "Sequence matters"',
-                expected: ["Python is text-based", "Sequence matters"],
+                title: "Green 2: Sequence Rules",
+                prompt: 'Print "Computers follow instructions in order" then "Sequence matters".',
+                expected: ["Computers follow instructions in order", "Sequence matters"],
+                starterBlocks: [],
                 starterPython: '# Start code here\n'
             },
             blue1: {
-                title: "Blue 1: Full Python Intro",
-                mode: "python",
-                prompt: 'Write 3 Python print statements for John, age 12, Serlby Park Academy.',
-                expected: ["Hello, my name is John", "I am 12 years old", "I go to Serlby Park Academy"],
+                title: "Blue 1: Coding Constructs",
+                prompt: 'Print the 3 programming constructs on separate lines: Sequence, Selection, Iteration.',
+                expected: ["Sequence", "Selection", "Iteration"],
+                starterBlocks: [],
                 starterPython: '# Start code here\n'
             },
             blue2: {
                 title: "Blue 2: About Me Challenge",
-                mode: "python",
-                prompt: 'Write 4 separate print() statements in Python about yourself (Name, Age, School, Hobby).',
-                expected: null, // Custom 4-line check
+                prompt: 'Print 4 separate lines about yourself (Name, Age, School, Favourite Hobby).',
+                expected: null,
                 minLines: 4,
+                starterBlocks: [],
                 starterPython: '# Write 4 print statements about yourself!\n'
             }
         };
 
         const TASK_IDS = Object.keys(TASK_CONFIG);
 
-        /* --- 3. STATE MANAGEMENT --- */
+        /* --- 3. STATE MANAGEMENT (SEPARATE BLOCKS & PYTHON TRACKING) --- */
         let currentTaskId = "red1";
         let currentMode = "blocks";
-        let currentVerifyTask = null;
 
         let taskState = {};
         TASK_IDS.forEach(id => {
             taskState[id] = {
-                mode: TASK_CONFIG[id].mode,
                 blocks: JSON.parse(JSON.stringify(TASK_CONFIG[id].starterBlocks || [])),
                 pythonCode: TASK_CONFIG[id].starterPython || "# Start code here\n",
-                completed: false,
-                verified: false
+                blocksPassed: false,
+                pythonPassed: false
             };
         });
 
@@ -1075,11 +1056,7 @@ My favourite hobby is ...</div>
             const hint = document.getElementById("eb-empty-hint");
             stack.innerHTML = "";
 
-            if (state.blocks.length === 0) {
-                hint.style.display = "block";
-            } else {
-                hint.style.display = "none";
-            }
+            hint.style.display = state.blocks.length === 0 ? "block" : "none";
 
             state.blocks.forEach((block, index) => {
                 const div = document.createElement("div");
@@ -1104,8 +1081,7 @@ My favourite hobby is ...</div>
 
                 inp.addEventListener("input", function () {
                     state.blocks[index].value = this.value;
-                    const generated = generatePythonFromBlocks(state.blocks);
-                    renderCodePanel(generated);
+                    renderCodePanel(generatePythonFromBlocks(state.blocks));
                     updateTaskCardUI(currentTaskId);
                     saveProgress(false);
                 });
@@ -1193,7 +1169,6 @@ My favourite hobby is ...</div>
 
         function setStudioMode(mode) {
             currentMode = mode;
-            taskState[currentTaskId].mode = mode;
 
             document.getElementById("mode-btn-blocks").classList.toggle("active", mode === "blocks");
             document.getElementById("mode-btn-python").classList.toggle("active", mode === "python");
@@ -1218,6 +1193,7 @@ My favourite hobby is ...</div>
                 ta.value = taskState[currentTaskId].pythonCode;
                 renderCodePanel(ta.value);
             }
+            document.getElementById("eb-console-feedback").style.display = "none";
         }
 
         function switchRightTab(tab) {
@@ -1227,7 +1203,7 @@ My favourite hobby is ...</div>
             document.getElementById("eb-output-view").style.display = tab === "output" ? "block" : "none";
         }
 
-        function selectTask(taskId) {
+        function selectTask(taskId, preferredMode = null) {
             currentTaskId = taskId;
             document.getElementById("eb-task-selector").value = taskId;
             document.getElementById("eb-active-prompt").innerHTML =
@@ -1237,13 +1213,12 @@ My favourite hobby is ...</div>
                 document.getElementById("box-" + id).classList.toggle("active-task", id === taskId);
             });
 
-            setStudioMode(TASK_CONFIG[taskId].mode);
+            setStudioMode(preferredMode || currentMode);
             switchRightTab("code");
-            document.getElementById("eb-console-feedback").style.display = "none";
         }
 
-        function openTaskInStudio(taskId) {
-            selectTask(taskId);
+        function openTaskInStudio(taskId, preferredMode) {
+            selectTask(taskId, preferredMode);
             document.getElementById("edublocks-studio").scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
@@ -1266,7 +1241,6 @@ My favourite hobby is ...</div>
                 if (/^import\s+time$/.test(line)) continue;
                 if (/^time\.sleep\(\s*\d+(\.\d+)?\s*\)$/.test(line)) continue;
 
-                // Catch capital Print error specifically!
                 if (/^Print\s*\(/.test(line)) {
                     return {
                         ok: false,
@@ -1275,7 +1249,6 @@ My favourite hobby is ...</div>
                     };
                 }
 
-                // Match print(...)
                 const printMatch = line.match(/^print\s*\((.*)\)$/);
                 if (printMatch) {
                     const inner = printMatch[1].trim();
@@ -1283,14 +1256,12 @@ My favourite hobby is ...</div>
                         output.push("");
                         continue;
                     }
-                    // Support standard double/single quoted string or smart quotes
                     const normalized = inner.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
                     const strMatch = normalized.match(/^"((?:[^"\\]|\\.)*)"$/) || normalized.match(/^'((?:[^'\\]|\\.)*)'$/);
                     if (strMatch) {
                         output.push(strMatch[1].replace(/\\"/g, '"').replace(/\\'/g, "'"));
                         continue;
                     }
-                    // Unclosed quote check
                     if (normalized.startsWith('"') || normalized.startsWith("'")) {
                         return {
                             ok: false,
@@ -1358,13 +1329,6 @@ My favourite hobby is ...</div>
 
             consoleEl.textContent = result.lines.join("\n");
 
-            // Check if student is on the intended pathway for Green/Blue (Python)
-            if (config.mode === "python" && currentMode !== "python") {
-                fbEl.classList.add("info");
-                fbEl.textContent = "ℹ️ Great output! Now switch to 'Text only' (Python) mode to complete this Green/Blue task.";
-                return;
-            }
-
             let passed = false;
             if (config.expected) {
                 if (result.lines.length === config.expected.length) {
@@ -1376,9 +1340,20 @@ My favourite hobby is ...</div>
             }
 
             if (passed) {
-                state.completed = true;
-                fbEl.classList.add("ok");
-                fbEl.textContent = `✅ Awesome! ${config.title} is complete and saved!`;
+                if (currentMode === "blocks") state.blocksPassed = true;
+                else state.pythonPassed = true;
+
+                if (state.blocksPassed && state.pythonPassed) {
+                    fbEl.classList.add("both");
+                    fbEl.textContent = `🏆 Double Mastery! You completed ${config.title} in BOTH Blocks and Python!`;
+                } else if (currentMode === "blocks") {
+                    fbEl.classList.add("ok");
+                    fbEl.textContent = `✅ ${config.title} passed in Blocks! Want an extra challenge? Try completing it in 🐍 Python too!`;
+                } else {
+                    fbEl.classList.add("ok");
+                    fbEl.textContent = `✅ ${config.title} passed in Python! Great coding!`;
+                }
+
                 updateTaskCardUI(currentTaskId);
                 saveProgress(true);
             } else {
@@ -1392,71 +1367,45 @@ My favourite hobby is ...</div>
         function updateTaskCardUI(taskId) {
             const state = taskState[taskId];
             const box = document.getElementById("box-" + taskId);
-            const pill = document.getElementById("pill-" + taskId);
+            const blocksPill = document.getElementById("pill-blocks-" + taskId);
+            const pythonPill = document.getElementById("pill-python-" + taskId);
             const preview = document.getElementById("preview-" + taskId);
 
-            const codeStr = state.mode === "blocks"
-                ? generatePythonFromBlocks(state.blocks)
-                : state.pythonCode;
+            // Update Blocks & Python status pills independently
+            blocksPill.classList.toggle("passed", !!state.blocksPassed);
+            blocksPill.textContent = state.blocksPassed ? "✅ Blocks" : "🧩 Blocks";
 
-            const hasWork = state.mode === "blocks"
-                ? state.blocks.length > 0
-                : codeStr.replace(/#.*$/gm, "").trim().length > 0;
+            pythonPill.classList.toggle("passed", !!state.pythonPassed);
+            pythonPill.textContent = state.pythonPassed ? "✅ Python" : "🐍 Python";
 
-            if (hasWork) {
-                preview.textContent = codeStr;
+            // Highlight card green if either passed, gold if BOTH passed
+            const bothDone = state.blocksPassed && state.pythonPassed;
+            const anyDone = state.blocksPassed || state.pythonPassed;
+            box.classList.toggle("task-both-done", bothDone);
+            box.classList.toggle("task-done", anyDone && !bothDone);
+
+            // Build saved code preview
+            const previews = [];
+            if (state.blocksPassed || state.blocks.length > 0) {
+                const blockCode = generatePythonFromBlocks(state.blocks);
+                if (state.blocks.length > 0) {
+                    previews.push("🧩 Blocks:\n" + blockCode);
+                }
+            }
+            const cleanPy = (state.pythonCode || "").replace(/#.*$/gm, "").trim();
+            if (state.pythonPassed || (cleanPy.length > 0 && state.pythonCode !== TASK_CONFIG[taskId].starterPython)) {
+                previews.push("🐍 Python:\n" + state.pythonCode.trim());
+            }
+
+            if (previews.length > 0) {
+                preview.textContent = previews.join("\n\n");
                 preview.style.display = "block";
             } else {
                 preview.style.display = "none";
             }
-
-            box.classList.toggle("task-done", state.completed || state.verified);
-            pill.className = "status-pill";
-
-            if (state.verified) {
-                pill.classList.add("teacher-pass");
-                pill.textContent = "✅ Teacher Verified";
-            } else if (state.completed) {
-                pill.classList.add("auto-pass");
-                pill.textContent = "✅ Auto-Checked";
-            } else if (hasWork) {
-                pill.textContent = "In Progress";
-            } else {
-                pill.textContent = "Not Started";
-            }
         }
 
-        /* --- 6. TEACHER VERIFICATION MODAL --- */
-        function openVerifyModal(taskId) {
-            currentVerifyTask = taskId;
-            const input = document.getElementById("teacher-passcode");
-            input.value = "";
-            document.getElementById("verify-modal").style.display = "flex";
-            input.focus();
-        }
-
-        function closeVerifyModal() {
-            document.getElementById("verify-modal").style.display = "none";
-            currentVerifyTask = null;
-        }
-
-        function confirmVerification() {
-            const entered = document.getElementById("teacher-passcode").value.trim().toLowerCase();
-            if (entered === TEACHER_PASSCODE) {
-                taskState[currentVerifyTask].verified = !taskState[currentVerifyTask].verified;
-                updateTaskCardUI(currentVerifyTask);
-                saveProgress(true);
-                closeVerifyModal();
-            } else {
-                alert("Incorrect passcode.");
-            }
-        }
-
-        document.getElementById("teacher-passcode").addEventListener("keydown", function (e) {
-            if (e.key === "Enter") confirmVerification();
-        });
-
-        /* --- 7. HELPER FOR TEACHER MARKBOOK LABELS --- */
+        /* --- 6. HELPER FOR TEACHER MARKBOOK LABELS --- */
         function findLabelForInput(el, index) {
             const row = el.closest(".question-row");
             if (row) {
@@ -1469,7 +1418,7 @@ My favourite hobby is ...</div>
             return "Question " + (index + 1);
         }
 
-        /* --- 8. FIREBASE AUTO-SAVE & LOAD LOGIC --- */
+        /* --- 7. FIREBASE AUTO-SAVE & LOAD LOGIC --- */
         let saveTimer;
         function saveProgress(immediate = false) {
             const user = auth.currentUser;
@@ -1494,19 +1443,36 @@ My favourite hobby is ...</div>
             }
 
             let doneCount = 0;
+            let blocksCount = 0;
+            let pythonCount = 0;
+
             TASK_IDS.forEach(id => {
                 const st = taskState[id];
-                const isDone = st.completed || st.verified;
+                const isDone = st.blocksPassed || st.pythonPassed;
                 if (isDone) doneCount++;
-                const codeStr = st.mode === "blocks" ? generatePythonFromBlocks(st.blocks) : st.pythonCode;
+                if (st.blocksPassed) blocksCount++;
+                if (st.pythonPassed) pythonCount++;
+
+                const modes = [];
+                if (st.blocksPassed) modes.push("Blocks ✅");
+                if (st.pythonPassed) modes.push("Python ✅");
+
+                const summaryParts = [];
+                if (st.blocks && st.blocks.length > 0) {
+                    summaryParts.push("[Blocks]\n" + generatePythonFromBlocks(st.blocks));
+                }
+                if (st.pythonCode && st.pythonCode.replace(/#.*$/gm, "").trim().length > 0) {
+                    summaryParts.push("[Python]\n" + st.pythonCode.trim());
+                }
+
                 dataToSave.items.push({
-                    label: TASK_CONFIG[id].title + (st.verified ? " (Teacher Verified)" : ""),
-                    value: codeStr,
+                    label: TASK_CONFIG[id].title + (modes.length ? " (" + modes.join(" & ") + ")" : ""),
+                    value: summaryParts.join("\n\n") || "(Not started)",
                     status: isDone ? "correct" : "neutral"
                 });
             });
 
-            dataToSave.scoreText = "Completed: " + doneCount + " / " + TASK_IDS.length + " Tasks";
+            dataToSave.scoreText = `Tasks: ${doneCount}/${TASK_IDS.length} (Blocks: ${blocksCount}, Python: ${pythonCount})`;
 
             clearTimeout(saveTimer);
             saveTimer = setTimeout(function () {
@@ -1540,7 +1506,7 @@ My favourite hobby is ...</div>
                     }
                     updateTaskCardUI(id);
                 });
-                selectTask(currentTaskId);
+                selectTask(currentTaskId, currentMode);
             }
         }
 
@@ -1594,7 +1560,7 @@ My favourite hobby is ...</div>
 
         // Initialize default view
         TASK_IDS.forEach(id => updateTaskCardUI(id));
-        selectTask("red1");
+        selectTask("red1", "blocks");
     </script>
     <script src="teacher-stamps.js"></script>
 </body>
