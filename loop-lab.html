@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loop Lab - Edu Blocks</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+
+        /* Task Container Styling */
+        .task-container { max-width: 1000px; margin: 30px auto; padding: 20px; }
+        
+        .task-card { 
+            background: white; 
+            border-radius: 8px; 
+            padding: 25px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            page-break-inside: avoid; 
+        }
+        
+        /* Section Header Colors */
+        .task-prep { border-top: 6px solid #607d8b; } 
+        .task-prep h2 { color: #607d8b; margin-top: 0; }
+        
+        .task-plenary { border-top: 6px solid #673ab7; } 
+        .task-plenary h2 { color: #673ab7; margin-top: 0; }
+
+        .task-demo { border-top: 6px solid #0f766e; }
+        .task-demo h2 { color: #0f766e; margin-top: 0; }
+
+        /* RAGB Colors */
+        .task-maroon { border-top: 6px solid #800000; }
+        .task-maroon h2 { color: #800000; margin-top: 0; }
+        .task-maroon .instruction-box { border-left: 4px solid #800000; }
+
+        .task-amber { border-top: 6px solid #ffb300; }
+        .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); }
+        .task-amber .instruction-box { border-left: 4px solid #ffb300; }
+
+        .task-green { border-top: 6px solid #008f39; }
+        .task-green h2 { color: #008f39; margin-top: 0; }
+        .task-green .instruction-box { border-left: 4px solid #008f39; }
+
+        .task-navy { border-top: 6px solid #1e3a8a; }
+        .task-navy h2 { color: #1e3a8a; margin-top: 0; }
+        .task-navy .instruction-box { border-left: 4px solid #1e3a8a; }
+
+        /* Common Elements */
+        .instruction-box { background-color: #f8f9fa; padding: 15px; border-radius: 0 4px 4px 0; font-size: 15px; line-height: 1.5; margin-bottom: 20px; text-align: center; }
+        
+        /* Inputs & Textareas */
+        .question-row { margin-bottom: 20px; }
+        .question-label { display: block; font-size: 16px; margin-bottom: 8px; color: #333; font-weight: bold; }
+        
+        .auto-input { 
+            width: 100%; 
+            max-width: 100%; 
+            padding: 12px; 
+            font-size: 16px; 
+            border: 2px solid #ccc; 
+            border-radius: 4px; 
+            transition: all 0.3s ease; 
+            box-sizing: border-box; 
+            background-color: white; 
+            font-family: inherit; 
+        }
+        .auto-input:focus { outline: none; border-color: #666; }
+        textarea.auto-input { resize: vertical; min-height: 75px; overflow-y: hidden; }
+
+        /* Sub-task Cards inside RAGB sections */
+        .subtask-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 18px;
+        }
+        .subtask-box {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 18px;
+            background: #fcfcfd;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.25s, background-color 0.25s;
+        }
+        .subtask-box.active-task {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        .subtask-box.task-done {
+            background-color: #ecfdf5;
+            border-color: #008f39;
+        }
+        .subtask-box.task-both-done {
+            background-color: #fefce8;
+            border-color: #dfaa2b;
+        }
+        .subtask-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .subtask-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #1e293b;
+        }
+        .badge-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .status-pill {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #64748b;
+            white-space: nowrap;
+        }
+        .status-pill.passed {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .expected-output {
+            background: #1e242b;
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin: 10px 0 14px 0;
+            white-space: pre-line;
+            line-height: 1.45;
+        }
+        .saved-code-preview {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            color: #334155;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            display: none;
+        }
+        .subtask-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-open-blocks, .btn-open-python {
+            flex: 1;
+            min-width: 135px;
+            color: white;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-open-blocks { background-color: #0284c7; }
+        .btn-open-blocks:hover { background-color: #0369a1; }
+        .btn-open-python { background-color: #1e3a8a; }
+        .btn-open-python:hover { background-color: #152960; }
+
+        /* =========================================================
+           EMBEDDED EDUBLOCKS-STYLE STUDIO
+           ========================================================= */
+        .edublocks-card {
+            border-top: 6px solid #0284c7;
+            padding: 0;
+            overflow: hidden;
+        }
+        .eb-topbar {
+            background: #1e293b;
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .eb-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .eb-brand-badge {
+            background: #0284c7;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+        .eb-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .eb-task-select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .eb-run-btn {
+            background: #22c55e;
+            color: #052e16;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .eb-run-btn:hover { background: #16a34a; color: white; }
+
+        /* Pathway Toggle */
+        .eb-pathway-bar {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .pathway-toggle {
+            display: flex;
+            gap: 10px;
+        }
+        .pathway-btn {
+            border: 2px solid #cbd5e1;
+            background: white;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            min-width: 155px;
+        }
+        .pathway-btn .pw-title { display: block; font-weight: bold; font-size: 14px; color: #0f172a; }
+        .pathway-btn .pw-sub { display: block; font-size: 11px; color: #64748b; }
+        .pathway-btn.active {
+            border-color: #0284c7;
+            background: #f0f9ff;
+        }
+        .eb-active-prompt {
+            font-size: 14px;
+            color: #334155;
+            background: #eef2ff;
+            border-left: 4px solid #1e3a8a;
+            padding: 8px 12px;
+            border-radius: 0 6px 6px 0;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        /* Main Studio Grid */
+        .eb-workspace-grid {
+            display: grid;
+            grid-template-columns: 225px 1fr 325px;
+            min-height: 450px;
+            background: #e8ecf0;
+        }
+        .eb-workspace-grid.python-only {
+            grid-template-columns: 1fr 325px;
+        }
+        @media (max-width: 850px) {
+            .eb-workspace-grid, .eb-workspace-grid.python-only {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Toolbox */
+        .eb-toolbox {
+            background: #ffffff;
+            border-right: 1px solid #cbd5e1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .eb-toolbox-heading {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin: 6px 0 2px 0;
+        }
+        .eb-tool-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: bold;
+            color: #1e293b;
+            transition: transform 0.1s, background-color 0.15s;
+            text-align: left;
+        }
+        .eb-tool-item:hover {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            transform: translateX(2px);
+        }
+        .eb-cat-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        /* Center Blocks Canvas */
+        .eb-canvas {
+            padding: 20px;
+            background-color: #e8ecf0;
+            background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: 18px 18px;
+            overflow-y: auto;
+        }
+        .eb-hat-block {
+            display: inline-block;
+            background: #f5b800;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 12px 20px 10px 16px;
+            border-radius: 22px 22px 6px 6px;
+            box-shadow: 0 3px 0 #c99700;
+            margin-bottom: 4px;
+            user-select: none;
+        }
+        .eb-block-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: flex-start;
+        }
+        .eb-block {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 11px;
+            border-radius: 6px;
+            color: white;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+            max-width: 100%;
+            flex-wrap: wrap;
+        }
+        .eb-block-var { background: #3b5bdb; border: 1px solid #2b44b0; }
+        .eb-block-print { background: #eb8c1e; border: 1px solid #c97310; }
+        .eb-block-logic { background: #16a34a; border: 1px solid #15803d; }
+        .eb-block-loop { background: #7c3aed; border: 1px solid #6d28d9; }
+
+        .eb-block-input {
+            border: none;
+            border-radius: 14px;
+            padding: 4px 9px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: bold;
+            color: #1e293b;
+            background: white;
+            min-width: 65px;
+            width: 95px;
+            outline: none;
+        }
+        .eb-block-input.wide { width: 155px; }
+        .eb-block-input.narrow { width: 56px; min-width: 48px; text-align: center; }
+        .eb-block-input:focus {
+            box-shadow: 0 0 0 2px #1e3a8a;
+        }
+        .eb-block-select {
+            border: none;
+            border-radius: 12px;
+            padding: 4px 6px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: bold;
+            color: #1e293b;
+            background: #e2e8f0;
+            cursor: pointer;
+        }
+        .eb-block-btns {
+            display: inline-flex;
+            gap: 3px;
+            margin-left: 6px;
+        }
+        .eb-mini-btn {
+            background: rgba(0,0,0,0.22);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .eb-mini-btn:hover { background: rgba(0,0,0,0.45); }
+
+        .eb-empty-hint {
+            margin-top: 12px;
+            color: #475569;
+            font-size: 13px;
+            background: rgba(255,255,255,0.85);
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px dashed #94a3b8;
+            line-height: 1.5;
+        }
+
+        /* Python Text Editor */
+        .eb-python-editor-wrap {
+            display: none;
+            background: #1e242b;
+            padding: 16px;
+            flex-direction: column;
+        }
+        .eb-python-label {
+            color: #94a3b8;
+            font-size: 12px;
+            font-family: 'Consolas', monospace;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .eb-python-textarea {
+            width: 100%;
+            flex: 1;
+            min-height: 360px;
+            background: #14191f;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 14px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14.5px;
+            line-height: 1.6;
+            resize: vertical;
+            box-sizing: border-box;
+            outline: none;
+            tab-size: 4;
+        }
+        .eb-python-textarea:focus { border-color: #38bdf8; }
+
+        /* Right Panel (Code / Output Tabs) */
+        .eb-right-panel {
+            background: #232a32;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #0f172a;
+        }
+        .eb-tabs {
+            display: flex;
+            background: #181d23;
+            padding: 8px 12px 0 12px;
+            gap: 6px;
+        }
+        .eb-tab {
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+        }
+        .eb-tab.active {
+            background: #232a32;
+            color: white;
+        }
+        .eb-code-view, .eb-output-view {
+            padding: 14px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            flex: 1;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .eb-output-view { display: none; }
+        .eb-line-num {
+            display: inline-block;
+            width: 24px;
+            color: #64748b;
+            user-select: none;
+        }
+        .eb-console-feedback {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            display: none;
+        }
+        .eb-console-feedback.ok { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+        .eb-console-feedback.both { background: #713f12; color: #fef08a; border: 1px solid #facc15; }
+        .eb-console-feedback.err { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; }
+        .eb-console-feedback.info { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
+
+        /* Demonstrate Code Box */
+        .demo-code-box {
+            background: #1e242b;
+            color: #f8fafc;
+            padding: 18px 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 15px;
+            line-height: 1.7;
+            margin-bottom: 22px;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        /* Reset Button */
+        .btn-pdf { background-color: #217346; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; display: block; text-align: center; width: 100%; max-width: 300px; }
+        .btn-pdf:hover { background-color: #124d2d; }
+
+    </style>
+</head>
+<body>
+
+    <div id="pdf-content">
+        <header>
+            <div class="header-left">
+                <a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
+            </div>
+            <div class="header-center"><h1>Loop Lab</h1></div>
+            <div class="header-right"><a href="edu-blocks.html" class="back-btn">&larr; Back to Unit</a></div>
+        </header>
+
+        <main class="task-container">
+
+            <!-- PREPARATION: Keywords & Notes -->
+            <div class="task-card task-prep">
+                <h2>Lesson Preparation</h2>
+                
+                <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px;">4 Key Words</h3>
+                <div class="question-row">
+                    <label class="question-label">Loop</label>
+                    <input type="text" class="auto-input" placeholder="Type definition here...">
+                </div>
+                <div class="question-row">
+                    <label class="question-label">Iterate</label>
+                    <input type="text" class="auto-input" placeholder="Type definition here...">
+                </div>
+                <div class="question-row">
+                    <label class="question-label">Counter</label>
+                    <input type="text" class="auto-input" placeholder="Type definition here...">
+                </div>
+                <div class="question-row">
+                    <label class="question-label">Repeat</label>
+                    <input type="text" class="auto-input" placeholder="Type definition here...">
+                </div>
+
+                <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 30px;">Test Your Knowledge</h3>
+                <div class="question-row">
+                    <label class="question-label">1. What is a loop used for?</label>
+                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                </div>
+                <div class="question-row">
+                    <label class="question-label">2. Why are loops better than repeating code manually?</label>
+                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                </div>
+                <div class="question-row">
+                    <label class="question-label">3. Name one place loops might be used in a game or app.</label>
+                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                </div>
+
+                <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 30px;">Lesson Notes</h3>
+                <div class="question-row">
+                    <textarea class="auto-input" rows="5" placeholder="Write your notes from today's lesson here..."></textarea>
+                </div>
+            </div>
+
+            <!-- EMBEDDED CODING STUDIO -->
+            <div class="task-card edublocks-card no-print" id="edublocks-studio">
+                <div class="eb-topbar">
+                    <div class="eb-brand">
+                        <span class="eb-brand-badge">Coding Studio</span>
+                        <span>Loop Lab Workspace</span>
+                    </div>
+                    <div class="eb-controls">
+                        <select id="eb-task-selector" class="eb-task-select" onchange="selectTask(this.value)">
+                            <option value="red1">Red 1: Repeat Welcome 5 Times</option>
+                            <option value="red2">Red 2: Repeat Hello 3 Times</option>
+                            <option value="amber1">Amber 1: Count Up 1 to 5</option>
+                            <option value="amber2">Amber 2: Count Down 5 to 1</option>
+                            <option value="green1">Green 1: User Repeat Hello</option>
+                            <option value="green2">Green 2: Star Printer</option>
+                            <option value="blue1">Blue 1: Lives Countdown</option>
+                            <option value="blue2">Blue 2: Rocket Countdown</option>
+                        </select>
+                        <button type="button" class="eb-run-btn" onclick="runAndCheckCurrentTask()">&#9654; Run &amp; Check</button>
+                    </div>
+                </div>
+
+                <!-- Pathway Toggle -->
+                <div class="eb-pathway-bar">
+                    <div class="pathway-toggle">
+                        <button type="button" class="pathway-btn active" id="mode-btn-blocks" onclick="setStudioMode('blocks')">
+                            <span class="pw-title">🧩 Blocks</span>
+                            <span class="pw-sub">Visual block coding</span>
+                        </button>
+                        <button type="button" class="pathway-btn" id="mode-btn-python" onclick="setStudioMode('python')">
+                            <span class="pw-title">🐍 Python</span>
+                            <span class="pw-sub">Text-based Python</span>
+                        </button>
+                    </div>
+                    <div class="eb-active-prompt" id="eb-active-prompt">
+                        <strong>Current Task:</strong> Choose Blocks, Python, or try BOTH on any task!
+                    </div>
+                </div>
+
+                <!-- Workspace Body -->
+                <div class="eb-workspace-grid" id="eb-workspace-grid">
+                    <div class="eb-toolbox" id="eb-toolbox">
+                        <div class="eb-toolbox-heading">Loops</div>
+                        <button type="button" class="eb-tool-item" onclick="addBlock('for_loop')">
+                            <span class="eb-cat-icon" style="background:#7c3aed;">↻</span>
+                            <span>for i in range(...):</span>
+                        </button>
+                        <button type="button" class="eb-tool-item" onclick="addBlock('while_loop')">
+                            <span class="eb-cat-icon" style="background:#7c3aed;">∞</span>
+                            <span>while var > num:</span>
+                        </button>
+                        <div class="eb-toolbox-heading">Variables & Input</div>
+                        <button type="button" class="eb-tool-item" onclick="addBlock('var_num')">
+                            <span class="eb-cat-icon" style="background:#3b5bdb;">=</span>
+                            <span>Set Variable (Number)</span>
+                        </button>
+                        <button type="button" class="eb-tool-item" onclick="addBlock('var_math')">
+                            <span class="eb-cat-icon" style="background:#3b5bdb;">±</span>
+                            <span>Update Counter (+ / -)</span>
+                        </button>
+                        <button type="button" class="eb-tool-item" onclick="addBlock('var_int_input')">
+                            <span class="eb-cat-icon" style="background:#3b5bdb;">#</span>
+                            <span>var = int(input("..."))</span>
+                        </button>
+                        <div class="eb-toolbox-heading">Output</div>
+                        <button type="button" class="eb-tool-item" onclick="addBlock('print_str')">
+                            <span class="eb-cat-icon" style="background:#eb8c1e;">!</span>
+                            <span>print("...")</span>
+                        </button>
+                        <button type="button" class="eb-tool-item" onclick="addBlock('print_var')">
+                            <span class="eb-cat-icon" style="background:#eb8c1e;">v</span>
+                            <span>print(variable)</span>
+                        </button>
+                        <div class="eb-toolbox-heading" style="margin-top:auto;">Workspace</div>
+                        <button type="button" class="eb-tool-item" onclick="clearCurrentTaskWorkspace()" style="color:#b91c1c;">
+                            <span class="eb-cat-icon" style="background:#dc2626;">✕</span>
+                            <span>Clear Blocks</span>
+                        </button>
+                    </div>
+
+                    <div class="eb-canvas" id="eb-canvas">
+                        <div class="eb-hat-block"># Start code here</div>
+                        <div class="eb-block-stack" id="eb-block-stack"></div>
+                        <div class="eb-empty-hint" id="eb-empty-hint">Add a purple <strong>for</strong> or <strong>while</strong> loop block, then snap blocks inside it. Use <strong>⇤</strong> (unindent) to place a final print block <em>after</em> a loop finishes!</div>
+                    </div>
+
+                    <div class="eb-python-editor-wrap" id="eb-python-editor-wrap">
+                        <div class="eb-python-label">
+                            <span>main.py (Python 3)</span>
+                            <span>Tip: Indent lines inside loops with Tab. Unindent to run code after the loop!</span>
+                        </div>
+                        <textarea id="eb-python-textarea" class="eb-python-textarea" spellcheck="false" placeholder="# Type your Python code here..."></textarea>
+                    </div>
+
+                    <div class="eb-right-panel">
+                        <div class="eb-tabs">
+                            <button type="button" class="eb-tab active" id="tab-btn-code" onclick="switchRightTab('code')">Code</button>
+                            <button type="button" class="eb-tab" id="tab-btn-output" onclick="switchRightTab('output')">Output</button>
+                        </div>
+                        <div class="eb-code-view" id="eb-code-view"></div>
+                        <div class="eb-output-view" id="eb-output-view">
+                            <div id="eb-console-text" style="color:#94a3b8;">Click "Run &amp; Check" to test your program here...</div>
+                            <div id="eb-console-feedback" class="eb-console-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="task-card task-maroon">
+                <h2>Red Task: Fixed FOR Loops</h2>
+                <div class="instruction-box">Use a count-controlled <strong><code>for</code></strong> loop to repeat messages cleanly in <strong>🧩 Blocks</strong>, <strong>🐍 Python</strong>, or <strong>BOTH</strong>!</div>
+                <div class="subtask-grid">
+                    <div class="subtask-box" id="box-red1">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Red 1: Repeat Welcome 5 Times</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-red1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-red1">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Use a <code>for</code> loop (<code>for i in range(5):</code>) to print <code>"Welcome"</code> 5 times.</p>
+                        <div class="expected-output">Welcome
+Welcome
+Welcome
+Welcome
+Welcome</div>
+                        <div class="saved-code-preview" id="preview-red1"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('red1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('red1', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                    <div class="subtask-box" id="box-red2">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Red 2: Repeat Hello 3 Times</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-red2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-red2">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Use a <code>for</code> loop to print <code>"Hello"</code> 3 times.</p>
+                        <div class="expected-output">Hello
+Hello
+Hello</div>
+                        <div class="saved-code-preview" id="preview-red2"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('red2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('red2', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="task-card task-amber">
+                <h2>Amber Task: Loops with Counters</h2>
+                <div class="instruction-box">Combine a <strong>counter variable</strong> with a <code>for</code> loop so the number updates on every repeat.</div>
+                <div class="subtask-grid">
+                    <div class="subtask-box" id="box-amber1">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Amber 1: Count Up 1 to 5</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-amber1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-amber1">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Create a variable called <code>count</code> set to <code>1</code>. Use a <code>for</code> loop to print <code>count</code> and increase <code>count</code> by 1 until it prints 1 to 5:</p>
+                        <div class="expected-output">1
+2
+3
+4
+5</div>
+                        <div class="saved-code-preview" id="preview-amber1"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('amber1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('amber1', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                    <div class="subtask-box" id="box-amber2">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Amber 2: Count Down 5 to 1</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-amber2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-amber2">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Create a variable called <code>count</code> set to <code>5</code>. Use a <code>for</code> loop to print <code>count</code> and subtract 1 each time to print 5 down to 1:</p>
+                        <div class="expected-output">5
+4
+3
+2
+1</div>
+                        <div class="saved-code-preview" id="preview-amber2"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('amber2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('amber2', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="task-card task-green">
+                <h2>Green Task: User-Controlled FOR Loops</h2>
+                <div class="instruction-box">Ask the user how many times to repeat (using <code>int(input(...))</code>) and pass that variable into <code>range(...)</code>!</div>
+                <div class="subtask-grid">
+                    <div class="subtask-box" id="box-green1">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Green 1: User Repeat Hello</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-green1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-green1">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Ask <code>"How many times should the message repeat?"</code>, convert to a number with <code>int()</code>, and use a <code>for</code> loop to print <code>"Hello"</code> that many times.</p>
+                        <div class="expected-output">If user enters 3:
+Hello
+Hello
+Hello</div>
+                        <div class="saved-code-preview" id="preview-green1"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('green1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('green1', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                    <div class="subtask-box" id="box-green2">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Green 2: Star Printer</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-green2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-green2">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Ask <code>"How many stars?"</code> using <code>int(input(...))</code>, then use a <code>for</code> loop to print <code>"*"</code> that many times.</p>
+                        <div class="expected-output">If user enters 4:
+*
+*
+*
+*</div>
+                        <div class="saved-code-preview" id="preview-green2"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('green2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('green2', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="task-card task-navy">
+                <h2>Blue Task: Condition-Controlled WHILE Loops</h2>
+                <div class="instruction-box">Use a <strong><code>while</code></strong> loop to count down until 0, then unindent (<code>⇤</code>) to print a finishing message after the loop ends!</div>
+                <div class="subtask-grid">
+                    <div class="subtask-box" id="box-blue1">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Blue 1: Lives Countdown</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-blue1">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-blue1">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Ask <code>"How many lives do you have?"</code> (convert with <code>int()</code>). Use a <code>while</code> loop (<code>while lives &gt; 0:</code>) to print <code>lives</code> and subtract 1 each time, then print <code>"Game over"</code> after the loop finishes.</p>
+                        <div class="expected-output">If user enters 3:
+3
+2
+1
+Game over</div>
+                        <div class="saved-code-preview" id="preview-blue1"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('blue1', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('blue1', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                    <div class="subtask-box" id="box-blue2">
+                        <div class="subtask-header">
+                            <span class="subtask-title">Blue 2: Rocket Countdown</span>
+                            <div class="badge-group">
+                                <span class="status-pill" id="pill-blocks-blue2">🧩 Blocks</span>
+                                <span class="status-pill" id="pill-python-blue2">🐍 Python</span>
+                            </div>
+                        </div>
+                        <p style="margin:0; font-size:14px; color:#334155;">Ask the user for a starting countdown number using <code>int(input(...))</code>. Use a <code>while</code> loop to print and decrease it down to 1, then print <code>"Blast off!"</code> when finished.</p>
+                        <div class="expected-output">If user enters 3:
+3
+2
+1
+Blast off!</div>
+                        <div class="saved-code-preview" id="preview-blue2"></div>
+                        <div class="subtask-actions no-print">
+                            <button type="button" class="btn-open-blocks" onclick="openTaskInStudio('blue2', 'blocks')">🧩 Do in Blocks</button>
+                            <button type="button" class="btn-open-python" onclick="openTaskInStudio('blue2', 'python')">🐍 Do in Python</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- SILENT DEMONSTRATE TASK (FROM SLIDE 13) -->
+            <div class="task-card task-demo">
+                <h2>Demonstrate Task (Silent Independent Check)</h2>
+                <div class="instruction-box" style="border-left: 4px solid #0f766e;">
+                    Look carefully at the Python program below and answer the 4 questions in as much detail as possible.
+                </div>
+
+                <div class="demo-code-box">name = input("What is your name? ")
+score = int(input("What is your score? "))
+
+if score &gt;= 10:
+    print("Well done " + name)
+else:
+    print("Try again " + name)
+
+for i in range(3):
+    print("Game over")</div>
+
+                <div class="question-row">
+                    <label class="question-label">1. Name 2 variables used in the program and what they store:</label>
+                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                </div>
+                <div class="question-row">
+                    <label class="question-label">2. Explain what int() means and why it is used when asking for score:</label>
+                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                </div>
+                <div class="question-row">
+                    <label class="question-label">3. What condition is being checked in the IF statement?</label>
+                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                </div>
+                <div class="question-row">
+                    <label class="question-label">4. How many times will the message 'Game over' be printed?</label>
+                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                </div>
+            </div>
+
+            <!-- PLENARY: 3 Key Takeaways -->
+            <div class="task-card task-plenary">
+                <h2>Lesson Plenary</h2>
+                <h3 style="color: #444; margin-bottom: 15px;">My 3 Key Takeaways</h3>
+                <div class="question-row">
+                    <label class="question-label">Key Takeaway 1:</label>
+                    <input type="text" class="auto-input" placeholder="Type first takeaway here...">
+                </div>
+                <div class="question-row">
+                    <label class="question-label">Key Takeaway 2:</label>
+                    <input type="text" class="auto-input" placeholder="Type second takeaway here...">
+                </div>
+                <div class="question-row">
+                    <label class="question-label">Key Takeaway 3:</label>
+                    <input type="text" class="auto-input" placeholder="Type third takeaway here...">
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- RESET PAGE BUTTON -->
+    <div id="action-buttons" style="display: flex; justify-content: center; gap: 15px; margin: 20px auto 50px auto;">
+        <button class="btn-pdf no-print" style="background-color: #d32f2f; max-width: 150px;" onclick="clearData()">Reset Page</button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        &copy; 2026 Delta Serlby Park - Computing &amp; Business Department
+    </footer>
+
+    <script>
+        const ALLOW_INDENT = true;
+
+        /* --- 1. FIREBASE CONFIGURATION & INITIALIZATION --- */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+            authDomain: "serlby-park-computing.firebaseapp.com",
+            projectId: "serlby-park-computing",
+            storageBucket: "serlby-park-computing.firebasestorage.app",
+            messagingSenderId: "648533806051",
+            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+            measurementId: "G-HDNYEE11WV"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const LESSON_ID = "y7-loop-lab";
+        window.LESSON_ID = LESSON_ID;
+
+        const TASK_CONFIG = {
+            "red1": {
+                        "title": "Red 1: Repeat Welcome 5 Times",
+                        "prompt": "Use a for loop to print \"Welcome\" 5 times.",
+                        "requireFor": true,
+                        "tests": [
+                                    {
+                                                "inputs": [],
+                                                "expected": [
+                                                            "Welcome",
+                                                            "Welcome",
+                                                            "Welcome",
+                                                            "Welcome",
+                                                            "Welcome"
+                                                ]
+                                    }
+                        ]
+            },
+            "red2": {
+                        "title": "Red 2: Repeat Hello 3 Times",
+                        "prompt": "Use a for loop to print \"Hello\" 3 times.",
+                        "requireFor": true,
+                        "tests": [
+                                    {
+                                                "inputs": [],
+                                                "expected": [
+                                                            "Hello",
+                                                            "Hello",
+                                                            "Hello"
+                                                ]
+                                    }
+                        ]
+            },
+            "amber1": {
+                        "title": "Amber 1: Count Up 1 to 5",
+                        "prompt": "Set count = 1. Use a for loop (5 times) to print count and increase count by 1.",
+                        "requireFor": true,
+                        "requiredVars": [
+                                    "count"
+                        ],
+                        "tests": [
+                                    {
+                                                "inputs": [],
+                                                "expected": [
+                                                            "1",
+                                                            "2",
+                                                            "3",
+                                                            "4",
+                                                            "5"
+                                                ]
+                                    }
+                        ]
+            },
+            "amber2": {
+                        "title": "Amber 2: Count Down 5 to 1",
+                        "prompt": "Set count = 5. Use a for loop (5 times) to print count and decrease count by 1.",
+                        "requireFor": true,
+                        "requiredVars": [
+                                    "count"
+                        ],
+                        "tests": [
+                                    {
+                                                "inputs": [],
+                                                "expected": [
+                                                            "5",
+                                                            "4",
+                                                            "3",
+                                                            "2",
+                                                            "1"
+                                                ]
+                                    }
+                        ]
+            },
+            "green1": {
+                        "title": "Green 1: User Repeat Hello",
+                        "prompt": "Ask \"How many times should the message repeat?\" with int(input(...)), then use a for loop to print \"Hello\" that many times.",
+                        "requireInput": true,
+                        "requireInt": true,
+                        "requireFor": true,
+                        "tests": [
+                                    {
+                                                "inputs": [
+                                                            "3"
+                                                ],
+                                                "expected": [
+                                                            "Hello",
+                                                            "Hello",
+                                                            "Hello"
+                                                ]
+                                    },
+                                    {
+                                                "inputs": [
+                                                            "2"
+                                                ],
+                                                "expected": [
+                                                            "Hello",
+                                                            "Hello"
+                                                ]
+                                    }
+                        ]
+            },
+            "green2": {
+                        "title": "Green 2: Star Printer",
+                        "prompt": "Ask \"How many stars?\" with int(input(...)), then use a for loop to print \"*\" that many times.",
+                        "requireInput": true,
+                        "requireInt": true,
+                        "requireFor": true,
+                        "tests": [
+                                    {
+                                                "inputs": [
+                                                            "4"
+                                                ],
+                                                "expected": [
+                                                            "*",
+                                                            "*",
+                                                            "*",
+                                                            "*"
+                                                ]
+                                    },
+                                    {
+                                                "inputs": [
+                                                            "2"
+                                                ],
+                                                "expected": [
+                                                            "*",
+                                                            "*"
+                                                ]
+                                    }
+                        ]
+            },
+            "blue1": {
+                        "title": "Blue 1: Lives Countdown",
+                        "prompt": "Ask \"How many lives do you have?\" with int(input(...)). Use a while loop to count down lives to 1, then print \"Game over\".",
+                        "requireInput": true,
+                        "requireInt": true,
+                        "requireWhile": true,
+                        "tests": [
+                                    {
+                                                "inputs": [
+                                                            "3"
+                                                ],
+                                                "expected": [
+                                                            "3",
+                                                            "2",
+                                                            "1",
+                                                            "Game over"
+                                                ]
+                                    },
+                                    {
+                                                "inputs": [
+                                                            "2"
+                                                ],
+                                                "expected": [
+                                                            "2",
+                                                            "1",
+                                                            "Game over"
+                                                ]
+                                    }
+                        ]
+            },
+            "blue2": {
+                        "title": "Blue 2: Rocket Countdown",
+                        "prompt": "Ask for a countdown number with int(input(...)). Use a while loop to count down to 1, then print \"Blast off!\".",
+                        "requireInput": true,
+                        "requireInt": true,
+                        "requireWhile": true,
+                        "tests": [
+                                    {
+                                                "inputs": [
+                                                            "3"
+                                                ],
+                                                "expected": [
+                                                            "3",
+                                                            "2",
+                                                            "1",
+                                                            "Blast off!"
+                                                ]
+                                    },
+                                    {
+                                                "inputs": [
+                                                            "2"
+                                                ],
+                                                "expected": [
+                                                            "2",
+                                                            "1",
+                                                            "Blast off!"
+                                                ]
+                                    }
+                        ]
+            }
+};
+        const TASK_IDS = Object.keys(TASK_CONFIG);
+
+        let currentTaskId = "red1";
+        let currentMode = "blocks";
+
+        let taskState = {};
+        TASK_IDS.forEach(id => {
+            taskState[id] = {
+                blocks: [],
+                pythonCode: "# Start code here\n",
+                blocksPassed: false,
+                pythonPassed: false
+            };
+        });
+
+        /* --- 2. BLOCKS TO PYTHON CODE GENERATOR --- */
+        function cleanStr(val) {
+            return (val || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        }
+
+        function formatCondVal(raw) {
+            const t = (raw || "").trim();
+            if (!t) return '""';
+            if (/^-?\d+(\.\d+)?$/.test(t)) return t;
+            if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t;
+            return '"' + cleanStr(t) + '"';
+        }
+
+        function generatePythonFromBlocks(blocks) {
+            let lines = ["# Start code here"];
+            blocks.forEach(b => {
+                const pad = "    ".repeat(b.indent || 0);
+                if (b.type === "var_num") {
+                    lines.push(`${pad}${(b.varName || "").trim()} = ${(b.val || "").trim()}`);
+                } else if (b.type === "var_str") {
+                    lines.push(`${pad}${(b.varName || "").trim()} = "${cleanStr(b.val)}"`);
+                } else if (b.type === "var_input") {
+                    lines.push(`${pad}${(b.varName || "").trim()} = input("${cleanStr(b.prompt)}")`);
+                } else if (b.type === "var_int_input") {
+                    lines.push(`${pad}${(b.varName || "").trim()} = int(input("${cleanStr(b.prompt)}"))`);
+                } else if (b.type === "var_math") {
+                    const v = (b.varName || "").trim();
+                    lines.push(`${pad}${v} = ${v} ${b.op || "+"} ${(b.val || "").trim()}`);
+                } else if (b.type === "print_str") {
+                    lines.push(`${pad}print("${cleanStr(b.text)}")`);
+                } else if (b.type === "print_var") {
+                    lines.push(`${pad}print(${(b.varName || "").trim()})`);
+                } else if (b.type === "print_concat_tv") {
+                    lines.push(`${pad}print("${cleanStr(b.text)}" + ${(b.varName || "").trim()})`);
+                } else if (b.type === "print_concat_vtv") {
+                    lines.push(`${pad}print(${(b.var1 || "").trim()} + "${cleanStr(b.text)}" + ${(b.var2 || "").trim()})`);
+                } else if (b.type === "if_block") {
+                    lines.push(`${pad}if ${(b.varName || "").trim()} ${b.op || "=="} ${formatCondVal(b.val)}:`);
+                } else if (b.type === "elif_block") {
+                    lines.push(`${pad}elif ${(b.varName || "").trim()} ${b.op || ">="} ${formatCondVal(b.val)}:`);
+                } else if (b.type === "else_block") {
+                    lines.push(`${pad}else:`);
+                } else if (b.type === "for_loop") {
+                    lines.push(`${pad}for i in range(${(b.count || "").trim()}):`);
+                } else if (b.type === "while_loop") {
+                    lines.push(`${pad}while ${(b.varName || "").trim()} ${b.op || ">"} ${(b.val || "").trim()}:`);
+                }
+            });
+            return lines.join("\n");
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function renderCodePanel(codeStr) {
+            const lines = codeStr.split("\n");
+            let html = "";
+            lines.forEach((line, idx) => {
+                let colored = escapeHtml(line);
+                if (line.trim().startsWith("#")) {
+                    colored = `<span style="color:#64748b;">${colored}</span>`;
+                } else {
+                    colored = colored
+                        .replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g, '<span style="color:#fde047;">$1</span>')
+                        .replace(/\b(if|elif|else|for|in|while)\b/g, '<span style="color:#c084fc;">$1</span>')
+                        .replace(/\b(print|input|int|float|str|range)\b/g, '<span style="color:#38bdf8;">$1</span>');
+                }
+                html += `<div><span class="eb-line-num">${idx + 1}</span>${colored}</div>`;
+            });
+            document.getElementById("eb-code-view").innerHTML = html;
+        }
+
+        /* --- 3. BLOCKS CANVAS RENDERING (ALL NEW BLOCKS START BLANK) --- */
+        function makeInput(value, placeholder, cls, onChange) {
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.className = "eb-block-input" + (cls ? " " + cls : "");
+            inp.value = value !== undefined ? value : "";
+            inp.placeholder = placeholder;
+            inp.addEventListener("input", function () {
+                onChange(this.value);
+                renderCodePanel(generatePythonFromBlocks(taskState[currentTaskId].blocks));
+                updateTaskCardUI(currentTaskId);
+                saveProgress(false);
+            });
+            return inp;
+        }
+
+        function makeSpan(text) {
+            const s = document.createElement("span");
+            s.textContent = text;
+            return s;
+        }
+
+        function makeOpSelect(options, currentVal, onChange) {
+            const sel = document.createElement("select");
+            sel.className = "eb-block-select";
+            options.forEach(op => {
+                const opt = document.createElement("option");
+                opt.value = op;
+                opt.textContent = op;
+                if (currentVal === op) opt.selected = true;
+                sel.appendChild(opt);
+            });
+            sel.addEventListener("change", function () {
+                onChange(this.value);
+                renderCodePanel(generatePythonFromBlocks(taskState[currentTaskId].blocks));
+                updateTaskCardUI(currentTaskId);
+                saveProgress(false);
+            });
+            return sel;
+        }
+
+        function renderBlocksCanvas() {
+            const state = taskState[currentTaskId];
+            const stack = document.getElementById("eb-block-stack");
+            const hint = document.getElementById("eb-empty-hint");
+            stack.innerHTML = "";
+            hint.style.display = state.blocks.length === 0 ? "block" : "none";
+
+            state.blocks.forEach((block, index) => {
+                const div = document.createElement("div");
+                let colorCls = "eb-block-print";
+                if (block.type.startsWith("var_")) colorCls = "eb-block-var";
+                else if (block.type === "if_block" || block.type === "elif_block" || block.type === "else_block") colorCls = "eb-block-logic";
+                else if (block.type === "for_loop" || block.type === "while_loop") colorCls = "eb-block-loop";
+
+                div.className = "eb-block " + colorCls;
+                if (block.indent) {
+                    div.style.marginLeft = (block.indent * 26) + "px";
+                }
+
+                if (block.type === "var_num") {
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeSpan("="));
+                    div.appendChild(makeInput(block.val, "number", "narrow", v => block.val = v));
+                } else if (block.type === "var_str") {
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeSpan('= "'));
+                    div.appendChild(makeInput(block.val, "text", "wide", v => block.val = v));
+                    div.appendChild(makeSpan('"'));
+                } else if (block.type === "var_input") {
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeSpan('= input("'));
+                    div.appendChild(makeInput(block.prompt, "question", "wide", v => block.prompt = v));
+                    div.appendChild(makeSpan('")'));
+                } else if (block.type === "var_int_input") {
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeSpan('= int(input("'));
+                    div.appendChild(makeInput(block.prompt, "question", "wide", v => block.prompt = v));
+                    div.appendChild(makeSpan('"))'));
+                } else if (block.type === "var_math") {
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeSpan("="));
+                    const mirrorSpan = makeSpan((block.varName || "___").trim());
+                    div.appendChild(mirrorSpan);
+                    div.firstChild.addEventListener("input", function () {
+                        mirrorSpan.textContent = (this.value || "___").trim();
+                    });
+                    div.appendChild(makeOpSelect(["+", "-"], block.op || "+", v => block.op = v));
+                    div.appendChild(makeInput(block.val, "num", "narrow", v => block.val = v));
+                } else if (block.type === "print_str") {
+                    div.appendChild(makeSpan('print("'));
+                    div.appendChild(makeInput(block.text, "text", "wide", v => block.text = v));
+                    div.appendChild(makeSpan('")'));
+                } else if (block.type === "print_var") {
+                    div.appendChild(makeSpan("print("));
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeSpan(")"));
+                } else if (block.type === "print_concat_tv") {
+                    div.appendChild(makeSpan('print("'));
+                    div.appendChild(makeInput(block.text, "text", "wide", v => block.text = v));
+                    div.appendChild(makeSpan('" +'));
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeSpan(")"));
+                } else if (block.type === "print_concat_vtv") {
+                    div.appendChild(makeSpan("print("));
+                    div.appendChild(makeInput(block.var1, "var 1", "", v => block.var1 = v));
+                    div.appendChild(makeSpan('+ "'));
+                    div.appendChild(makeInput(block.text, "text", "wide", v => block.text = v));
+                    div.appendChild(makeSpan('" +'));
+                    div.appendChild(makeInput(block.var2, "var 2", "", v => block.var2 = v));
+                    div.appendChild(makeSpan(")"));
+                } else if (block.type === "if_block" || block.type === "elif_block") {
+                    div.appendChild(makeSpan(block.type === "if_block" ? "if" : "elif"));
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeOpSelect(["==", "!=", ">", ">=", "<", "<="], block.op || "==", v => block.op = v));
+                    div.appendChild(makeInput(block.val, "value", "", v => block.val = v));
+                    div.appendChild(makeSpan(":"));
+                } else if (block.type === "else_block") {
+                    div.appendChild(makeSpan("else:"));
+                } else if (block.type === "for_loop") {
+                    div.appendChild(makeSpan("for i in range("));
+                    div.appendChild(makeInput(block.count, "times / var", "", v => block.count = v));
+                    div.appendChild(makeSpan("):"));
+                } else if (block.type === "while_loop") {
+                    div.appendChild(makeSpan("while"));
+                    div.appendChild(makeInput(block.varName, "var name", "", v => block.varName = v));
+                    div.appendChild(makeOpSelect([">", ">=", "<", "<=", "!="], block.op || ">", v => block.op = v));
+                    div.appendChild(makeInput(block.val, "num", "narrow", v => block.val = v));
+                    div.appendChild(makeSpan(":"));
+                }
+
+                const btnGroup = document.createElement("span");
+                btnGroup.className = "eb-block-btns";
+
+                if (typeof ALLOW_INDENT !== "undefined" && ALLOW_INDENT) {
+                    const outBtn = document.createElement("button");
+                    outBtn.type = "button";
+                    outBtn.className = "eb-mini-btn";
+                    outBtn.title = "Unindent left";
+                    outBtn.textContent = "⇤";
+                    outBtn.onclick = () => changeIndent(index, -1);
+
+                    const inBtn = document.createElement("button");
+                    inBtn.type = "button";
+                    inBtn.className = "eb-mini-btn";
+                    inBtn.title = "Indent right (inside if/loop)";
+                    inBtn.textContent = "⇥";
+                    inBtn.onclick = () => changeIndent(index, 1);
+
+                    btnGroup.appendChild(outBtn);
+                    btnGroup.appendChild(inBtn);
+                }
+
+                const upBtn = document.createElement("button");
+                upBtn.type = "button";
+                upBtn.className = "eb-mini-btn";
+                upBtn.title = "Move up";
+                upBtn.textContent = "↑";
+                upBtn.onclick = () => moveBlock(index, -1);
+
+                const downBtn = document.createElement("button");
+                downBtn.type = "button";
+                downBtn.className = "eb-mini-btn";
+                downBtn.title = "Move down";
+                downBtn.textContent = "↓";
+                downBtn.onclick = () => moveBlock(index, 1);
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "eb-mini-btn";
+                delBtn.title = "Delete block";
+                delBtn.textContent = "✕";
+                delBtn.onclick = () => deleteBlock(index);
+
+                btnGroup.appendChild(upBtn);
+                btnGroup.appendChild(downBtn);
+                btnGroup.appendChild(delBtn);
+                div.appendChild(btnGroup);
+
+                stack.appendChild(div);
+            });
+
+            renderCodePanel(generatePythonFromBlocks(state.blocks));
+        }
+
+        function addBlock(type) {
+            const arr = taskState[currentTaskId].blocks;
+            let autoIndent = 0;
+            const isHeader = (type === "if_block" || type === "elif_block" || type === "else_block" || type === "for_loop" || type === "while_loop");
+            if (typeof ALLOW_INDENT !== "undefined" && ALLOW_INDENT && arr.length > 0 && !isHeader) {
+                const prev = arr[arr.length - 1];
+                if (prev.type === "if_block" || prev.type === "elif_block" || prev.type === "else_block" || prev.type === "for_loop" || prev.type === "while_loop") {
+                    autoIndent = (prev.indent || 0) + 1;
+                } else {
+                    autoIndent = prev.indent || 0;
+                }
+            }
+
+            const defaults = {
+                var_num: { type: "var_num", varName: "", val: "", indent: autoIndent },
+                var_str: { type: "var_str", varName: "", val: "", indent: autoIndent },
+                var_input: { type: "var_input", varName: "", prompt: "", indent: autoIndent },
+                var_int_input: { type: "var_int_input", varName: "", prompt: "", indent: autoIndent },
+                var_math: { type: "var_math", varName: "", op: "+", val: "", indent: autoIndent },
+                print_str: { type: "print_str", text: "", indent: autoIndent },
+                print_var: { type: "print_var", varName: "", indent: autoIndent },
+                print_concat_tv: { type: "print_concat_tv", text: "", varName: "", indent: autoIndent },
+                print_concat_vtv: { type: "print_concat_vtv", var1: "", text: "", var2: "", indent: autoIndent },
+                if_block: { type: "if_block", varName: "", op: "==", val: "", indent: 0 },
+                elif_block: { type: "elif_block", varName: "", op: ">=", val: "", indent: 0 },
+                else_block: { type: "else_block", indent: 0 },
+                for_loop: { type: "for_loop", count: "", indent: 0 },
+                while_loop: { type: "while_loop", varName: "", op: ">", val: "", indent: 0 }
+            };
+            arr.push(Object.assign({}, defaults[type]));
+            renderBlocksCanvas();
+            updateTaskCardUI(currentTaskId);
+            saveProgress(false);
+        }
+
+        function changeIndent(index, delta) {
+            const b = taskState[currentTaskId].blocks[index];
+            b.indent = Math.max(0, Math.min(2, (b.indent || 0) + delta));
+            renderBlocksCanvas();
+            updateTaskCardUI(currentTaskId);
+            saveProgress(false);
+        }
+
+        function moveBlock(index, dir) {
+            const arr = taskState[currentTaskId].blocks;
+            const target = index + dir;
+            if (target < 0 || target >= arr.length) return;
+            const temp = arr[index];
+            arr[index] = arr[target];
+            arr[target] = temp;
+            renderBlocksCanvas();
+            updateTaskCardUI(currentTaskId);
+            saveProgress(false);
+        }
+
+        function deleteBlock(index) {
+            taskState[currentTaskId].blocks.splice(index, 1);
+            renderBlocksCanvas();
+            updateTaskCardUI(currentTaskId);
+            saveProgress(false);
+        }
+
+        function clearCurrentTaskWorkspace() {
+            if (currentMode === "blocks") {
+                taskState[currentTaskId].blocks = [];
+                renderBlocksCanvas();
+            } else {
+                taskState[currentTaskId].pythonCode = "# Start code here\n";
+                document.getElementById("eb-python-textarea").value = taskState[currentTaskId].pythonCode;
+                renderCodePanel(taskState[currentTaskId].pythonCode);
+            }
+            updateTaskCardUI(currentTaskId);
+            saveProgress(false);
+        }
+
+        function setStudioMode(mode) {
+            currentMode = mode;
+            document.getElementById("mode-btn-blocks").classList.toggle("active", mode === "blocks");
+            document.getElementById("mode-btn-python").classList.toggle("active", mode === "python");
+
+            const grid = document.getElementById("eb-workspace-grid");
+            const toolbox = document.getElementById("eb-toolbox");
+            const canvas = document.getElementById("eb-canvas");
+            const pyWrap = document.getElementById("eb-python-editor-wrap");
+
+            if (mode === "blocks") {
+                grid.classList.remove("python-only");
+                toolbox.style.display = "flex";
+                canvas.style.display = "block";
+                pyWrap.style.display = "none";
+                renderBlocksCanvas();
+            } else {
+                grid.classList.add("python-only");
+                toolbox.style.display = "none";
+                canvas.style.display = "none";
+                pyWrap.style.display = "flex";
+                const ta = document.getElementById("eb-python-textarea");
+                ta.value = taskState[currentTaskId].pythonCode;
+                renderCodePanel(ta.value);
+            }
+            document.getElementById("eb-console-feedback").style.display = "none";
+        }
+
+        function switchRightTab(tab) {
+            document.getElementById("tab-btn-code").classList.toggle("active", tab === "code");
+            document.getElementById("tab-btn-output").classList.toggle("active", tab === "output");
+            document.getElementById("eb-code-view").style.display = tab === "code" ? "block" : "none";
+            document.getElementById("eb-output-view").style.display = tab === "output" ? "block" : "none";
+        }
+
+        function selectTask(taskId, preferredMode = null) {
+            currentTaskId = taskId;
+            document.getElementById("eb-task-selector").value = taskId;
+            document.getElementById("eb-active-prompt").innerHTML =
+                `<strong>${TASK_CONFIG[taskId].title}:</strong> ${TASK_CONFIG[taskId].prompt}`;
+
+            TASK_IDS.forEach(id => {
+                document.getElementById("box-" + id).classList.toggle("active-task", id === taskId);
+            });
+
+            setStudioMode(preferredMode || currentMode);
+            switchRightTab("code");
+        }
+
+        function openTaskInStudio(taskId, preferredMode) {
+            selectTask(taskId, preferredMode);
+            document.getElementById("edublocks-studio").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        const pyTextarea = document.getElementById("eb-python-textarea");
+        pyTextarea.addEventListener("input", function () {
+            taskState[currentTaskId].pythonCode = this.value;
+            renderCodePanel(this.value);
+            updateTaskCardUI(currentTaskId);
+            saveProgress(false);
+        });
+        pyTextarea.addEventListener("keydown", function (e) {
+            if (e.key === "Tab") {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+                this.dispatchEvent(new Event("input"));
+            }
+        });
+
+        /* --- 4. BUILT-IN FIREWALL-PROOF PYTHON INTERPRETER --- */
+        function splitOutsideQuotes(str, delimiterChar) {
+            const parts = [];
+            let current = "", inQuote = null, depth = 0;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                if (inQuote) {
+                    current += ch;
+                    if (ch === inQuote && str[i - 1] !== "\\") inQuote = null;
+                } else {
+                    if (ch === '"' || ch === "'") { inQuote = ch; current += ch; }
+                    else if (ch === "(") { depth++; current += ch; }
+                    else if (ch === ")") { depth--; current += ch; }
+                    else if (ch === delimiterChar && depth === 0) { parts.push(current); current = ""; }
+                    else current += ch;
+                }
+            }
+            parts.push(current);
+            return parts;
+        }
+
+        function tokenizeExpr(expr) {
+            const tokens = [];
+            let current = "", inQuote = null, depth = 0;
+            for (let i = 0; i < expr.length; i++) {
+                const ch = expr[i];
+                if (inQuote) {
+                    current += ch;
+                    if (ch === inQuote && expr[i - 1] !== "\\") inQuote = null;
+                } else {
+                    if (ch === '"' || ch === "'") { inQuote = ch; current += ch; }
+                    else if (ch === "(") { depth++; current += ch; }
+                    else if (ch === ")") { depth--; current += ch; }
+                    else if ((ch === "+" || ch === "-") && depth === 0) {
+                        if (current.trim() === "" && ch === "-") current += ch;
+                        else {
+                            tokens.push({ kind: "term", raw: current.trim() });
+                            tokens.push({ kind: "op", op: ch });
+                            current = "";
+                        }
+                    } else current += ch;
+                }
+            }
+            if (current.trim() !== "") tokens.push({ kind: "term", raw: current.trim() });
+            return tokens;
+        }
+
+        function evalTerm(raw, ctx, lineNum) {
+            const norm = raw.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").trim();
+
+            // input("...")
+            const inputMatch = norm.match(/^input\s*\((.*)\)$/);
+            if (inputMatch) {
+                let promptText = "";
+                const inner = inputMatch[1].trim();
+                if (inner) {
+                    const pEval = evalExpr(inner, ctx, lineNum);
+                    if (!pEval.ok) return pEval;
+                    promptText = String(pEval.value);
+                }
+                const supplied = ctx.inputIdx < ctx.inputs.length ? String(ctx.inputs[ctx.inputIdx++]) : "";
+                ctx.usedInput = true;
+                ctx.transcript.push((promptText ? promptText + " " : "> ") + supplied);
+                return { ok: true, type: "str", value: supplied, usedVar: false, usedConcat: false };
+            }
+
+            // int(...)
+            const intMatch = norm.match(/^int\s*\((.*)\)$/);
+            if (intMatch) {
+                const inner = evalExpr(intMatch[1], ctx, lineNum);
+                if (!inner.ok) return inner;
+                const n = parseInt(String(inner.value).trim(), 10);
+                if (isNaN(n)) return { ok: false, error: `Line ${lineNum} — ValueError: Cannot convert "${inner.value}" to an integer.` };
+                ctx.usedInt = true;
+                return { ok: true, type: "num", value: n, usedVar: inner.usedVar, usedConcat: false };
+            }
+
+            // float(...)
+            const floatMatch = norm.match(/^float\s*\((.*)\)$/);
+            if (floatMatch) {
+                const inner = evalExpr(floatMatch[1], ctx, lineNum);
+                if (!inner.ok) return inner;
+                const n = parseFloat(String(inner.value).trim());
+                if (isNaN(n)) return { ok: false, error: `Line ${lineNum} — ValueError: Cannot convert "${inner.value}" to a float.` };
+                ctx.usedInt = true;
+                return { ok: true, type: "num", value: n, usedVar: inner.usedVar, usedConcat: false };
+            }
+
+            // str(...)
+            const strCall = norm.match(/^str\s*\((.*)\)$/);
+            if (strCall) {
+                const inner = evalExpr(strCall[1], ctx, lineNum);
+                if (!inner.ok) return inner;
+                return { ok: true, type: "str", value: String(inner.value), usedVar: inner.usedVar, usedConcat: inner.usedConcat };
+            }
+
+            // .lower() helper on variables
+            const lowerCall = norm.match(/^([A-Za-z_][A-Za-z0-9_]*)\.lower\(\)$/);
+            if (lowerCall) {
+                const vName = lowerCall[1];
+                if (!Object.prototype.hasOwnProperty.call(ctx.env, vName)) {
+                    return { ok: false, error: `Line ${lineNum} — NameError: Variable '${vName}' is not defined.` };
+                }
+                return { ok: true, type: "str", value: String(ctx.env[vName].value).toLowerCase(), usedVar: true, usedConcat: false };
+            }
+
+            // String literal
+            const strMatch = norm.match(/^"((?:[^"\\]|\\.)*)"$/) || norm.match(/^'((?:[^'\\]|\\.)*)'$/);
+            if (strMatch) {
+                return { ok: true, type: "str", value: strMatch[1].replace(/\\"/g, '"').replace(/\\'/g, "'"), usedVar: false, usedConcat: false };
+            }
+            if (norm.startsWith('"') || norm.startsWith("'")) {
+                return { ok: false, error: `Line ${lineNum} — SyntaxError: Unclosed speech marks.` };
+            }
+
+            // Number literal
+            if (/^-?\d+(\.\d+)?$/.test(norm)) {
+                return { ok: true, type: "num", value: Number(norm), usedVar: false, usedConcat: false };
+            }
+
+            // Variable lookup
+            if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(norm)) {
+                if (Object.prototype.hasOwnProperty.call(ctx.env, norm)) {
+                    return { ok: true, type: ctx.env[norm].type, value: ctx.env[norm].value, usedVar: true, usedConcat: false };
+                }
+                return {
+                    ok: false,
+                    error: `Line ${lineNum} — NameError: Variable '${norm}' is not defined.\nTip: Check spelling/capitals, or assign '${norm}' before using it.`
+                };
+            }
+
+            return { ok: false, error: `Line ${lineNum} — SyntaxError: Could not understand "${norm}".` };
+        }
+
+        function evalExpr(expr, ctx, lineNum) {
+            const tokens = tokenizeExpr(expr.trim());
+            if (tokens.length === 0) return { ok: false, error: `Line ${lineNum} — SyntaxError: Missing value.` };
+
+            let first = evalTerm(tokens[0].raw, ctx, lineNum);
+            if (!first.ok) return first;
+
+            let curType = first.type, curVal = first.value;
+            let usedVar = first.usedVar, usedConcat = first.usedConcat;
+
+            for (let i = 1; i < tokens.length; i += 2) {
+                const op = tokens[i].op;
+                if (!tokens[i + 1]) return { ok: false, error: `Line ${lineNum} — SyntaxError: Missing value after '${op}'.` };
+                const next = evalTerm(tokens[i + 1].raw, ctx, lineNum);
+                if (!next.ok) return next;
+                if (next.usedVar) usedVar = true;
+
+                if (curType === "num" && next.type === "num") {
+                    curVal = op === "+" ? curVal + next.value : curVal - next.value;
+                } else if (curType === "str" && next.type === "str") {
+                    if (op === "-") return { ok: false, error: `Line ${lineNum} — TypeError: Cannot subtract text strings.` };
+                    curVal = curVal + next.value;
+                    usedConcat = true;
+                } else {
+                    return {
+                        ok: false,
+                        error: `Line ${lineNum} — TypeError: Cannot use '+' between text and a number.\nTip: Use str(variable) or int(input(...)) as needed.`
+                    };
+                }
+            }
+            return { ok: true, type: curType, value: curVal, usedVar, usedConcat };
+        }
+
+        function evalCondition(condStr, ctx, lineNum) {
+            // Support 'and' for range checks like score >= 10 and score <= 20
+            const andParts = condStr.split(/\s+and\s+/);
+            if (andParts.length > 1) {
+                for (let p = 0; p < andParts.length; p++) {
+                    const r = evalCondition(andParts[p], ctx, lineNum);
+                    if (!r.ok) return r;
+                    if (!r.value) return { ok: true, value: false };
+                }
+                return { ok: true, value: true };
+            }
+
+            const m = condStr.match(/^(.*?)\s*(==|!=|>=|<=|>|<)\s*(.*)$/);
+            if (!m) {
+                return { ok: false, error: `Line ${lineNum} — SyntaxError: Invalid condition "${condStr}".\nTip: Use ==, !=, >, >=, <, or <=.` };
+            }
+            const lhs = evalExpr(m[1], ctx, lineNum);
+            if (!lhs.ok) return lhs;
+            const op = m[2];
+            const rhs = evalExpr(m[3], ctx, lineNum);
+            if (!rhs.ok) return rhs;
+
+            if ((op === ">" || op === ">=" || op === "<" || op === "<=") && lhs.type !== rhs.type) {
+                return {
+                    ok: false,
+                    error: `Line ${lineNum} — TypeError: Cannot compare text (string) and a number with '${op}'.\nTip: Remember to convert number inputs using int(input(...))!`
+                };
+            }
+
+            let lv = lhs.value, rv = rhs.value;
+            if (lhs.type === "str" && rhs.type === "str") {
+                lv = lv.toLowerCase();
+                rv = rv.toLowerCase();
+            }
+
+            let res = false;
+            if (op === "==") res = (lv === rv);
+            else if (op === "!=") res = (lv !== rv);
+            else if (op === ">") res = (lv > rv);
+            else if (op === ">=") res = (lv >= rv);
+            else if (op === "<") res = (lv < rv);
+            else if (op === "<=") res = (lv <= rv);
+            return { ok: true, value: res };
+        }
+
+        function parseStatements(code) {
+            const rawLines = code.split(/\r?\n/);
+            const items = [];
+            for (let i = 0; i < rawLines.length; i++) {
+                const expanded = rawLines[i].replace(/\t/g, "    ");
+                const trimmed = expanded.trim();
+                if (!trimmed || trimmed.startsWith("#")) continue;
+                const indent = expanded.length - expanded.trimStart().length;
+                items.push({ lineNum: i + 1, indent, text: trimmed });
+            }
+
+            function buildBlock(startIdx, minIndent) {
+                const stmts = [];
+                let i = startIdx;
+                while (i < items.length) {
+                    const cur = items[i];
+                    if (cur.indent < minIndent) break;
+                    if (cur.indent > minIndent) {
+                        return { ok: false, error: `Line ${cur.lineNum} — IndentationError: Unexpected indent.` };
+                    }
+                    const t = cur.text;
+                    if (/^(if|elif|for|while)\b.*:$/.test(t) || /^else\s*:$/.test(t)) {
+                        if (i + 1 >= items.length || items[i + 1].indent <= cur.indent) {
+                            return { ok: false, error: `Line ${cur.lineNum} — IndentationError: Expected an indented line after "${t}".` };
+                        }
+                        const child = buildBlock(i + 1, items[i + 1].indent);
+                        if (!child.ok) return child;
+                        stmts.push({ lineNum: cur.lineNum, text: t, body: child.stmts });
+                        i = child.nextIdx;
+                    } else {
+                        stmts.push({ lineNum: cur.lineNum, text: t, body: null });
+                        i++;
+                    }
+                }
+                return { ok: true, stmts, nextIdx: i };
+            }
+
+            if (items.length === 0) return { ok: true, stmts: [] };
+            if (items[0].indent !== 0) return { ok: false, error: `Line ${items[0].lineNum} — IndentationError: First line should not be indented.` };
+            return buildBlock(0, 0);
+        }
+
+        function execBlock(stmts, ctx) {
+            let idx = 0;
+            while (idx < stmts.length) {
+                ctx.steps++;
+                if (ctx.steps > 250) {
+                    return { ok: false, error: "RuntimeError: Infinite loop detected! Make sure your while loop updates the variable so it can stop." };
+                }
+
+                const s = stmts[idx];
+                const t = s.text;
+                const lineNum = s.lineNum;
+
+                // Capital Print catch
+                if (/^Print\s*\(/.test(t)) {
+                    return { ok: false, error: `Line ${lineNum} — NameError: name 'Print' is not defined.\nTip: Change 'Print' to lowercase 'print'.` };
+                }
+
+                // IF / ELIF / ELSE chain
+                if (/^if\s+(.+):$/.test(t)) {
+                    ctx.usedIf = true;
+                    const chain = [{ type: "if", cond: t.match(/^if\s+(.+):$/)[1], body: s.body, lineNum }];
+                    idx++;
+                    while (idx < stmts.length) {
+                        const nxt = stmts[idx];
+                        if (/^elif\s+(.+):$/.test(nxt.text)) {
+                            ctx.usedElif = true;
+                            chain.push({ type: "elif", cond: nxt.text.match(/^elif\s+(.+):$/)[1], body: nxt.body, lineNum: nxt.lineNum });
+                            idx++;
+                        } else if (/^else\s*:$/.test(nxt.text)) {
+                            ctx.usedElse = true;
+                            chain.push({ type: "else", cond: null, body: nxt.body, lineNum: nxt.lineNum });
+                            idx++;
+                            break;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    for (let c = 0; c < chain.length; c++) {
+                        if (chain[c].type === "else") {
+                            const r = execBlock(chain[c].body, ctx);
+                            if (!r.ok) return r;
+                            break;
+                        } else {
+                            const condRes = evalCondition(chain[c].cond, ctx, chain[c].lineNum);
+                            if (!condRes.ok) return condRes;
+                            if (condRes.value) {
+                                const r = execBlock(chain[c].body, ctx);
+                                if (!r.ok) return r;
+                                break;
+                            }
+                        }
+                    }
+                    continue;
+                }
+
+                if (/^(elif\b|else\s*:)/.test(t)) {
+                    return { ok: false, error: `Line ${lineNum} — SyntaxError: '${t}' must come directly after an 'if' block.` };
+                }
+
+                // FOR LOOP
+                const forMatch = t.match(/^for\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+range\s*\((.*)\)\s*:$/);
+                if (forMatch) {
+                    ctx.usedFor = true;
+                    const loopVar = forMatch[1];
+                    const rangeArgs = splitOutsideQuotes(forMatch[2], ",").map(a => a.trim()).filter(Boolean);
+                    let start = 0, stop = 0, step = 1;
+                    if (rangeArgs.length === 1) {
+                        const r0 = evalExpr(rangeArgs[0], ctx, lineNum);
+                        if (!r0.ok) return r0;
+                        if (r0.type !== "num") return { ok: false, error: `Line ${lineNum} — TypeError: range() needs a number, not text.\nTip: Convert input with int(input(...))!` };
+                        stop = Math.floor(r0.value);
+                    } else if (rangeArgs.length >= 2) {
+                        const r0 = evalExpr(rangeArgs[0], ctx, lineNum);
+                        const r1 = evalExpr(rangeArgs[1], ctx, lineNum);
+                        if (!r0.ok) return r0;
+                        if (!r1.ok) return r1;
+                        start = Math.floor(r0.value);
+                        stop = Math.floor(r1.value);
+                        if (rangeArgs.length === 3) {
+                            const r2 = evalExpr(rangeArgs[2], ctx, lineNum);
+                            if (!r2.ok) return r2;
+                            step = Math.floor(r2.value);
+                            if (step === 0) return { ok: false, error: `Line ${lineNum} — ValueError: range() step cannot be 0.` };
+                        }
+                    } else {
+                        return { ok: false, error: `Line ${lineNum} — SyntaxError: range() needs a number inside the brackets.` };
+                    }
+
+                    if (Math.abs(stop - start) > 100) {
+                        return { ok: false, error: `Line ${lineNum} — Loop limit exceeded (max 100 repeats in studio).` };
+                    }
+
+                    for (let k = start; step > 0 ? k < stop : k > stop; k += step) {
+                        ctx.env[loopVar] = { type: "num", value: k };
+                        const r = execBlock(s.body, ctx);
+                        if (!r.ok) return r;
+                    }
+                    idx++;
+                    continue;
+                }
+
+                // WHILE LOOP
+                const whileMatch = t.match(/^while\s+(.+):$/);
+                if (whileMatch) {
+                    ctx.usedWhile = true;
+                    const condStr = whileMatch[1];
+                    let guard = 0;
+                    while (true) {
+                        guard++;
+                        if (guard > 100) {
+                            return { ok: false, error: `Line ${lineNum} — Infinite loop detected! Make sure your loop changes the variable so the condition eventually becomes False.` };
+                        }
+                        const cRes = evalCondition(condStr, ctx, lineNum);
+                        if (!cRes.ok) return cRes;
+                        if (!cRes.value) break;
+                        const r = execBlock(s.body, ctx);
+                        if (!r.ok) return r;
+                    }
+                    idx++;
+                    continue;
+                }
+
+                // PRINT
+                const printMatch = t.match(/^print\s*\((.*)\)$/);
+                if (printMatch) {
+                    const inner = printMatch[1].trim();
+                    if (!inner) {
+                        ctx.outputs.push("");
+                        ctx.transcript.push("");
+                        idx++;
+                        continue;
+                    }
+                    const args = splitOutsideQuotes(inner, ",");
+                    const evaluatedArgs = [];
+                    for (let a = 0; a < args.length; a++) {
+                        const res = evalExpr(args[a], ctx, lineNum);
+                        if (!res.ok) return res;
+                        if (res.usedConcat) ctx.usedConcatInPrint = true;
+                        if (res.usedVar) ctx.usedVarInPrint = true;
+                        evaluatedArgs.push(String(res.value));
+                    }
+                    const lineOut = evaluatedArgs.join(" ");
+                    ctx.outputs.push(lineOut);
+                    ctx.transcript.push(lineOut);
+                    idx++;
+                    continue;
+                }
+
+                if (/^print\s*\(/.test(t) && !t.endsWith(")")) {
+                    return { ok: false, error: `Line ${lineNum} — SyntaxError: Missing closing bracket ')' at the end of print().` };
+                }
+
+                // VARIABLE ASSIGNMENT
+                const eqIdx = t.indexOf("=");
+                if (eqIdx > 0 && t[eqIdx + 1] !== "=" && t[eqIdx - 1] !== "!" && t[eqIdx - 1] !== "<" && t[eqIdx - 1] !== ">") {
+                    const lhs = t.slice(0, eqIdx).trim();
+                    const rhs = t.slice(eqIdx + 1).trim();
+
+                    if (/\s/.test(lhs)) {
+                        return { ok: false, error: `Line ${lineNum} — SyntaxError: Variable name "${lhs}" cannot contain spaces! Use an underscore like favourite_colour.` };
+                    }
+                    if (/^\d/.test(lhs)) {
+                        return { ok: false, error: `Line ${lineNum} — SyntaxError: Variable name "${lhs}" cannot start with a number.` };
+                    }
+                    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(lhs)) {
+                        return { ok: false, error: `Line ${lineNum} — SyntaxError: "${lhs}" is not a valid variable name.` };
+                    }
+                    const res = evalExpr(rhs, ctx, lineNum);
+                    if (!res.ok) return res;
+                    ctx.env[lhs] = { type: res.type, value: res.value };
+                    const lower = lhs.toLowerCase();
+                    ctx.assignCounts[lower] = (ctx.assignCounts[lower] || 0) + 1;
+                    idx++;
+                    continue;
+                }
+
+                return { ok: false, error: `Line ${lineNum} — SyntaxError: Could not understand "${t}".` };
+            }
+            return { ok: true };
+        }
+
+        function runMiniPython(code, testInputs) {
+            const parsed = parseStatements(code);
+            if (!parsed.ok) return { ok: false, error: parsed.error };
+            const ctx = {
+                env: {},
+                assignCounts: {},
+                inputs: testInputs || [],
+                inputIdx: 0,
+                outputs: [],
+                transcript: [],
+                usedInput: false,
+                usedInt: false,
+                usedIf: false,
+                usedElif: false,
+                usedElse: false,
+                usedFor: false,
+                usedWhile: false,
+                usedConcatInPrint: false,
+                usedVarInPrint: false,
+                steps: 0
+            };
+            const execRes = execBlock(parsed.stmts, ctx);
+            if (!execRes.ok) return { ok: false, error: execRes.error };
+            return { ok: true, ctx };
+        }
+
+        function normLine(s) {
+            return String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[!.,?]/g, "").replace(/\s+/g, " ").trim();
+        }
+
+        function runAndCheckCurrentTask() {
+            const state = taskState[currentTaskId];
+            const config = TASK_CONFIG[currentTaskId];
+            const code = currentMode === "blocks" ? generatePythonFromBlocks(state.blocks) : state.pythonCode;
+
+            switchRightTab("output");
+            const consoleEl = document.getElementById("eb-console-text");
+            const fbEl = document.getElementById("eb-console-feedback");
+            fbEl.style.display = "block";
+            fbEl.className = "eb-console-feedback";
+
+            const testCases = config.tests || [{ inputs: [], expected: config.expected || [] }];
+            let transcriptBlocks = [];
+            let allPassed = true;
+            let failReason = "";
+
+            for (let t = 0; t < testCases.length; t++) {
+                const tc = testCases[t];
+                const run = runMiniPython(code, tc.inputs);
+                if (!run.ok) {
+                    consoleEl.innerHTML = `<span style="color:#f87171;">${escapeHtml(run.error)}</span>`;
+                    fbEl.classList.add("err");
+                    fbEl.textContent = "❌ Your code has an error. Read the red tip above and try again!";
+                    return;
+                }
+
+                const ctx = run.ctx;
+                const label = tc.inputs.length > 0
+                    ? `--- Test ${t + 1} (Input: ${tc.inputs.join(", ")}) ---`
+                    : `--- Program Output ---`;
+                transcriptBlocks.push(label + "\n" + (ctx.transcript.length ? ctx.transcript.join("\n") : "(No output printed)"));
+
+                if (!failReason) {
+                    // Structural checks
+                    if (config.requireInput && !ctx.usedInput) {
+                        allPassed = false;
+                        failReason = "⚠️ Make sure you use input() to ask the user a question!";
+                    } else if (config.requireInt && !ctx.usedInt) {
+                        allPassed = false;
+                        failReason = "⚠️ Remember to convert the number input using int(input(...))!";
+                    } else if (config.requireIf && !ctx.usedIf) {
+                        allPassed = false;
+                        failReason = "⚠️ Make sure you use an if statement to make a decision!";
+                    } else if (config.requireElif && !ctx.usedElif) {
+                        allPassed = false;
+                        failReason = "⚠️ Make sure you use if / elif / else for all three options!";
+                    } else if (config.requireFor && !ctx.usedFor) {
+                        allPassed = false;
+                        failReason = "⚠️ Make sure you use a for loop (for i in range(...):) to repeat!";
+                    } else if (config.requireWhile && !ctx.usedWhile) {
+                        allPassed = false;
+                        failReason = "⚠️ Make sure you use a while loop to count down!";
+                    } else if (config.requireConcat && !ctx.usedConcatInPrint) {
+                        allPassed = false;
+                        failReason = '⚠️ Remember to use concatenation (+) to join text and variables!';
+                    } else if (config.requiredVars && config.requiredVars.length > 0) {
+                        const defined = Object.keys(ctx.env).map(k => k.toLowerCase());
+                        const missing = config.requiredVars.filter(v => !defined.includes(v.toLowerCase()));
+                        if (missing.length > 0) {
+                            allPassed = false;
+                            failReason = `⚠️ Make sure you store the value in the variable: ${missing.join(", ")}`;
+                        }
+                    }
+
+                    // Output checks
+                    if (allPassed && tc.expected !== null && tc.expected !== undefined) {
+                        if (tc.matchMode === "contains") {
+                            const joined = normLine(ctx.outputs.join(" "));
+                            const missingTerms = tc.expected.filter(term => !joined.includes(normLine(term)));
+                            if (missingTerms.length > 0) {
+                                allPassed = false;
+                                failReason = `⚠️ On Test ${t + 1}, make sure your output includes: ${tc.expected.join(" and ")}`;
+                            }
+                        } else {
+                            const exact = ctx.outputs.length === tc.expected.length &&
+                                tc.expected.every((exp, idx) => normLine(ctx.outputs[idx]) === normLine(exp));
+                            if (!exact) {
+                                allPassed = false;
+                                const noSpace = ctx.outputs.length === tc.expected.length &&
+                                    tc.expected.every((exp, idx) =>
+                                        normLine(ctx.outputs[idx]).replace(/\s+/g, "") === normLine(exp).replace(/\s+/g, "")
+                                    );
+                                if (noSpace) {
+                                    failReason = '⚠️ Almost! Check your spaces inside speech marks (e.g. "Hello " instead of "Hello").';
+                                } else {
+                                    failReason = `⚠️ Test ${t + 1} expected:\n${tc.expected.join(" / ")}\nCheck your spelling, conditions, or loop count!`;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            consoleEl.textContent = transcriptBlocks.join("\n\n");
+
+            if (allPassed) {
+                if (currentMode === "blocks") state.blocksPassed = true;
+                else state.pythonPassed = true;
+
+                if (state.blocksPassed && state.pythonPassed) {
+                    fbEl.classList.add("both");
+                    fbEl.textContent = `🏆 Double Mastery! You completed ${config.title} in BOTH Blocks and Python!`;
+                } else if (currentMode === "blocks") {
+                    fbEl.classList.add("ok");
+                    fbEl.textContent = `✅ ${config.title} passed in Blocks! Challenge yourself: try completing it in 🐍 Python too!`;
+                } else {
+                    fbEl.classList.add("ok");
+                    fbEl.textContent = `✅ ${config.title} passed in Python! Great coding!`;
+                }
+                updateTaskCardUI(currentTaskId);
+                saveProgress(true);
+            } else {
+                fbEl.classList.add("err");
+                fbEl.textContent = failReason || "⚠️ Output didn't match all tests yet. Try again!";
+            }
+        }
+
+        function updateTaskCardUI(taskId) {
+            const state = taskState[taskId];
+            const box = document.getElementById("box-" + taskId);
+            const blocksPill = document.getElementById("pill-blocks-" + taskId);
+            const pythonPill = document.getElementById("pill-python-" + taskId);
+            const preview = document.getElementById("preview-" + taskId);
+
+            blocksPill.classList.toggle("passed", !!state.blocksPassed);
+            blocksPill.textContent = state.blocksPassed ? "✅ Blocks" : "🧩 Blocks";
+
+            pythonPill.classList.toggle("passed", !!state.pythonPassed);
+            pythonPill.textContent = state.pythonPassed ? "✅ Python" : "🐍 Python";
+
+            const bothDone = state.blocksPassed && state.pythonPassed;
+            const anyDone = state.blocksPassed || state.pythonPassed;
+            box.classList.toggle("task-both-done", bothDone);
+            box.classList.toggle("task-done", anyDone && !bothDone);
+
+            const previews = [];
+            if (state.blocks.length > 0) {
+                previews.push("🧩 Blocks:\n" + generatePythonFromBlocks(state.blocks));
+            }
+            const cleanPy = (state.pythonCode || "").replace(/#.*$/gm, "").trim();
+            if (state.pythonPassed || cleanPy.length > 0) {
+                previews.push("🐍 Python:\n" + state.pythonCode.trim());
+            }
+
+            if (previews.length > 0) {
+                preview.textContent = previews.join("\n\n");
+                preview.style.display = "block";
+            } else {
+                preview.style.display = "none";
+            }
+        }
+
+        /* --- 5. HELPER FOR TEACHER MARKBOOK LABELS --- */
+        function findLabelForInput(el, index) {
+            const row = el.closest(".question-row");
+            if (row) {
+                const lbl = row.querySelector(".question-label");
+                if (lbl && lbl.innerText.trim()) return lbl.innerText.replace(/\s+/g, " ").trim();
+            }
+            if (el.placeholder) return el.placeholder;
+            return "Question " + (index + 1);
+        }
+
+        /* --- 6. FIREBASE AUTO-SAVE & LOAD LOGIC --- */
+        let saveTimer;
+        function saveProgress(immediate = false) {
+            const user = auth.currentUser;
+            if (!user || sessionStorage.getItem("teacherMode") === "true") return;
+
+            const inputs = document.querySelectorAll(".auto-input");
+            const dataToSave = {
+                pageTitle: document.title || LESSON_ID,
+                lastUpdated: Date.now(),
+                tasks: taskState,
+                items: []
+            };
+
+            for (let i = 0; i < inputs.length; i++) {
+                dataToSave["input_" + i] = inputs[i].value;
+                dataToSave.items.push({
+                    index: i,
+                    label: findLabelForInput(inputs[i], i),
+                    value: inputs[i].value,
+                    status: "neutral"
+                });
+            }
+
+            let doneCount = 0, blocksCount = 0, pythonCount = 0;
+            TASK_IDS.forEach(id => {
+                const st = taskState[id];
+                const isDone = st.blocksPassed || st.pythonPassed;
+                if (isDone) doneCount++;
+                if (st.blocksPassed) blocksCount++;
+                if (st.pythonPassed) pythonCount++;
+
+                const modes = [];
+                if (st.blocksPassed) modes.push("Blocks ✅");
+                if (st.pythonPassed) modes.push("Python ✅");
+
+                const summaryParts = [];
+                if (st.blocks && st.blocks.length > 0) summaryParts.push("[Blocks]\n" + generatePythonFromBlocks(st.blocks));
+                if (st.pythonCode && st.pythonCode.replace(/#.*$/gm, "").trim().length > 0) summaryParts.push("[Python]\n" + st.pythonCode.trim());
+
+                dataToSave.items.push({
+                    label: TASK_CONFIG[id].title + (modes.length ? " (" + modes.join(" & ") + ")" : ""),
+                    value: summaryParts.join("\n\n") || "(Not started)",
+                    status: isDone ? "correct" : "neutral"
+                });
+            });
+
+            dataToSave.scoreText = `Tasks: ${doneCount}/${TASK_IDS.length} (Blocks: ${blocksCount}, Python: ${pythonCount})`;
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function () {
+                db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID)
+                  .set(dataToSave, { merge: true })
+                  .catch(function (err) { console.error("Cloud save error:", err); });
+            }, immediate ? 50 : 800);
+        }
+
+        function applySavedData(data) {
+            if (!data) return;
+            const inputs = document.querySelectorAll(".auto-input");
+            for (let i = 0; i < inputs.length; i++) {
+                const savedVal = data["input_" + i] !== undefined
+                    ? data["input_" + i]
+                    : (data.items && data.items[i] ? data.items[i].value : undefined);
+                if (savedVal !== undefined) {
+                    inputs[i].value = savedVal;
+                    if (inputs[i].tagName.toLowerCase() === "textarea") {
+                        inputs[i].style.height = "auto";
+                        inputs[i].style.height = inputs[i].scrollHeight + "px";
+                    }
+                }
+            }
+            if (data.tasks) {
+                TASK_IDS.forEach(id => {
+                    if (data.tasks[id]) taskState[id] = Object.assign(taskState[id], data.tasks[id]);
+                    updateTaskCardUI(id);
+                });
+                selectTask(currentTaskId, currentMode);
+            }
+        }
+
+        auth.onAuthStateChanged(async function (user) {
+            const isTeacher = sessionStorage.getItem("teacherMode") === "true";
+            const inspectedUid = sessionStorage.getItem("inspectStudentUid");
+
+            if (isTeacher && inspectedUid) {
+                try {
+                    const doc = await db.collection("users").doc(inspectedUid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) { console.error("Error loading inspected student data:", err); }
+                return;
+            }
+            if (user) {
+                try {
+                    const doc = await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) { console.error("Error loading cloud work:", err); }
+            }
+        });
+
+        document.addEventListener("input", function (e) {
+            if (e.target.classList.contains("auto-input")) {
+                saveProgress(false);
+                if (e.target.tagName.toLowerCase() === "textarea") {
+                    e.target.style.height = "auto";
+                    e.target.style.height = e.target.scrollHeight + "px";
+                }
+            }
+        });
+
+        async function clearData() {
+            if (confirm("Are you sure you want to clear all your work on this page?")) {
+                const user = auth.currentUser;
+                if (user) {
+                    try {
+                        await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete();
+                    } catch (err) { console.error("Error clearing cloud data:", err); }
+                }
+                window.location.reload();
+            }
+        }
+
+        TASK_IDS.forEach(id => updateTaskCardUI(id));
+        selectTask("red1", "blocks");
+
+    </script>
+    <script src="teacher-stamps.js"></script>
+</body>
+</html>
