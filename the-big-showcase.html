@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Big Showcase - Peer Marking</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* Task Container Styling */
+        .task-container { max-width: 900px; margin: 30px auto; padding: 20px; }
+        
+        .task-card { 
+            background: white; 
+            border-radius: 8px; 
+            padding: 25px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            border-top: 6px solid #1e3a8a;
+            page-break-inside: avoid; 
+        }
+
+        .task-card h2 {
+            color: #1e3a8a;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Common Elements */
+        .instruction-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #1e3a8a;
+            padding: 15px;
+            border-radius: 0 4px 4px 0;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #333;
+        }
+
+        .group-name-row {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .group-name-row label {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+        
+        /* Inputs & Textareas */
+        .auto-input { 
+            width: 100%; 
+            padding: 10px 12px; 
+            font-size: 15px; 
+            border: 2px solid #ccc; 
+            border-radius: 4px; 
+            transition: border-color 0.2s ease; 
+            box-sizing: border-box; 
+            background-color: white; 
+            font-family: inherit; 
+        }
+        .auto-input:focus { outline: none; border-color: #1e3a8a; }
+        textarea.auto-input { resize: vertical; min-height: 60px; overflow-y: hidden; }
+
+        .group-name-input {
+            flex: 1;
+            min-width: 240px;
+            font-weight: bold;
+        }
+
+        /* Criteria Table */
+        .criteria-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .criteria-table th, .criteria-table td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 15px;
+        }
+        .criteria-table th {
+            background-color: #f1f5f9;
+            color: #1e3a8a;
+        }
+        .score-input {
+            width: 75px !important;
+            text-align: center;
+            padding: 8px !important;
+        }
+
+        .total-row {
+            text-align: right;
+            font-weight: bold;
+            font-size: 18px;
+            color: #1e3a8a;
+            margin: 10px 0 20px 0;
+        }
+
+        .feedback-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 650px) {
+            .feedback-grid { grid-template-columns: 1fr; }
+        }
+        .feedback-grid label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        /* Buttons */
+        .btn-pdf {
+            background-color: #217346;
+            color: white;
+            border: none;
+            padding: 14px 26px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-pdf:hover { background-color: #124d2d; }
+
+        .btn-add {
+            background-color: #1e3a8a;
+            color: white;
+            border: none;
+            padding: 14px 26px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-add:hover { background-color: #152960; }
+    </style>
+</head>
+<body>
+
+    <div id="pdf-content">
+        <header>
+            <div class="header-left">
+                <a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
+            </div>
+            <div class="header-center"><h1>The Big Showcase</h1></div>
+            <div class="header-right"><a href="business.html" class="back-btn">&larr; Back to Unit</a></div>
+        </header>
+
+        <main class="task-container">
+            <div class="instruction-box">
+                As each group presents their fast-food brand pitch, grade them against the criteria below (<strong>30 marks</strong> + <strong>4 bonus points</strong> if everyone speaks = <strong>34 marks total</strong>).<br>
+                Your scores and comments save automatically.
+            </div>
+
+            <!-- 8 Peer Marking Sections Generated Here -->
+            <div id="groups-container"></div>
+
+            <!-- Action Buttons -->
+            <div class="no-print" style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin: 30px auto 50px auto;">
+                <button class="btn-add" onclick="addGroupSection(true)">+ Add Another Group</button>
+                <button class="btn-pdf" style="background-color: #d32f2f;" onclick="clearData()">Reset Page</button>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        &copy; 2026 Delta Serlby Park - Computing &amp; Business Department
+    </footer>
+
+    <script>
+        /* --- 1. FIREBASE CONFIGURATION & INITIALIZATION --- */
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+            authDomain: "serlby-park-computing.firebaseapp.com",
+            projectId: "serlby-park-computing",
+            storageBucket: "serlby-park-computing.firebasestorage.app",
+            messagingSenderId: "648533806051",
+            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+            measurementId: "G-HDNYEE11WV"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const LESSON_ID = "y7-big-showcase-peer";
+        window.LESSON_ID = LESSON_ID;
+
+        const CRITERIA_LIST = [
+            { label: "1. Logo / Tagline — How well it showcases the brand", max: 5 },
+            { label: "2. Social Media Teaser — How well it engages your target market", max: 5 },
+            { label: "3. TV Advert — How well it shows off your brand", max: 5 },
+            { label: "4. Presentation — Consistent information on the slides", max: 5 },
+            { label: "5. Pitch — How convincing your company sounds", max: 5 },
+            { label: "6. Professionalism — How well you present as a team", max: 5 },
+            { label: "Bonus — All people in the group spoke during the presentation", max: 4 }
+        ];
+
+        let groupCount = 0;
+
+        /* --- 2. BUILD GROUP MARKING CARDS --- */
+        function addGroupSection(shouldSave = false) {
+            groupCount++;
+            const num = groupCount;
+            const container = document.getElementById("groups-container");
+
+            const rowsHtml = CRITERIA_LIST.map((criterion, idx) => `
+                <tr>
+                    <td>${criterion.label}</td>
+                    <td style="text-align: center;">
+                        <input type="number" min="0" max="${criterion.max}"
+                            class="auto-input score-input group-${num}-score"
+                            data-group="${num}"
+                            data-crit="${idx}"
+                            data-max="${criterion.max}"
+                            placeholder="/${criterion.max}">
+                    </td>
+                </tr>
+            `).join("");
+
+            const card = document.createElement("div");
+            card.className = "task-card";
+            card.id = `group-card-${num}`;
+            card.innerHTML = `
+                <h2>Group ${num} Marking</h2>
+                <div class="group-name-row">
+                    <label for="group-name-${num}">Brand / Team Name:</label>
+                    <input type="text" id="group-name-${num}"
+                        class="auto-input group-name-input"
+                        data-group="${num}"
+                        data-field="name"
+                        placeholder="Enter brand name or student names...">
+                </div>
+
+                <table class="criteria-table">
+                    <thead>
+                        <tr>
+                            <th>Judging Criteria</th>
+                            <th style="width: 110px; text-align: center;">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+
+                <div class="total-row">
+                    Total Score: <span id="group-total-${num}">0</span> / 34
+                </div>
+
+                <div class="feedback-grid">
+                    <div>
+                        <label for="group-www-${num}">What went well (WWW):</label>
+                        <textarea id="group-www-${num}"
+                            class="auto-input"
+                            data-group="${num}"
+                            data-field="www"
+                            rows="2"
+                            placeholder="Write one positive comment..."></textarea>
+                    </div>
+                    <div>
+                        <label for="group-ebi-${num}">Even better if (EBI):</label>
+                        <textarea id="group-ebi-${num}"
+                            class="auto-input"
+                            data-group="${num}"
+                            data-field="ebi"
+                            rows="2"
+                            placeholder="Write one improvement tip..."></textarea>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+            if (shouldSave) saveProgress(true);
+        }
+
+        /* --- 3. CALCULATE TOTAL SCORE PER GROUP --- */
+        function updateGroupTotal(num) {
+            let total = 0;
+            document.querySelectorAll(`.group-${num}-score`).forEach(function(inp) {
+                if (inp.value !== "") {
+                    const max = parseInt(inp.getAttribute("data-max"), 10) || 5;
+                    let val = parseInt(inp.value, 10);
+                    if (!isNaN(val)) {
+                        if (val < 0) val = 0;
+                        if (val > max) val = max;
+                        total += val;
+                    }
+                }
+            });
+            const display = document.getElementById(`group-total-${num}`);
+            if (display) display.innerText = total;
+            return total;
+        }
+
+        /* --- 4. FIREBASE AUTO-SAVE & LOAD LOGIC --- */
+        let saveTimer;
+        function saveProgress(immediate = false) {
+            const user = auth.currentUser;
+            if (!user || sessionStorage.getItem("teacherMode") === "true") return;
+
+            const groupsData = [];
+            const items = [];
+            let gradedGroups = 0;
+
+            for (let g = 1; g <= groupCount; g++) {
+                const nameEl = document.getElementById(`group-name-${g}`);
+                const wwwEl = document.getElementById(`group-www-${g}`);
+                const ebiEl = document.getElementById(`group-ebi-${g}`);
+                const scores = [];
+                let anyScore = false;
+
+                for (let c = 0; c < CRITERIA_LIST.length; c++) {
+                    const sEl = document.querySelector(`.group-${g}-score[data-crit="${c}"]`);
+                    const val = sEl ? sEl.value : "";
+                    scores.push(val);
+                    if (val !== "") anyScore = true;
+                }
+
+                const total = updateGroupTotal(g);
+                const teamName = nameEl ? nameEl.value.trim() : "";
+                const www = wwwEl ? wwwEl.value.trim() : "";
+                const ebi = ebiEl ? ebiEl.value.trim() : "";
+
+                groupsData.push({
+                    groupNumber: g,
+                    name: teamName,
+                    scores: scores,
+                    total: total,
+                    www: www,
+                    ebi: ebi
+                });
+
+                if (teamName || anyScore || www || ebi) {
+                    gradedGroups++;
+                    items.push({
+                        index: g - 1,
+                        label: `Group ${g}${teamName ? " - " + teamName : ""} (${total}/34)`,
+                        value: `Score: ${total}/34 | WWW: ${www || "-"} | EBI: ${ebi || "-"}`,
+                        status: "neutral"
+                    });
+                }
+            }
+
+            const dataToSave = {
+                pageTitle: document.title || LESSON_ID,
+                lastUpdated: Date.now(),
+                groupCount: groupCount,
+                groups: groupsData,
+                items: items,
+                scoreText: `Graded: ${gradedGroups} / ${groupCount} groups`
+            };
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function () {
+                db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID)
+                  .set(dataToSave, { merge: true })
+                  .catch(function (err) { console.error("Cloud save error:", err); });
+            }, immediate ? 50 : 800);
+        }
+
+        function applySavedData(data) {
+            const targetCount = Math.max(8, data.groupCount || 8);
+            while (groupCount < targetCount) {
+                addGroupSection(false);
+            }
+
+            if (Array.isArray(data.groups)) {
+                data.groups.forEach(function(grp) {
+                    const g = grp.groupNumber;
+                    const nameEl = document.getElementById(`group-name-${g}`);
+                    const wwwEl = document.getElementById(`group-www-${g}`);
+                    const ebiEl = document.getElementById(`group-ebi-${g}`);
+
+                    if (nameEl) nameEl.value = grp.name || "";
+                    if (wwwEl) {
+                        wwwEl.value = grp.www || "";
+                        wwwEl.style.height = "auto";
+                        wwwEl.style.height = wwwEl.scrollHeight + "px";
+                    }
+                    if (ebiEl) {
+                        ebiEl.value = grp.ebi || "";
+                        ebiEl.style.height = "auto";
+                        ebiEl.style.height = ebiEl.scrollHeight + "px";
+                    }
+                    if (Array.isArray(grp.scores)) {
+                        grp.scores.forEach(function(val, idx) {
+                            const sEl = document.querySelector(`.group-${g}-score[data-crit="${idx}"]`);
+                            if (sEl) sEl.value = val;
+                        });
+                    }
+                    updateGroupTotal(g);
+                });
+            }
+        }
+
+        auth.onAuthStateChanged(async function (user) {
+            const isTeacher = sessionStorage.getItem("teacherMode") === "true";
+            const inspectedUid = sessionStorage.getItem("inspectStudentUid");
+
+            if (isTeacher && inspectedUid) {
+                try {
+                    const doc = await db.collection("users").doc(inspectedUid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) { console.error("Error loading inspected student data:", err); }
+                return;
+            }
+            if (user) {
+                try {
+                    const doc = await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).get();
+                    if (doc.exists) applySavedData(doc.data());
+                } catch (err) { console.error("Error loading cloud work:", err); }
+            }
+        });
+
+        document.addEventListener("input", function (e) {
+            if (e.target.classList.contains("auto-input")) {
+                if (e.target.classList.contains("score-input")) {
+                    const num = e.target.getAttribute("data-group");
+                    updateGroupTotal(num);
+                }
+                if (e.target.tagName.toLowerCase() === "textarea") {
+                    e.target.style.height = "auto";
+                    e.target.style.height = e.target.scrollHeight + "px";
+                }
+                saveProgress(false);
+            }
+        });
+
+        async function clearData() {
+            if (confirm("Are you sure you want to clear all your peer marking on this page?")) {
+                const user = auth.currentUser;
+                if (user) {
+                    try {
+                        await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete();
+                    } catch (err) { console.error("Error clearing cloud data:", err); }
+                }
+                window.location.reload();
+            }
+        }
+
+        for (let i = 0; i < 8; i++) {
+            addGroupSection(false);
+        }
+    </script>
+    <script src="teacher-stamps.js"></script>
+</body>
+</html>
