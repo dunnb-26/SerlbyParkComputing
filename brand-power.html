@@ -12,197 +12,155 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
     <style>
-        /* Task Container Styling */
         .task-container { max-width: 1000px; margin: 30px auto; padding: 20px; }
-        
-        .task-card { 
-            background: white; 
-            border-radius: 8px; 
-            padding: 25px; 
-            margin-bottom: 30px; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
-            page-break-inside: avoid; 
-        }
-        
-        /* Section Header Colors */
-        .task-prep { border-top: 6px solid #607d8b; } 
-        .task-prep h2 { color: #607d8b; margin-top: 0; }
-        
-        .task-plenary { border-top: 6px solid #673ab7; } 
-        .task-plenary h2 { color: #673ab7; margin-top: 0; }
-
-        .task-demo { border-top: 6px solid #0f766e; }
-        .task-demo h2 { color: #0f766e; margin-top: 0; }
-
-        .task-navy { border-top: 6px solid #1e3a8a; }
-        .task-navy h2 { color: #1e3a8a; margin-top: 0; }
-        .task-navy .instruction-box { border-left: 4px solid #1e3a8a; }
-
-        /* Common Elements */
+        .task-card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); page-break-inside: avoid; }
+        .task-prep { border-top: 6px solid #607d8b; } .task-prep h2 { color: #607d8b; margin-top: 0; }
+        .task-plenary { border-top: 6px solid #673ab7; } .task-plenary h2 { color: #673ab7; margin-top: 0; }
+        .task-maroon { border-top: 6px solid #800000; } .task-maroon h2 { color: #800000; margin-top: 0; } .task-maroon .instruction-box { border-left: 4px solid #800000; }
+        .task-amber { border-top: 6px solid #ffb300; } .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); } .task-amber .instruction-box { border-left: 4px solid #ffb300; }
+        .task-green { border-top: 6px solid #008f39; } .task-green h2 { color: #008f39; margin-top: 0; } .task-green .instruction-box { border-left: 4px solid #008f39; }
+        .task-navy { border-top: 6px solid #1e3a8a; } .task-navy h2 { color: #1e3a8a; margin-top: 0; } .task-navy .instruction-box { border-left: 4px solid #1e3a8a; }
         .instruction-box { background-color: #f8f9fa; padding: 15px; border-radius: 0 4px 4px 0; font-size: 15px; line-height: 1.5; margin-bottom: 20px; text-align: center; }
-        
-        /* Inputs & Textareas */
-        .question-row { margin-bottom: 20px; }
+        .question-wrapper { margin-bottom: 20px; }
         .question-label { display: block; font-size: 16px; margin-bottom: 8px; color: #333; font-weight: bold; }
-        
-        .auto-input { 
-            width: 100%; 
-            max-width: 100%; 
-            padding: 12px; 
-            font-size: 16px; 
-            border: 2px solid #ccc; 
-            border-radius: 4px; 
-            transition: all 0.3s ease; 
-            box-sizing: border-box; 
-            background-color: white; 
-            font-family: inherit; 
-        }
+        .auto-input { width: 100%; max-width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ccc; border-radius: 4px; transition: all 0.3s ease; box-sizing: border-box; background-color: white; font-family: inherit; }
         .auto-input:focus { outline: none; border-color: #666; }
         textarea.auto-input { resize: vertical; min-height: 75px; overflow-y: hidden; }
-
-        /* Reset Button */
-        .btn-pdf { background-color: #217346; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 18px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; display: block; text-align: center; width: 100%; max-width: 300px; }
-        .btn-pdf:hover { background-color: #124d2d; }
+        .input-correct { border-color: #008f39 !important; background-color: #e8f5e9 !important; }
+        .input-incorrect { border-color: #d32f2f !important; background-color: #ffebee !important; }
+        .feedback-msg { font-size: 0.9em; margin-top: 6px; padding: 8px 12px; border-radius: 4px; display: none; }
+        .feedback-msg.show-ok { display: block; background: #e8f5e9; color: #166534; border-left: 4px solid #008f39; }
+        .feedback-msg.show-err { display: block; background: #ffebee; color: #b91c1c; border-left: 4px solid #d32f2f; }
+        .btn-mark { background-color: #dfaa2b; color: #1e3a8a; border: none; padding: 12px 20px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-mark:hover { background-color: #c99722; }
+        .teacher-override-btn { background-color: #9e9e9e; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .hidden { display: none !important; }
+        .btn-pdf { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 320px; text-align: center; border-top: 6px solid #1e3a8a; }
+        .modal-input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .modal-btn-row { display: flex; gap: 10px; }
+        .modal-btn-row button { flex: 1; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
-
     <div id="pdf-content">
         <header>
-            <div class="header-left">
-                <a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a>
-            </div>
+            <div class="header-left"><a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a></div>
             <div class="header-center"><h1>Brand Power</h1></div>
             <div class="header-right"><a href="business.html" class="back-btn">&larr; Back to Unit</a></div>
         </header>
 
         <main class="task-container">
-
-            <!-- PREPARATION: Keywords & Notes -->
             <div class="task-card task-prep">
                 <h2>Lesson Preparation</h2>
-                
                 <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px;">4 Key Words</h3>
-                <div class="question-row">
-                    <label class="question-label">Brand Power</label>
-                    <input type="text" class="auto-input" placeholder="Type definition here...">
-                </div>
-                <div class="question-row">
-                    <label class="question-label">CEO</label>
-                    <input type="text" class="auto-input" placeholder="Type definition here...">
-                </div>
-                <div class="question-row">
-                    <label class="question-label">Competition</label>
-                    <input type="text" class="auto-input" placeholder="Type definition here...">
-                </div>
-                <div class="question-row">
-                    <label class="question-label">Market</label>
-                    <input type="text" class="auto-input" placeholder="Type definition here...">
-                </div>
+                <div class="question-wrapper"><label class="question-label">Brand Power</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">Revenue</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">Fixed Costs</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">Variable Costs</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 25px;">Lesson Notes</h3>
+                <div class="question-wrapper"><textarea class="auto-input" rows="4" placeholder="Write your notes from today's lesson here..."></textarea></div>
+            </div>
 
-                <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 30px;">Lesson Notes</h3>
-                <div class="question-row">
-                    <textarea class="auto-input" rows="5" placeholder="Write your notes from today's lesson here..."></textarea>
+            <!-- RED TASK: Recall (Self-Marking) -->
+            <div class="task-card task-maroon">
+                <h2>Red Task: Brand Power &amp; Finance Recall</h2>
+                <div class="instruction-box">Complete the recall questions below, then click <strong>Check Red Answers</strong> to self-mark your work.</div>
+
+                <div class="question-wrapper">
+                    <label class="question-label">1. What is brand power and what does a CEO do?</label>
+                    <textarea id="bp_r1" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["influence","recognised","trusted","power"],["leader","charge","decisions","run"]],"feedback":"Brand power is how much influence a brand has over customers. A CEO (Chief Executive Officer) leads the whole company and makes big decisions."}' placeholder="Type your answer here..."></textarea>
+                    <div class="feedback-msg"></div>
+                    <div style="text-align: right;"><button id="override-bp_r1" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bp_r1')">👨‍🏫 Override Score</button></div>
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label">2. Write down the formula for Revenue and Profit:</label>
+                    <textarea id="bp_r2" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["price","quantity","sold"],["revenue","costs","minus","-"]],"feedback":"Revenue = Selling Price × Quantity Sold. Profit = Revenue − Total Costs."}' placeholder="Type both formulas here..."></textarea>
+                    <div class="feedback-msg"></div>
+                    <div style="text-align: right;"><button id="override-bp_r2" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bp_r2')">👨‍🏫 Override Score</button></div>
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label">3. Explain the difference between fixed costs (e.g., rent) and variable costs (e.g., ingredients):</label>
+                    <textarea id="bp_r3" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["fixed","same","stay","not change"],["variable","change","more","output","make"]],"feedback":"Fixed costs stay the same no matter how much you sell (e.g., rent). Variable costs change depending on how many products you make or sell (e.g., ingredients)."}' placeholder="Type your answer here..."></textarea>
+                    <div class="feedback-msg"></div>
+                    <div style="text-align: right;"><button id="override-bp_r3" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bp_r3')">👨‍🏫 Override Score</button></div>
+                </div>
+                <button type="button" class="btn-mark no-print" onclick="markRubricGroup('red-rubric')">✅ Check Red Answers</button>
+            </div>
+
+            <!-- AMBER TASK -->
+            <div class="task-card task-amber">
+                <h2>Amber Task: Explain &amp; Compare Costs</h2>
+                <div class="instruction-box">Use full sentences to explain how costs affect business profit.</div>
+                <div class="question-wrapper">
+                    <label class="question-label">1. A candle business pays £100/month in fixed costs and £3 per candle to make. Explain how its costs change if it makes more candles:</label>
+                    <textarea class="auto-input" rows="2" placeholder="Explain which cost stays the same and which cost increases..."></textarea>
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label">2. Why might a business with high revenue still have low profitability?</label>
+                    <textarea class="auto-input" rows="2" placeholder="Think about expenses and costs..."></textarea>
                 </div>
             </div>
 
-            <!-- TASK ONE -->
-            <div class="task-card task-demo">
-                <h2>Task One: Brand Power &amp; Leadership</h2>
-                <div class="instruction-box" style="border-left: 4px solid #0f766e;">
-                    Answer these 3 starter questions in full sentences.
+            <!-- GREEN TASK: Competing Brand & Break-Even -->
+            <div class="task-card task-green">
+                <h2>Green Task: Competing Brand &amp; Break-Even Check</h2>
+                <div class="instruction-box">Design a competing brand and complete the quick GCSE break-even calculation.</div>
+                <div class="question-wrapper">
+                    <label class="question-label">1. Choose a powerful brand (e.g., Nike, Apple, McDonald's) and design a competing brand:</label>
+                    <textarea class="auto-input" rows="4" placeholder="Include: Your new brand name, what you sell, one strength over the rival, and one risk of competing against them..."></textarea>
                 </div>
-                <div class="question-row">
-                    <label class="question-label">1. What is brand power?</label>
-                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                <div class="question-wrapper">
+                    <label class="question-label">2. Quick Break-Even Check: If your product sells for £10 and costs £4 to make, what is the contribution per unit (£)?</label>
+                    <input type="text" id="bp_g1" class="auto-input green-rubric" data-rubric='{"keywords":[["6"]],"feedback":"£10 selling price − £4 variable cost = £6 contribution per unit."}' placeholder="£...">
+                    <div class="feedback-msg"></div>
                 </div>
-                <div class="question-row">
-                    <label class="question-label">2. What does a CEO do?</label>
-                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                <div class="question-wrapper">
+                    <label class="question-label">3. If fixed costs are £60, how many units must you sell to break even?</label>
+                    <input type="text" id="bp_g2" class="auto-input green-rubric" data-rubric='{"keywords":[["10"]],"feedback":"£60 fixed costs ÷ £6 contribution per unit = 10 units to break even."}' placeholder="Number of units...">
+                    <div class="feedback-msg"></div>
                 </div>
-                <div class="question-row">
-                    <label class="question-label">3. Name one way a brand can become powerful:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
-                </div>
+                <button type="button" class="btn-mark no-print" onclick="markRubricGroup('green-rubric')">✅ Check Break-Even Maths</button>
             </div>
 
-            <!-- MAIN TASK: Design a Competing Brand -->
+            <!-- BLUE TASK -->
             <div class="task-card task-navy">
-                <h2>Main Task: Create a Competing Brand</h2>
-                <div class="instruction-box">
-                    You are starting a new business that will compete directly with an existing powerful brand! Complete all tasks in order.
-                </div>
-
-                <div class="question-row">
-                    <label class="question-label">1. Choose one existing brand (e.g. Nike, Apple, McDonald's):</label>
-                    <input type="text" class="auto-input" placeholder="Type rival brand name...">
-                </div>
-                <div class="question-row">
-                    <label class="question-label">2. Write what they sell and who their target audience is:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Describe their products/services and target audience..."></textarea>
-                </div>
-                <div class="question-row">
-                    <label class="question-label">3. Describe your brand's personality and strengths compared to the rival:</label>
-                    <textarea class="auto-input" rows="3" placeholder="Type your answer here..."></textarea>
-                </div>
-                <div class="question-row">
-                    <label class="question-label">4. Explain why customers might switch to your brand:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
-                </div>
-                <div class="question-row">
-                    <label class="question-label">5. Create a name for your new brand:</label>
-                    <input type="text" class="auto-input" placeholder="Type your new brand name...">
-                </div>
-                <div class="question-row">
-                    <label class="question-label">6. Decide what products it sells to compete with your chosen rival:</label>
-                    <textarea class="auto-input" rows="2" placeholder="List your products or services..."></textarea>
-                </div>
-                <div class="question-row">
-                    <label class="question-label">7. Explain how your brand could challenge the rival:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
-                </div>
-                <div class="question-row">
-                    <label class="question-label">8. List one risk of competing with such a powerful brand:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
-                </div>
-                <div class="question-row">
-                    <label class="question-label">9. Suggest 1 way your brand could stand out:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Type your answer here..."></textarea>
+                <h2>Blue Task: Evaluate Profit Decisions</h2>
+                <div class="instruction-box">Challenge task: evaluate how a real business should fix a loss.</div>
+                <div class="question-wrapper">
+                    <label class="question-label">A business is making a loss. Should it always increase its prices to make more profit? Explain why or why not, and suggest two better actions it could take:</label>
+                    <textarea class="auto-input" rows="4" placeholder="Think about customers switching to cheaper rivals, cutting costs, or improving promotion..."></textarea>
                 </div>
             </div>
 
-            <!-- PLENARY: 3 Key Takeaways -->
             <div class="task-card task-plenary">
                 <h2>Lesson Plenary</h2>
                 <h3 style="color: #444; margin-bottom: 15px;">My 3 Key Takeaways</h3>
-                <div class="question-row">
-                    <label class="question-label">Key Takeaway 1:</label>
-                    <input type="text" class="auto-input" placeholder="Type first takeaway here...">
-                </div>
-                <div class="question-row">
-                    <label class="question-label">Key Takeaway 2:</label>
-                    <input type="text" class="auto-input" placeholder="Type second takeaway here...">
-                </div>
-                <div class="question-row">
-                    <label class="question-label">Key Takeaway 3:</label>
-                    <input type="text" class="auto-input" placeholder="Type third takeaway here...">
-                </div>
+                <div class="question-wrapper"><label class="question-label">Key Takeaway 1:</label><input type="text" class="auto-input" placeholder="Type first takeaway here..."></div>
+                <div class="question-wrapper"><label class="question-label">Key Takeaway 2:</label><input type="text" class="auto-input" placeholder="Type second takeaway here..."></div>
+                <div class="question-wrapper"><label class="question-label">Key Takeaway 3:</label><input type="text" class="auto-input" placeholder="Type third takeaway here..."></div>
             </div>
-
         </main>
     </div>
 
-    <!-- RESET PAGE BUTTON -->
-    <div id="action-buttons" style="display: flex; justify-content: center; gap: 15px; margin: 20px auto 50px auto;">
-        <button class="btn-pdf no-print" style="background-color: #d32f2f; max-width: 150px;" onclick="clearData()">Reset Page</button>
+    <div class="modal-overlay" id="verify-modal">
+        <div class="modal-content">
+            <h3>Teacher Override</h3>
+            <input type="password" id="teacher-password-input" class="modal-input" placeholder="Enter Passcode">
+            <div class="modal-btn-row">
+                <button style="background:#ccc; color:#333;" onclick="closeVerifyModal()">Cancel</button>
+                <button style="background:#1e3a8a; color:white;" onclick="submitVerify()">Toggle Score</button>
+            </div>
+        </div>
     </div>
 
-    <footer>
-        &copy; 2026 Delta Serlby Park - Computing &amp; Business Department
-    </footer>
+    <div id="action-buttons" style="display: flex; justify-content: center; margin: 20px auto 50px auto;">
+        <button class="btn-pdf no-print" onclick="clearData()">Reset Page</button>
+    </div>
+    <footer>&copy; 2026 Delta Serlby Park - Computing &amp; Business Department</footer>
 
     <script>
-        /* --- 1. FIREBASE CONFIGURATION & INITIALIZATION --- */
         const firebaseConfig = {
             apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
             authDomain: "serlby-park-computing.firebaseapp.com",
@@ -212,117 +170,109 @@
             appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
             measurementId: "G-HDNYEE11WV"
         };
-
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth(), db = firebase.firestore();
         const LESSON_ID = "y7-brand-power";
         window.LESSON_ID = LESSON_ID;
 
-        /* --- 2. HELPER FOR TEACHER MARKBOOK LABELS --- */
-        function findLabelForInput(el, index) {
-            const row = el.closest(".question-row");
-            if (row) {
-                const lbl = row.querySelector(".question-label");
-                if (lbl && lbl.innerText.trim()) return lbl.innerText.replace(/\s+/g, " ").trim();
-            }
-            if (el.placeholder) return el.placeholder;
-            return "Question " + (index + 1);
+        function markRubricGroup(cls) {
+            document.querySelectorAll("." + cls).forEach(el => {
+                const rubric = JSON.parse(el.getAttribute("data-rubric") || "{}");
+                const ans = el.value.toLowerCase().trim();
+                const groups = rubric.keywords || [];
+                const pass = ans !== "" && groups.every(g => g.some(k => ans.includes(k.toLowerCase())));
+                el.classList.toggle("input-correct", pass);
+                el.classList.toggle("input-incorrect", !pass);
+                const fb = el.parentElement.querySelector(".feedback-msg");
+                if (fb) {
+                    fb.className = "feedback-msg " + (pass ? "show-ok" : "show-err");
+                    fb.textContent = (pass ? "✅ Correct! " : "💡 Model Answer: ") + (rubric.feedback || "");
+                }
+                const ov = document.getElementById("override-" + el.id);
+                if (ov) ov.classList.remove("hidden");
+            });
+            saveProgress(true);
         }
 
-        /* --- 3. FIREBASE AUTO-SAVE & LOAD LOGIC --- */
+        let activeOverrideId = null;
+        function openVerifyModal(id) { activeOverrideId = id; document.getElementById("teacher-password-input").value = ""; document.getElementById("verify-modal").style.display = "flex"; document.getElementById("teacher-password-input").focus(); }
+        function closeVerifyModal() { document.getElementById("verify-modal").style.display = "none"; activeOverrideId = null; }
+        function submitVerify() {
+            if (document.getElementById("teacher-password-input").value === "2525" && activeOverrideId) {
+                const el = document.getElementById(activeOverrideId);
+                const nowCorrect = !el.classList.contains("input-correct");
+                el.classList.toggle("input-correct", nowCorrect);
+                el.classList.toggle("input-incorrect", !nowCorrect);
+                closeVerifyModal();
+                saveProgress(true);
+            } else { alert("Incorrect passcode."); }
+        }
+
+        function findLabelForInput(el, idx) {
+            const w = el.closest(".question-wrapper");
+            const l = w ? w.querySelector(".question-label") : null;
+            return l ? l.innerText.trim() : "Question " + (idx + 1);
+        }
+
         let saveTimer;
         function saveProgress(immediate = false) {
             const user = auth.currentUser;
             if (!user || sessionStorage.getItem("teacherMode") === "true") return;
-
             const inputs = document.querySelectorAll(".auto-input");
-            const dataToSave = {
-                pageTitle: document.title || LESSON_ID,
-                lastUpdated: Date.now(),
-                items: []
-            };
-
-            let completed = 0;
-            for (let i = 0; i < inputs.length; i++) {
-                const val = inputs[i].value;
-                if (val.trim().length > 0) completed++;
-                dataToSave["input_" + i] = val;
-                dataToSave.items.push({
-                    index: i,
-                    label: findLabelForInput(inputs[i], i),
-                    value: val,
-                    status: "neutral"
-                });
-            }
-
-            dataToSave.scoreText = `Completed: ${completed} / ${inputs.length}`;
-
+            const dataToSave = { pageTitle: document.title || LESSON_ID, lastUpdated: Date.now(), items: [] };
+            let done = 0, ok = 0, checkable = 0;
+            inputs.forEach((el, i) => {
+                if (el.value.trim()) done++;
+                let status = "neutral";
+                if (el.classList.contains("input-correct")) { status = "correct"; ok++; }
+                else if (el.classList.contains("input-incorrect")) status = "incorrect";
+                if (el.hasAttribute("data-rubric")) checkable++;
+                dataToSave["input_" + i] = el.value;
+                dataToSave["class_" + i] = el.className;
+                dataToSave.items.push({ index: i, label: findLabelForInput(el, i), value: el.value, status });
+            });
+            dataToSave.scoreText = `Checked: ${ok}/${checkable} | Completed: ${done}/${inputs.length}`;
             clearTimeout(saveTimer);
-            saveTimer = setTimeout(function () {
-                db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID)
-                  .set(dataToSave, { merge: true })
-                  .catch(function (err) { console.error("Cloud save error:", err); });
+            saveTimer = setTimeout(() => {
+                db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).set(dataToSave, { merge: true }).catch(e => console.error(e));
             }, immediate ? 50 : 800);
         }
 
         function applySavedData(data) {
             if (!data) return;
             const inputs = document.querySelectorAll(".auto-input");
-            for (let i = 0; i < inputs.length; i++) {
-                const savedVal = data["input_" + i] !== undefined
-                    ? data["input_" + i]
-                    : (data.items && data.items[i] ? data.items[i].value : undefined);
-                if (savedVal !== undefined) {
-                    inputs[i].value = savedVal;
-                    if (inputs[i].tagName.toLowerCase() === "textarea") {
-                        inputs[i].style.height = "auto";
-                        inputs[i].style.height = inputs[i].scrollHeight + "px";
-                    }
+            inputs.forEach((el, i) => {
+                const v = data["input_" + i] !== undefined ? data["input_" + i] : (data.items && data.items[i] ? data.items[i].value : undefined);
+                if (v !== undefined) {
+                    el.value = v;
+                    if (el.tagName.toLowerCase() === "textarea") { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
                 }
-            }
+                if (data["class_" + i]) el.className = data["class_" + i];
+                if (el.id && (el.classList.contains("input-correct") || el.classList.contains("input-incorrect"))) {
+                    const ov = document.getElementById("override-" + el.id);
+                    if (ov) ov.classList.remove("hidden");
+                }
+            });
         }
 
-        auth.onAuthStateChanged(async function (user) {
-            const isTeacher = sessionStorage.getItem("teacherMode") === "true";
-            const inspectedUid = sessionStorage.getItem("inspectStudentUid");
-
-            if (isTeacher && inspectedUid) {
-                try {
-                    const doc = await db.collection("users").doc(inspectedUid).collection("lessons").doc(LESSON_ID).get();
-                    if (doc.exists) applySavedData(doc.data());
-                } catch (err) { console.error("Error loading inspected student data:", err); }
-                return;
-            }
-            if (user) {
-                try {
-                    const doc = await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).get();
-                    if (doc.exists) applySavedData(doc.data());
-                } catch (err) { console.error("Error loading cloud work:", err); }
-            }
+        auth.onAuthStateChanged(async user => {
+            const uid = (sessionStorage.getItem("teacherMode") === "true" && sessionStorage.getItem("inspectStudentUid")) || (user && user.uid);
+            if (!uid) return;
+            const doc = await db.collection("users").doc(uid).collection("lessons").doc(LESSON_ID).get();
+            if (doc.exists) applySavedData(doc.data());
         });
 
-        document.addEventListener("input", function (e) {
+        document.addEventListener("input", e => {
             if (e.target.classList.contains("auto-input")) {
+                if (e.target.tagName.toLowerCase() === "textarea") { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; }
                 saveProgress(false);
-                if (e.target.tagName.toLowerCase() === "textarea") {
-                    e.target.style.height = "auto";
-                    e.target.style.height = e.target.scrollHeight + "px";
-                }
             }
         });
 
         async function clearData() {
             if (confirm("Are you sure you want to clear all your work on this page?")) {
                 const user = auth.currentUser;
-                if (user) {
-                    try {
-                        await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete();
-                    } catch (err) { console.error("Error clearing cloud data:", err); }
-                }
+                if (user) await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete().catch(e => console.error(e));
                 window.location.reload();
             }
         }
