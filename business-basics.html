@@ -21,16 +21,70 @@
         .task-green { border-top: 6px solid #008f39; } .task-green h2 { color: #008f39; margin-top: 0; } .task-green .instruction-box { border-left: 4px solid #008f39; }
         .task-navy { border-top: 6px solid #1e3a8a; } .task-navy h2 { color: #1e3a8a; margin-top: 0; } .task-navy .instruction-box { border-left: 4px solid #1e3a8a; }
         .instruction-box { background-color: #f8f9fa; padding: 15px; border-radius: 0 4px 4px 0; font-size: 15px; line-height: 1.5; margin-bottom: 20px; text-align: center; }
-        .question-wrapper { margin-bottom: 20px; }
-        .question-label { display: block; font-size: 16px; margin-bottom: 8px; color: #333; font-weight: bold; }
-        .auto-input { width: 100%; max-width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ccc; border-radius: 4px; transition: all 0.3s ease; box-sizing: border-box; background-color: white; font-family: inherit; }
+        .question-wrapper { margin-bottom: 18px; }
+        .question-label { display: block; font-size: 15.5px; margin-bottom: 6px; color: #333; font-weight: bold; }
+        .auto-input { width: 100%; max-width: 100%; padding: 10px 12px; font-size: 15px; border: 2px solid #ccc; border-radius: 4px; transition: all 0.3s ease; box-sizing: border-box; background-color: white; font-family: inherit; }
         .auto-input:focus { outline: none; border-color: #666; }
         textarea.auto-input { resize: vertical; min-height: 75px; overflow-y: hidden; }
-        .input-correct { border-color: #008f39 !important; background-color: #e8f5e9 !important; }
-        .input-incorrect { border-color: #d32f2f !important; background-color: #ffebee !important; }
-        .feedback-msg { font-size: 0.9em; margin-top: 6px; padding: 8px 12px; border-radius: 4px; display: none; }
-        .feedback-msg.show-ok { display: block; background: #e8f5e9; color: #166534; border-left: 4px solid #008f39; }
-        .feedback-msg.show-err { display: block; background: #ffebee; color: #b91c1c; border-left: 4px solid #d32f2f; }
+        .input-correct { border-color: #008f39 !important; background-color: #e8f5e9 !important; color: #166534; font-weight: bold; }
+        .input-incorrect { border-color: #d32f2f !important; background-color: #ffebee !important; color: #b91c1c; }
+
+        /* 2-Column Quiz Grid for Red & Amber */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .quiz-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .quiz-item label {
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #1e293b;
+            flex: 1;
+        }
+        .quiz-select {
+            width: 145px;
+            flex-shrink: 0;
+            padding: 8px 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Comparison Table for Green Task */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        .compare-table th, .compare-table td {
+            border: 1px solid #d0d7de;
+            padding: 10px 12px;
+            vertical-align: top;
+        }
+        .compare-table th {
+            background-color: #e8f5e9;
+            color: #1b5e20;
+            font-size: 15px;
+            text-align: left;
+        }
+        .compare-table td:first-child {
+            width: 24%;
+            font-weight: bold;
+            background: #f8fafc;
+            color: #333;
+            font-size: 14.5px;
+        }
+
         .btn-submit {
             background-color: #002147;
             color: white;
@@ -45,14 +99,14 @@
         .btn-submit:hover {
             background-color: #003a7a;
         }
-        .teacher-override-btn { background-color: #9e9e9e; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 5px; }
-        .hidden { display: none !important; }
         .btn-pdf { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 320px; text-align: center; border-top: 6px solid #1e3a8a; }
-        .modal-input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .modal-btn-row { display: flex; gap: 10px; }
-        .modal-btn-row button { flex: 1; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .score-badge {
+            display: inline-block;
+            margin-left: 14px;
+            font-size: 14.5px;
+            font-weight: bold;
+            color: #002147;
+        }
     </style>
 </head>
 <body>
@@ -64,6 +118,7 @@
         </header>
 
         <main class="task-container">
+            <!-- LESSON PREPARATION -->
             <div class="task-card task-prep">
                 <h2>Lesson Preparation</h2>
                 <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px;">4 Key Words</h3>
@@ -75,78 +130,289 @@
                 <div class="question-wrapper"><textarea class="auto-input" rows="4" placeholder="Write your notes from today's lesson here..."></textarea></div>
             </div>
 
-            <!-- RED TASK: Recall (Self-Marking) -->
+            <!-- RED TASK: 10 Questions (Goods, Services, or Both) -->
             <div class="task-card task-maroon">
-                <h2>Red Task: Knowledge &amp; Recall</h2>
-                <div class="instruction-box">Complete the core definitions below, then click <strong>Check Red Answers</strong> to self-mark your work.</div>
+                <h2>Red Task: Goods, Services, or Both?</h2>
+                <div class="instruction-box">
+                    For each of the 10 real businesses below, decide whether they provide <strong>Goods</strong> (physical products), <strong>Services</strong> (things done for you), or <strong>Both</strong>. Click <strong>Check Red Answers</strong> when done.
+                </div>
 
-                <div class="question-wrapper">
-                    <label class="question-label">1. In your own words, explain what a business is (goods vs. services):</label>
-                    <textarea id="bb_r1" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["goods","products","services"],["sell","buy","money","profit","customer"]],"feedback":"A business is an organisation that sells goods (physical products) or provides services to customers, usually to make a profit."}' placeholder="Type your answer here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-bb_r1" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bb_r1')">👨‍🏫 Override Score</button></div>
+                <div class="quiz-grid">
+                    <div class="quiz-item">
+                        <label>1. Netflix</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q1: Netflix" data-answer="Services">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>2. Primark</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q2: Primark" data-answer="Goods">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>3. McDonald's</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q3: McDonald's" data-answer="Both">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>4. Ryanair</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q4: Ryanair" data-answer="Services">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>5. Apple</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q5: Apple" data-answer="Both">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>6. Local Barber Shop</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q6: Local Barber Shop" data-answer="Services">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>7. LEGO</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q7: LEGO" data-answer="Goods">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>8. Uber</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q8: Uber" data-answer="Services">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>9. Nike</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q9: Nike" data-answer="Goods">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>10. Tesco</label>
+                        <select class="auto-input quiz-select red-check" data-label="Red Q10: Tesco" data-answer="Both">
+                            <option value="">Choose...</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                            <option value="Both">Both</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="question-wrapper">
-                    <label class="question-label">2. What is the difference between a B2C business and a B2B business? Give one example of each:</label>
-                    <textarea id="bb_r2" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["b2c","consumer","customer","public"],["b2b","business","company","companies"]],"feedback":"B2C (Business to Consumer) sells directly to the public (e.g., Tesco). B2B (Business to Business) sells to other businesses (e.g., a wholesaler or IT supplier)."}' placeholder="Type your answer here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-bb_r2" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bb_r2')">👨‍🏫 Override Score</button></div>
-                </div>
-                <div class="question-wrapper">
-                    <label class="question-label">3. Define what a niche market is compared to a mass market:</label>
-                    <textarea id="bb_r3" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["niche","small","specific","specialist"],["mass","large","everyone","wide","big"]],"feedback":"A niche market targets a small, specific group of customers (e.g., specialist horse-riding gear). A mass market targets a large, wide audience (e.g., everyday bread or soft drinks)."}' placeholder="Type your answer here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-bb_r3" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bb_r3')">👨‍🏫 Override Score</button></div>
-                </div>
-                <button type="button" class="btn-submit no-print" onclick="markRubricGroup('red-rubric')">Check Red Answers</button>
+
+                <button type="button" class="btn-submit no-print" onclick="checkDropdownGroup('red-check', 'red-score')">Check Red Answers</button>
+                <span id="red-score" class="score-badge"></span>
             </div>
 
-            <!-- AMBER TASK: Explain & Compare -->
+            <!-- AMBER TASK: 10 Questions (Mass vs Niche Market) -->
             <div class="task-card task-amber">
-                <h2>Amber Task: Explain &amp; Compare</h2>
-                <div class="instruction-box">Explain your reasoning in full sentences.</div>
-                <div class="question-wrapper">
-                    <label class="question-label">1. A person designs logos at home and sells them online. Is this a business? Explain your answer:</label>
-                    <textarea class="auto-input" rows="3" placeholder="Explain why it is or isn't a business (mention goods/services and making money)..."></textarea>
+                <h2>Amber Task: Mass Market vs. Niche Market</h2>
+                <div class="instruction-box">
+                    For each of the 10 businesses below, decide whether they mainly target a <strong>Mass Market</strong> (a huge, wide audience) or a <strong>Niche Market</strong> (a small, specific group). Click <strong>Check Amber Answers</strong> when done.
                 </div>
-                <div class="question-wrapper">
-                    <label class="question-label">2. Compare two businesses in the same industry (e.g., Primark vs. Gucci) and explain two differences in their brand identity and pricing:</label>
-                    <textarea class="auto-input" rows="3" placeholder="Compare logos, colours, quality, and prices..."></textarea>
+
+                <div class="quiz-grid">
+                    <div class="quiz-item">
+                        <label>1. Coca-Cola</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q1: Coca-Cola" data-answer="Mass">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>2. Ferrari</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q2: Ferrari" data-answer="Niche">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>3. ASDA</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q3: ASDA" data-answer="Mass">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>4. Specialist Horse-Riding Shop</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q4: Horse-Riding Shop" data-answer="Niche">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>5. McDonald's</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q5: McDonald's" data-answer="Mass">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>6. Custom Left-Handed Guitar Maker</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q6: Left-Handed Guitars" data-answer="Niche">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>7. Colgate Toothpaste</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q7: Colgate" data-answer="Mass">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>8. Vegan Dog Treat Bakery</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q8: Vegan Dog Treats" data-answer="Niche">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>9. Amazon</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q9: Amazon" data-answer="Mass">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
+                    <div class="quiz-item">
+                        <label>10. Rolex</label>
+                        <select class="auto-input quiz-select amber-check" data-label="Amber Q10: Rolex" data-answer="Niche">
+                            <option value="">Choose...</option>
+                            <option value="Mass">Mass Market</option>
+                            <option value="Niche">Niche Market</option>
+                        </select>
+                    </div>
                 </div>
+
+                <button type="button" class="btn-submit no-print" onclick="checkDropdownGroup('amber-check', 'amber-score')">Check Amber Answers</button>
+                <span id="amber-score" class="score-badge"></span>
             </div>
 
-            <!-- GREEN TASK: Apply to a Scenario -->
+            <!-- GREEN TASK: Compare 2 Businesses in the Same Industry -->
             <div class="task-card task-green">
-                <h2>Green Task: Apply to a Scenario</h2>
-                <div class="instruction-box">Read each business scenario and apply your knowledge of markets and target customers.</div>
-                <div class="question-wrapper">
-                    <label class="question-label">1. A business sells specialist horse-riding equipment. Is this a niche or mass market? Explain why:</label>
-                    <textarea class="auto-input" rows="2" placeholder="State niche or mass and justify your choice..."></textarea>
+                <h2>Green Task: Compare 2 Businesses in the Same Industry</h2>
+                <div class="instruction-box">
+                    Choose <strong>2 rival businesses</strong> in the same industry (e.g., <em>Primark vs. Gucci</em>, <em>McDonald's vs. Nando's</em>, or <em>Aldi vs. Waitrose</em>) and compare how they present themselves and attract customers.
                 </div>
+
                 <div class="question-wrapper">
-                    <label class="question-label">2. A new gym opens near your school. Identify a suitable target market and explain why:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Who would use the gym and why?"></textarea>
+                    <label class="question-label">Industry (e.g., Fast Food, Fashion, Supermarkets, Tech):</label>
+                    <input type="text" class="auto-input" data-label="Green: Industry" placeholder="Type the industry here...">
                 </div>
-                <div class="question-wrapper">
-                    <label class="question-label">3. A business sells environmentally friendly water bottles. Identify a target market and explain why:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Who would buy this product and why?"></textarea>
-                </div>
+
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>Comparison Area</th>
+                            <th>Business 1</th>
+                            <th>Business 2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Business Name</td>
+                            <td><input type="text" class="auto-input" data-label="Green: Business 1 Name" placeholder="Name of Business 1..."></td>
+                            <td><input type="text" class="auto-input" data-label="Green: Business 2 Name" placeholder="Name of Business 2..."></td>
+                        </tr>
+                        <tr>
+                            <td>Brand Identity Differences<br><span style="font-weight:normal; font-size:12.5px; color:#555;">(How do they want customers to see them?)</span></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 1 Brand Identity" rows="2" placeholder="e.g., friendly, budget, luxury, modern..."></textarea></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 2 Brand Identity" rows="2" placeholder="e.g., exclusive, premium, eco-friendly..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>Product Selection<br><span style="font-weight:normal; font-size:12.5px; color:#555;">(Range &amp; quality of what they sell)</span></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 1 Products" rows="2" placeholder="Describe their products..."></textarea></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 2 Products" rows="2" placeholder="Describe their products..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>Pricing<br><span style="font-weight:normal; font-size:12.5px; color:#555;">(Budget, mid-range, or premium?)</span></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 1 Pricing" rows="2" placeholder="Explain their pricing strategy..."></textarea></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 2 Pricing" rows="2" placeholder="Explain their pricing strategy..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>Logo Colours &amp; Fonts<br><span style="font-weight:normal; font-size:12.5px; color:#555;">(Colours, font style &amp; what they suggest)</span></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 1 Logo" rows="2" placeholder="e.g., bright yellow/red, bold font..."></textarea></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 2 Logo" rows="2" placeholder="e.g., black/white, thin serif font..."></textarea></td>
+                        </tr>
+                        <tr>
+                            <td>Target Audience<br><span style="font-weight:normal; font-size:12.5px; color:#555;">(Who mostly buys from them?)</span></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 1 Audience" rows="2" placeholder="Who are their main customers?"></textarea></td>
+                            <td><textarea class="auto-input" data-label="Green: Business 2 Audience" rows="2" placeholder="Who are their main customers?"></textarea></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
-            <!-- BLUE TASK: Evaluate & Apprentice Prep -->
+            <!-- BLUE TASK: 5 Questions Explaining Business Choices -->
             <div class="task-card task-navy">
-                <h2>Blue Task: Evaluate &amp; Apprentice Prep</h2>
-                <div class="instruction-box">Challenge task: think like an Enterprise GCSE student preparing for your own pitch.</div>
+                <h2>Blue Task: Explaining Business Choices</h2>
+                <div class="instruction-box">
+                    Challenge task: answer all 5 questions in full sentences, explaining <strong>why</strong> businesses make these decisions.
+                </div>
+
                 <div class="question-wrapper">
-                    <label class="question-label">1. Explain how a business's brand identity affects how much it can charge for its products and why customers still choose it over a cheaper rival:</label>
-                    <textarea class="auto-input" rows="3" placeholder="Write a detailed explanation in full sentences..."></textarea>
+                    <label class="question-label">1. Pricing: Why might a business choose to charge a higher price than its competitors, and still get lots of customers?</label>
+                    <textarea class="auto-input" data-label="Blue Q1: Pricing" rows="3" placeholder="Explain your answer in full sentences..."></textarea>
                 </div>
                 <div class="question-wrapper">
-                    <label class="question-label">2. Apprentice Prep: Outline an idea for a new micro-enterprise you could start with £50 — state whether it is B2C or B2B, niche or mass, and who your target market is:</label>
-                    <textarea class="auto-input" rows="3" placeholder="Describe your idea, market type, and target customers..."></textarea>
+                    <label class="question-label">2. Advertising: Why would a small local business choose social media or flyers instead of a national TV advert?</label>
+                    <textarea class="auto-input" data-label="Blue Q2: Advertising" rows="3" placeholder="Think about budget, location, and target market..."></textarea>
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label">3. Location / Place: Explain why a business might choose to sell only online rather than opening a physical high-street shop:</label>
+                    <textarea class="auto-input" data-label="Blue Q3: Location" rows="3" placeholder="Think about rent costs, opening hours, and reaching customers..."></textarea>
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label">4. Product Quality &amp; Design: Why might a budget supermarket use plain, simple packaging instead of expensive, fancy designs?</label>
+                    <textarea class="auto-input" data-label="Blue Q4: Packaging" rows="3" placeholder="Explain how this affects costs and brand image..."></textarea>
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label">5. Branding &amp; Logo: Why is it important for a business to keep the same logo, colours, and tone of voice everywhere (shopfront, website, social media)?</label>
+                    <textarea class="auto-input" data-label="Blue Q5: Consistent Branding" rows="3" placeholder="Think about trust, recognition, and brand power..."></textarea>
                 </div>
             </div>
 
+            <!-- PLENARY -->
             <div class="task-card task-plenary">
                 <h2>Lesson Plenary</h2>
                 <h3 style="color: #444; margin-bottom: 15px;">My 3 Key Takeaways</h3>
@@ -155,17 +421,6 @@
                 <div class="question-wrapper"><label class="question-label">Key Takeaway 3:</label><input type="text" class="auto-input" placeholder="Type third takeaway here..."></div>
             </div>
         </main>
-    </div>
-
-    <div class="modal-overlay" id="verify-modal">
-        <div class="modal-content">
-            <h3>Teacher Override</h3>
-            <input type="password" id="teacher-password-input" class="modal-input" placeholder="Enter Passcode">
-            <div class="modal-btn-row">
-                <button style="background:#ccc; color:#333;" onclick="closeVerifyModal()">Cancel</button>
-                <button style="background:#1e3a8a; color:white;" onclick="submitVerify()">Toggle Score</button>
-            </div>
-        </div>
     </div>
 
     <div id="action-buttons" style="display: flex; justify-content: center; margin: 20px auto 50px auto;">
@@ -188,40 +443,28 @@
         const LESSON_ID = "y7-business-basics";
         window.LESSON_ID = LESSON_ID;
 
-        function markRubricGroup(cls) {
-            document.querySelectorAll("." + cls).forEach(el => {
-                const rubric = JSON.parse(el.getAttribute("data-rubric") || "{}");
-                const ans = el.value.toLowerCase().trim();
-                const groups = rubric.keywords || [];
-                const pass = ans !== "" && groups.every(g => g.some(k => ans.includes(k.toLowerCase())));
-                el.classList.toggle("input-correct", pass);
-                el.classList.toggle("input-incorrect", !pass);
-                const fb = el.parentElement.querySelector(".feedback-msg");
-                if (fb) {
-                    fb.className = "feedback-msg " + (pass ? "show-ok" : "show-err");
-                    fb.textContent = (pass ? "✅ Correct! " : "💡 Model Answer: ") + (rubric.feedback || "");
+        function checkDropdownGroup(cls, scoreId, triggerSync = true) {
+            const selects = document.querySelectorAll("." + cls);
+            let correct = 0;
+            selects.forEach(sel => {
+                const expected = sel.getAttribute("data-answer");
+                sel.classList.remove("input-correct", "input-incorrect");
+                if (sel.value !== "") {
+                    if (sel.value === expected) {
+                        sel.classList.add("input-correct");
+                        correct++;
+                    } else {
+                        sel.classList.add("input-incorrect");
+                    }
                 }
-                const ov = document.getElementById("override-" + el.id);
-                if (ov) ov.classList.remove("hidden");
             });
-            saveProgress(true);
-        }
-
-        let activeOverrideId = null;
-        function openVerifyModal(id) { activeOverrideId = id; document.getElementById("teacher-password-input").value = ""; document.getElementById("verify-modal").style.display = "flex"; document.getElementById("teacher-password-input").focus(); }
-        function closeVerifyModal() { document.getElementById("verify-modal").style.display = "none"; activeOverrideId = null; }
-        function submitVerify() {
-            if (document.getElementById("teacher-password-input").value === "2525" && activeOverrideId) {
-                const el = document.getElementById(activeOverrideId);
-                const nowCorrect = !el.classList.contains("input-correct");
-                el.classList.toggle("input-correct", nowCorrect);
-                el.classList.toggle("input-incorrect", !nowCorrect);
-                closeVerifyModal();
-                saveProgress(true);
-            } else { alert("Incorrect passcode."); }
+            const badge = document.getElementById(scoreId);
+            if (badge) badge.textContent = `Score: ${correct} / ${selects.length}`;
+            if (triggerSync) saveProgress(true);
         }
 
         function findLabelForInput(el, idx) {
+            if (el.hasAttribute("data-label")) return el.getAttribute("data-label");
             const w = el.closest(".question-wrapper");
             const l = w ? w.querySelector(".question-label") : null;
             return l ? l.innerText.trim() : "Question " + (idx + 1);
@@ -233,18 +476,22 @@
             if (!user || sessionStorage.getItem("teacherMode") === "true") return;
             const inputs = document.querySelectorAll(".auto-input");
             const dataToSave = { pageTitle: document.title || LESSON_ID, lastUpdated: Date.now(), items: [] };
-            let done = 0, redOk = 0, redTotal = 0;
+            let done = 0, redOk = 0, amberOk = 0;
             inputs.forEach((el, i) => {
                 if (el.value.trim()) done++;
                 let status = "neutral";
-                if (el.classList.contains("input-correct")) { status = "correct"; if (el.classList.contains("red-rubric")) redOk++; }
-                else if (el.classList.contains("input-incorrect")) status = "incorrect";
-                if (el.classList.contains("red-rubric")) redTotal++;
+                if (el.classList.contains("input-correct")) {
+                    status = "correct";
+                    if (el.classList.contains("red-check")) redOk++;
+                    if (el.classList.contains("amber-check")) amberOk++;
+                } else if (el.classList.contains("input-incorrect")) {
+                    status = "incorrect";
+                }
                 dataToSave["input_" + i] = el.value;
                 dataToSave["class_" + i] = el.className;
                 dataToSave.items.push({ index: i, label: findLabelForInput(el, i), value: el.value, status });
             });
-            dataToSave.scoreText = `Red Check: ${redOk}/${redTotal} | Completed: ${done}/${inputs.length}`;
+            dataToSave.scoreText = `Red: ${redOk}/10 | Amber: ${amberOk}/10 | Completed: ${done}/${inputs.length}`;
             clearTimeout(saveTimer);
             saveTimer = setTimeout(() => {
                 db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).set(dataToSave, { merge: true }).catch(e => console.error(e));
@@ -261,11 +508,13 @@
                     if (el.tagName.toLowerCase() === "textarea") { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
                 }
                 if (data["class_" + i]) el.className = data["class_" + i];
-                if (el.id && (el.classList.contains("input-correct") || el.classList.contains("input-incorrect"))) {
-                    const ov = document.getElementById("override-" + el.id);
-                    if (ov) ov.classList.remove("hidden");
-                }
             });
+            if (Array.from(document.querySelectorAll(".red-check")).some(el => el.classList.contains("input-correct") || el.classList.contains("input-incorrect"))) {
+                checkDropdownGroup("red-check", "red-score", false);
+            }
+            if (Array.from(document.querySelectorAll(".amber-check")).some(el => el.classList.contains("input-correct") || el.classList.contains("input-incorrect"))) {
+                checkDropdownGroup("amber-check", "amber-score", false);
+            }
         }
 
         auth.onAuthStateChanged(async user => {
@@ -278,6 +527,11 @@
         document.addEventListener("input", e => {
             if (e.target.classList.contains("auto-input")) {
                 if (e.target.tagName.toLowerCase() === "textarea") { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; }
+                saveProgress(false);
+            }
+        });
+        document.addEventListener("change", e => {
+            if (e.target.tagName.toLowerCase() === "select" && e.target.classList.contains("auto-input")) {
                 saveProgress(false);
             }
         });
