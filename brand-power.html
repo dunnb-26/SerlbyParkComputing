@@ -13,46 +13,79 @@
 
     <style>
         .task-container { max-width: 1000px; margin: 30px auto; padding: 20px; }
-        .task-card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); page-break-inside: avoid; }
+        .task-card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); page-break-inside: avoid; transition: all 0.3s ease; }
         .task-prep { border-top: 6px solid #607d8b; } .task-prep h2 { color: #607d8b; margin-top: 0; }
         .task-plenary { border-top: 6px solid #673ab7; } .task-plenary h2 { color: #673ab7; margin-top: 0; }
-        .task-maroon { border-top: 6px solid #800000; } .task-maroon h2 { color: #800000; margin-top: 0; } .task-maroon .instruction-box { border-left: 4px solid #800000; }
-        .task-amber { border-top: 6px solid #ffb300; } .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); } .task-amber .instruction-box { border-left: 4px solid #ffb300; }
-        .task-green { border-top: 6px solid #008f39; } .task-green h2 { color: #008f39; margin-top: 0; } .task-green .instruction-box { border-left: 4px solid #008f39; }
-        .task-navy { border-top: 6px solid #1e3a8a; } .task-navy h2 { color: #1e3a8a; margin-top: 0; } .task-navy .instruction-box { border-left: 4px solid #1e3a8a; }
+        .task-maroon { border-top: 6px solid #800000; } .task-maroon h2 { color: #800000; margin-top: 0; transition: color 0.3s; } .task-maroon .instruction-box { border-left: 4px solid #800000; transition: border-color 0.3s; }
+        .task-amber { border-top: 6px solid #ffb300; } .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); transition: color 0.3s; } .task-amber .instruction-box { border-left: 4px solid #ffb300; transition: border-color 0.3s; }
+        .task-green { border-top: 6px solid #008f39; } .task-green h2 { color: #008f39; margin-top: 0; transition: color 0.3s; } .task-green .instruction-box { border-left: 4px solid #008f39; transition: border-color 0.3s; }
+        .task-navy { border-top: 6px solid #1e3a8a; } .task-navy h2 { color: #1e3a8a; margin-top: 0; transition: color 0.3s; } .task-navy .instruction-box { border-left: 4px solid #1e3a8a; transition: border-color 0.3s; }
+
+        /* Overarching Brief Banner */
+        .brief-banner {
+            background: linear-gradient(135deg, #1e3a8a 0%, #800000 100%);
+            color: white;
+            padding: 20px 26px;
+            border-radius: 10px;
+            margin-bottom: 28px;
+            border-bottom: 5px solid #dfaa2b;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+        .brief-banner h2 {
+            margin: 0 0 6px 0;
+            font-size: 20px;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .brief-banner p {
+            margin: 0;
+            font-size: 16.5px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
         .instruction-box { background-color: #f8f9fa; padding: 15px; border-radius: 0 4px 4px 0; font-size: 15px; line-height: 1.5; margin-bottom: 20px; text-align: center; }
-        .question-wrapper { margin-bottom: 20px; }
-        .question-label { display: block; font-size: 16px; margin-bottom: 8px; color: #333; font-weight: bold; }
-        .auto-input { width: 100%; max-width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ccc; border-radius: 4px; transition: all 0.3s ease; box-sizing: border-box; background-color: white; font-family: inherit; }
+        .question-wrapper { margin-bottom: 18px; }
+        .question-label { display: block; font-size: 15.5px; margin-bottom: 6px; color: #333; font-weight: bold; }
+        .auto-input { width: 100%; max-width: 100%; padding: 10px 12px; font-size: 15px; border: 2px solid #ccc; border-radius: 4px; transition: all 0.3s ease; box-sizing: border-box; background-color: white; font-family: inherit; }
         .auto-input:focus { outline: none; border-color: #666; }
         textarea.auto-input { resize: vertical; min-height: 75px; overflow-y: hidden; }
-        .input-correct { border-color: #008f39 !important; background-color: #e8f5e9 !important; }
-        .input-incorrect { border-color: #d32f2f !important; background-color: #ffebee !important; }
-        .feedback-msg { font-size: 0.9em; margin-top: 6px; padding: 8px 12px; border-radius: 4px; display: none; }
-        .feedback-msg.show-ok { display: block; background: #e8f5e9; color: #166534; border-left: 4px solid #008f39; }
-        .feedback-msg.show-err { display: block; background: #ffebee; color: #b91c1c; border-left: 4px solid #d32f2f; }
-        .btn-submit {
-            background-color: #002147;
+
+        /* Teacher Verification Styles */
+        .teacher-verify-btn {
+            background-color: #607d8b;
             color: white;
             border: none;
-            padding: 11px 22px;
-            font-size: 15px;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 14px;
             font-weight: bold;
-            border-radius: 6px;
             cursor: pointer;
-            transition: background 0.2s;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+            display: inline-block;
         }
-        .btn-submit:hover {
-            background-color: #003a7a;
-        }
-        .teacher-override-btn { background-color: #9e9e9e; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 5px; }
-        .hidden { display: none !important; }
+        .teacher-verify-btn:hover { background-color: #455a64; }
+        .teacher-verified { border-top-color: #008f39 !important; background-color: #f0fff0 !important; }
+        .teacher-verified h2 { color: #008f39 !important; }
+        .teacher-verified .instruction-box { border-left-color: #008f39 !important; }
+        .verified-badge { color: #008f39; font-size: 0.8em; margin-left: 10px; display: none; vertical-align: middle; }
+        .teacher-verified .verified-badge { display: inline-block; }
+
+        /* Secure Password Modal Styles */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 300px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); border-top: 5px solid #1e3a8a; }
+        .modal-content h3 { margin-top: 0; color: #333; }
+        .modal-input { width: 100%; padding: 10px; margin: 15px 0; font-size: 16px; border: 2px solid #ccc; border-radius: 4px; box-sizing: border-box; text-align: center; letter-spacing: 2px; }
+        .modal-input:focus { outline: none; border-color: #1e3a8a; }
+        .modal-btn-row { display: flex; gap: 10px; justify-content: center; }
+        .modal-btn-confirm { background-color: #008f39; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex-grow: 1; }
+        .modal-btn-cancel { background-color: #d32f2f; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex-grow: 1; }
+        .modal-error { color: #d32f2f; font-size: 13px; font-weight: bold; margin-bottom: 10px; display: none; }
+
         .btn-pdf { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 320px; text-align: center; border-top: 6px solid #1e3a8a; }
-        .modal-input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .modal-btn-row { display: flex; gap: 10px; }
-        .modal-btn-row button { flex: 1; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -64,88 +97,113 @@
         </header>
 
         <main class="task-container">
+            <!-- LESSON PREPARATION -->
             <div class="task-card task-prep">
                 <h2>Lesson Preparation</h2>
                 <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px;">4 Key Words</h3>
                 <div class="question-wrapper"><label class="question-label">Brand Power</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
-                <div class="question-wrapper"><label class="question-label">Revenue</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
-                <div class="question-wrapper"><label class="question-label">Fixed Costs</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
-                <div class="question-wrapper"><label class="question-label">Variable Costs</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">CEO</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">Competition</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">Market</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
                 <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 25px;">Lesson Notes</h3>
                 <div class="question-wrapper"><textarea class="auto-input" rows="4" placeholder="Write your notes from today's lesson here..."></textarea></div>
             </div>
 
-            <!-- RED TASK: Recall (Self-Marking) -->
-            <div class="task-card task-maroon">
-                <h2>Red Task: Brand Power &amp; Finance Recall</h2>
-                <div class="instruction-box">Complete the recall questions below, then click <strong>Check Red Answers</strong> to self-mark your work.</div>
+            <!-- OVERARCHING TASK BRIEF -->
+            <div class="brief-banner">
+                <h2>Main Challenge</h2>
+                <p>You are now going to be starting a new business that will compete directly with an existing powerful brand!</p>
+            </div>
+
+            <!-- RED TASK -->
+            <div class="task-card task-maroon" id="card-maroon">
+                <h2>Red Task: Launch Your Brand <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Start designing your brand by coming up with an original name and deciding what you will sell to take on your chosen rival.
+                </div>
 
                 <div class="question-wrapper">
-                    <label class="question-label">1. What is brand power and what does a CEO do?</label>
-                    <textarea id="bp_r1" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["influence","recognised","trusted","power"],["leader","charge","decisions","run"]],"feedback":"Brand power is how much influence a brand has over customers. A CEO (Chief Executive Officer) leads the whole company and makes big decisions."}' placeholder="Type your answer here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-bp_r1" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bp_r1')">👨‍🏫 Override Score</button></div>
+                    <label class="question-label">1. Create a name for your new brand:</label>
+                    <input type="text" class="auto-input" data-label="Red Q1: New Brand Name" placeholder="Type your new brand name here...">
                 </div>
                 <div class="question-wrapper">
-                    <label class="question-label">2. Write down the formula for Revenue and Profit:</label>
-                    <textarea id="bp_r2" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["price","quantity","sold"],["revenue","costs","minus","-"]],"feedback":"Revenue = Selling Price × Quantity Sold. Profit = Revenue − Total Costs."}' placeholder="Type both formulas here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-bp_r2" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bp_r2')">👨‍🏫 Override Score</button></div>
+                    <label class="question-label">2. Decide what products (or services) it sells to compete with your chosen rival:</label>
+                    <textarea class="auto-input" data-label="Red Q2: Products Sold" rows="3" placeholder="List your main products or services and describe what makes them relevant to the same market..."></textarea>
                 </div>
-                <div class="question-wrapper">
-                    <label class="question-label">3. Explain the difference between fixed costs (e.g., rent) and variable costs (e.g., ingredients):</label>
-                    <textarea id="bp_r3" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["fixed","same","stay","not change"],["variable","change","more","output","make"]],"feedback":"Fixed costs stay the same no matter how much you sell (e.g., rent). Variable costs change depending on how many products you make or sell (e.g., ingredients)."}' placeholder="Type your answer here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-bp_r3" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('bp_r3')">👨‍🏫 Override Score</button></div>
+
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('maroon')">👨‍🏫 Teacher Verify</button>
                 </div>
-                <button type="button" class="btn-submit no-print" onclick="markRubricGroup('red-rubric')">Check Red Answers</button>
             </div>
 
             <!-- AMBER TASK -->
-            <div class="task-card task-amber">
-                <h2>Amber Task: Explain &amp; Compare Costs</h2>
-                <div class="instruction-box">Use full sentences to explain how costs affect business profit.</div>
+            <div class="task-card task-amber" id="card-amber">
+                <h2>Amber Task: Know Your Rival <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Research or think carefully about the powerful brand you are competing against.
+                </div>
+
                 <div class="question-wrapper">
-                    <label class="question-label">1. A candle business pays £100/month in fixed costs and £3 per candle to make. Explain how its costs change if it makes more candles:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Explain which cost stays the same and which cost increases..."></textarea>
+                    <label class="question-label">1. Choose one existing brand (e.g. Nike, Apple, McDonald's):</label>
+                    <input type="text" class="auto-input" data-label="Amber Q1: Chosen Rival Brand" placeholder="Type the existing brand name here...">
                 </div>
                 <div class="question-wrapper">
-                    <label class="question-label">2. Why might a business with high revenue still have low profitability?</label>
-                    <textarea class="auto-input" rows="2" placeholder="Think about expenses and costs..."></textarea>
+                    <label class="question-label">2. Write what they sell and who their target audience is:</label>
+                    <textarea class="auto-input" data-label="Amber Q2: Rival Products & Audience" rows="3" placeholder="Describe their main products/services and explain who buys from them (age, interests, budget, etc.)..."></textarea>
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('amber')">👨‍🏫 Teacher Verify</button>
                 </div>
             </div>
 
-            <!-- GREEN TASK: Competing Brand & Break-Even -->
-            <div class="task-card task-green">
-                <h2>Green Task: Competing Brand &amp; Break-Even Check</h2>
-                <div class="instruction-box">Design a competing brand and complete the quick GCSE break-even calculation.</div>
+            <!-- GREEN TASK -->
+            <div class="task-card task-green" id="card-green">
+                <h2>Green Task: Challenge, Risk &amp; Stand Out <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Think about how a smaller new business can take on a giant competitor—and the risks involved.
+                </div>
+
                 <div class="question-wrapper">
-                    <label class="question-label">1. Choose a powerful brand (e.g., Nike, Apple, McDonald's) and design a competing brand:</label>
-                    <textarea class="auto-input" rows="4" placeholder="Include: Your new brand name, what you sell, one strength over the rival, and one risk of competing against them..."></textarea>
+                    <label class="question-label">1. Explain how your brand could challenge the rival:</label>
+                    <textarea class="auto-input" data-label="Green Q1: Challenge the Rival" rows="3" placeholder="Explain what you would do differently or better (e.g. lower prices, eco-friendly materials, better customer service, niche focus)..."></textarea>
                 </div>
                 <div class="question-wrapper">
-                    <label class="question-label">2. Quick Break-Even Check: If your product sells for £10 and costs £4 to make, what is the contribution per unit (£)?</label>
-                    <input type="text" id="bp_g1" class="auto-input green-rubric" data-rubric='{"keywords":[["6"]],"feedback":"£10 selling price − £4 variable cost = £6 contribution per unit."}' placeholder="£...">
-                    <div class="feedback-msg"></div>
+                    <label class="question-label">2. List one risk of competing with such a powerful brand:</label>
+                    <textarea class="auto-input" data-label="Green Q2: Risk of Competing" rows="2" placeholder="Describe one realistic risk (e.g. loyal customers refusing to switch, rival having a huge advertising budget, price wars)..."></textarea>
                 </div>
                 <div class="question-wrapper">
-                    <label class="question-label">3. If fixed costs are £60, how many units must you sell to break even?</label>
-                    <input type="text" id="bp_g2" class="auto-input green-rubric" data-rubric='{"keywords":[["10"]],"feedback":"£60 fixed costs ÷ £6 contribution per unit = 10 units to break even."}' placeholder="Number of units...">
-                    <div class="feedback-msg"></div>
+                    <label class="question-label">3. Suggest 1 way your brand could stand out:</label>
+                    <textarea class="auto-input" data-label="Green Q3: How to Stand Out" rows="2" placeholder="Explain your unique selling point (USP)—what makes customers notice and remember you?"></textarea>
                 </div>
-                <button type="button" class="btn-submit no-print" onclick="markRubricGroup('green-rubric')">Check Break-Even Maths</button>
+
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('green')">👨‍🏫 Teacher Verify</button>
+                </div>
             </div>
 
             <!-- BLUE TASK -->
-            <div class="task-card task-navy">
-                <h2>Blue Task: Evaluate Profit Decisions</h2>
-                <div class="instruction-box">Challenge task: evaluate how a real business should fix a loss.</div>
+            <div class="task-card task-navy" id="card-navy">
+                <h2>Blue Task: Personality, Strengths &amp; Switching <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Challenge task: compare your new brand directly against your rival and justify why customers would leave them for you.
+                </div>
+
                 <div class="question-wrapper">
-                    <label class="question-label">A business is making a loss. Should it always increase its prices to make more profit? Explain why or why not, and suggest two better actions it could take:</label>
-                    <textarea class="auto-input" rows="4" placeholder="Think about customers switching to cheaper rivals, cutting costs, or improving promotion..."></textarea>
+                    <label class="question-label">1. Describe your brand's personality and strengths compared to the rival:</label>
+                    <textarea class="auto-input" data-label="Blue Q1: Personality & Strengths" rows="3" placeholder="Use human traits (e.g. bold, friendly, luxury, ethical) and explain what strengths you have over the existing brand..."></textarea>
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label">2. Explain why customers might switch to your brand:</label>
+                    <textarea class="auto-input" data-label="Blue Q2: Why Customers Switch" rows="3" placeholder="Give clear, persuasive reasons why loyal customers of the rival brand would choose to try yours instead..."></textarea>
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('navy')">👨‍🏫 Teacher Verify</button>
                 </div>
             </div>
 
+            <!-- PLENARY -->
             <div class="task-card task-plenary">
                 <h2>Lesson Plenary</h2>
                 <h3 style="color: #444; margin-bottom: 15px;">My 3 Key Takeaways</h3>
@@ -156,13 +214,15 @@
         </main>
     </div>
 
+    <!-- SECURE PASSWORD MODAL -->
     <div class="modal-overlay" id="verify-modal">
         <div class="modal-content">
-            <h3>Teacher Override</h3>
+            <h3>Teacher Verification</h3>
+            <div class="modal-error" id="modal-error-msg">Incorrect Passcode</div>
             <input type="password" id="teacher-password-input" class="modal-input" placeholder="Enter Passcode">
             <div class="modal-btn-row">
-                <button style="background:#ccc; color:#333;" onclick="closeVerifyModal()">Cancel</button>
-                <button style="background:#1e3a8a; color:white;" onclick="submitVerify()">Toggle Score</button>
+                <button type="button" class="modal-btn-cancel" onclick="closeVerifyModal()">Cancel</button>
+                <button type="button" class="modal-btn-confirm" onclick="submitVerify()">Verify</button>
             </div>
         </div>
     </div>
@@ -187,40 +247,44 @@
         const LESSON_ID = "y7-brand-power";
         window.LESSON_ID = LESSON_ID;
 
-        function markRubricGroup(cls) {
-            document.querySelectorAll("." + cls).forEach(el => {
-                const rubric = JSON.parse(el.getAttribute("data-rubric") || "{}");
-                const ans = el.value.toLowerCase().trim();
-                const groups = rubric.keywords || [];
-                const pass = ans !== "" && groups.every(g => g.some(k => ans.includes(k.toLowerCase())));
-                el.classList.toggle("input-correct", pass);
-                el.classList.toggle("input-incorrect", !pass);
-                const fb = el.parentElement.querySelector(".feedback-msg");
-                if (fb) {
-                    fb.className = "feedback-msg " + (pass ? "show-ok" : "show-err");
-                    fb.textContent = (pass ? "✅ Correct! " : "💡 Model Answer: ") + (rubric.feedback || "");
-                }
-                const ov = document.getElementById("override-" + el.id);
-                if (ov) ov.classList.remove("hidden");
-            });
-            saveProgress(true);
+        const TASK_CARDS = ["maroon", "amber", "green", "navy"];
+
+        /* --- SECURE TEACHER VERIFY LOGIC --- */
+        let activeTaskToVerify = null;
+
+        function openVerifyModal(taskPrefix) {
+            activeTaskToVerify = taskPrefix;
+            document.getElementById("verify-modal").style.display = "flex";
+            document.getElementById("teacher-password-input").value = "";
+            document.getElementById("modal-error-msg").style.display = "none";
+            document.getElementById("teacher-password-input").focus();
         }
 
-        let activeOverrideId = null;
-        function openVerifyModal(id) { activeOverrideId = id; document.getElementById("teacher-password-input").value = ""; document.getElementById("verify-modal").style.display = "flex"; document.getElementById("teacher-password-input").focus(); }
-        function closeVerifyModal() { document.getElementById("verify-modal").style.display = "none"; activeOverrideId = null; }
-        function submitVerify() {
-            if (document.getElementById("teacher-password-input").value === "2525" && activeOverrideId) {
-                const el = document.getElementById(activeOverrideId);
-                const nowCorrect = !el.classList.contains("input-correct");
-                el.classList.toggle("input-correct", nowCorrect);
-                el.classList.toggle("input-incorrect", !nowCorrect);
-                closeVerifyModal();
-                saveProgress(true);
-            } else { alert("Incorrect passcode."); }
+        function closeVerifyModal() {
+            document.getElementById("verify-modal").style.display = "none";
+            activeTaskToVerify = null;
         }
+
+        function submitVerify() {
+            const inputElement = document.getElementById("teacher-password-input");
+            if (inputElement.value === "2525" && activeTaskToVerify) {
+                const card = document.getElementById("card-" + activeTaskToVerify);
+                if (card) card.classList.toggle("teacher-verified");
+                saveProgress(true);
+                closeVerifyModal();
+            } else {
+                document.getElementById("modal-error-msg").style.display = "block";
+                inputElement.value = "";
+                inputElement.focus();
+            }
+        }
+
+        document.getElementById("teacher-password-input").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") submitVerify();
+        });
 
         function findLabelForInput(el, idx) {
+            if (el.hasAttribute("data-label")) return el.getAttribute("data-label");
             const w = el.closest(".question-wrapper");
             const l = w ? w.querySelector(".question-label") : null;
             return l ? l.innerText.trim() : "Question " + (idx + 1);
@@ -232,18 +296,22 @@
             if (!user || sessionStorage.getItem("teacherMode") === "true") return;
             const inputs = document.querySelectorAll(".auto-input");
             const dataToSave = { pageTitle: document.title || LESSON_ID, lastUpdated: Date.now(), items: [] };
-            let done = 0, ok = 0, checkable = 0;
+            let done = 0;
+
             inputs.forEach((el, i) => {
                 if (el.value.trim()) done++;
-                let status = "neutral";
-                if (el.classList.contains("input-correct")) { status = "correct"; ok++; }
-                else if (el.classList.contains("input-incorrect")) status = "incorrect";
-                if (el.hasAttribute("data-rubric")) checkable++;
                 dataToSave["input_" + i] = el.value;
-                dataToSave["class_" + i] = el.className;
-                dataToSave.items.push({ index: i, label: findLabelForInput(el, i), value: el.value, status });
+                dataToSave.items.push({ index: i, label: findLabelForInput(el, i), value: el.value, status: "neutral" });
             });
-            dataToSave.scoreText = `Checked: ${ok}/${checkable} | Completed: ${done}/${inputs.length}`;
+
+            let verifiedCount = 0;
+            TASK_CARDS.forEach(k => {
+                const isV = document.getElementById("card-" + k).classList.contains("teacher-verified");
+                dataToSave[k + "_verified"] = isV;
+                if (isV) verifiedCount++;
+            });
+
+            dataToSave.scoreText = `Verified: ${verifiedCount}/${TASK_CARDS.length} | Completed: ${done}/${inputs.length}`;
             clearTimeout(saveTimer);
             saveTimer = setTimeout(() => {
                 db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).set(dataToSave, { merge: true }).catch(e => console.error(e));
@@ -259,10 +327,11 @@
                     el.value = v;
                     if (el.tagName.toLowerCase() === "textarea") { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
                 }
-                if (data["class_" + i]) el.className = data["class_" + i];
-                if (el.id && (el.classList.contains("input-correct") || el.classList.contains("input-incorrect"))) {
-                    const ov = document.getElementById("override-" + el.id);
-                    if (ov) ov.classList.remove("hidden");
+            });
+
+            TASK_CARDS.forEach(k => {
+                if (data[k + "_verified"]) {
+                    document.getElementById("card-" + k).classList.add("teacher-verified");
                 }
             });
         }
