@@ -6,11 +6,6 @@
     <title>The Apprentice Challenge - Lesson</title>
     <link rel="stylesheet" href="style.css">
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-
     <style>
         .task-container { max-width: 1000px; margin: 30px auto; padding: 20px; }
         .task-card {
@@ -20,24 +15,23 @@
             margin-bottom: 26px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             page-break-inside: avoid;
-            transition: all 0.3s ease;
         }
 
         .task-maroon { border-top: 6px solid #800000; }
-        .task-maroon h2 { color: #800000; margin-top: 0; transition: color 0.3s; }
-        .task-maroon .instruction-box { border-left: 4px solid #800000; transition: border-color 0.3s; }
+        .task-maroon h2 { color: #800000; margin-top: 0; }
+        .task-maroon .instruction-box { border-left: 4px solid #800000; }
 
         .task-amber { border-top: 6px solid #ffb300; }
-        .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); transition: color 0.3s; }
-        .task-amber .instruction-box { border-left: 4px solid #ffb300; transition: border-color 0.3s; }
+        .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); }
+        .task-amber .instruction-box { border-left: 4px solid #ffb300; }
 
         .task-green { border-top: 6px solid #008f39; }
-        .task-green h2 { color: #008f39; margin-top: 0; transition: color 0.3s; }
-        .task-green .instruction-box { border-left: 4px solid #008f39; transition: border-color 0.3s; }
+        .task-green h2 { color: #008f39; margin-top: 0; }
+        .task-green .instruction-box { border-left: 4px solid #008f39; }
 
         .task-navy { border-top: 6px solid #1e3a8a; }
-        .task-navy h2 { color: #1e3a8a; margin-top: 0; transition: color 0.3s; }
-        .task-navy .instruction-box { border-left: 4px solid #1e3a8a; transition: border-color 0.3s; }
+        .task-navy h2 { color: #1e3a8a; margin-top: 0; }
+        .task-navy .instruction-box { border-left: 4px solid #1e3a8a; }
 
         .brief-banner {
             background: linear-gradient(135deg, #1e3a8a 0%, #800000 100%);
@@ -77,239 +71,63 @@
         .instruction-box li {
             margin-bottom: 6px;
         }
-
-        /* Teacher Verification Styles */
-        .teacher-verify-btn {
-            background-color: #607d8b;
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 14px;
-            transition: background-color 0.2s;
-            display: inline-block;
-        }
-        .teacher-verify-btn:hover { background-color: #455a64; }
-        .teacher-verified { border-top-color: #008f39 !important; background-color: #f0fff0 !important; }
-        .teacher-verified h2 { color: #008f39 !important; }
-        .teacher-verified .instruction-box { border-left-color: #008f39 !important; }
-        .verified-badge { color: #008f39; font-size: 0.8em; margin-left: 10px; display: none; vertical-align: middle; }
-        .teacher-verified .verified-badge { display: inline-block; }
-
-        /* Secure Password Modal Styles */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 300px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); border-top: 5px solid #1e3a8a; }
-        .modal-content h3 { margin-top: 0; color: #333; }
-        .modal-input { width: 100%; padding: 10px; margin: 15px 0; font-size: 16px; border: 2px solid #ccc; border-radius: 4px; box-sizing: border-box; text-align: center; letter-spacing: 2px; }
-        .modal-input:focus { outline: none; border-color: #1e3a8a; }
-        .modal-btn-row { display: flex; gap: 10px; justify-content: center; }
-        .modal-btn-confirm { background-color: #008f39; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex-grow: 1; }
-        .modal-btn-cancel { background-color: #d32f2f; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex-grow: 1; }
-        .modal-error { color: #d32f2f; font-size: 13px; font-weight: bold; margin-bottom: 10px; display: none; }
-
-        .btn-pdf { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
-    <div id="pdf-content">
-        <header>
-            <div class="header-left"><a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a></div>
-            <div class="header-center"><h1>The Apprentice Challenge</h1></div>
-            <div class="header-right"><a href="business.html" class="back-btn">&larr; Back to Unit</a></div>
-        </header>
+    <header>
+        <div class="header-left"><a href="index.html"><img src="logo.jpg" alt="Delta Serlby Park Logo"></a></div>
+        <div class="header-center"><h1>The Apprentice Challenge</h1></div>
+        <div class="header-right"><a href="business.html" class="back-btn">&larr; Back to Unit</a></div>
+    </header>
 
-        <main class="task-container">
-            <div class="brief-banner">
-                <h2>Group Presentation Checklist</h2>
-                <p>Complete all 4 tasks below inside your team's <strong>PowerPoint presentation</strong> ready for <strong>The Big Showcase</strong>.</p>
-            </div>
+    <main class="task-container">
+        <div class="brief-banner">
+            <h2>Group Presentation Checklist</h2>
+            <p>Complete all 4 tasks below inside your team's <strong>PowerPoint presentation</strong> ready for <strong>The Big Showcase</strong>.</p>
+        </div>
 
-            <!-- RED TASK -->
-            <div class="task-card task-maroon" id="card-maroon">
-                <h2>Red Task: Introduction Slide <span class="verified-badge">✅ Teacher Verified</span></h2>
-                <div class="instruction-box">
-                    <strong>Create your &lsquo;Introduction&rsquo; slide</strong>
-                    <ul>
-                        <li>Showcase your brand &ndash; create a logo, tagline, and then add brief information about what it offers.</li>
-                    </ul>
-                </div>
-                <div style="text-align: right;">
-                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('maroon')">👨‍🏫 Teacher Verify</button>
-                </div>
-            </div>
-
-            <!-- AMBER TASK -->
-            <div class="task-card task-amber" id="card-amber">
-                <h2>Amber Task: About Us Page <span class="verified-badge">✅ Teacher Verified</span></h2>
-                <div class="instruction-box">
-                    <strong>Create your &lsquo;About Us&rsquo; page</strong>
-                    <ul>
-                        <li>Introduce the team members and their roles within the business.</li>
-                    </ul>
-                </div>
-                <div style="text-align: right;">
-                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('amber')">👨‍🏫 Teacher Verify</button>
-                </div>
-            </div>
-
-            <!-- GREEN TASK -->
-            <div class="task-card task-green" id="card-green">
-                <h2>Green Task: Social Media Tease &amp; TV Advert <span class="verified-badge">✅ Teacher Verified</span></h2>
-                <div class="instruction-box">
-                    <strong>Create the Social Media Tease and TV advert then add them to your PowerPoint</strong>
-                </div>
-                <div style="text-align: right;">
-                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('green')">👨‍🏫 Teacher Verify</button>
-                </div>
-            </div>
-
-            <!-- BLUE TASK -->
-            <div class="task-card task-navy" id="card-navy">
-                <h2>Blue Task: Customer Feedback &amp; Investment <span class="verified-badge">✅ Teacher Verified</span></h2>
-                <div class="instruction-box">
-                    <ul>
-                        <li>Create a <strong>&lsquo;Customer Feedback&rsquo;</strong> page with some credible customer feedback.</li>
-                        <li>Create a <strong>&lsquo;Why you should Invest&rsquo;</strong> page detailing why your company will be a success and better than other rivals.</li>
-                    </ul>
-                </div>
-                <div style="text-align: right;">
-                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('navy')">👨‍🏫 Teacher Verify</button>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- SECURE PASSWORD MODAL -->
-    <div class="modal-overlay" id="verify-modal">
-        <div class="modal-content">
-            <h3>Teacher Verification</h3>
-            <div class="modal-error" id="modal-error-msg">Incorrect Passcode</div>
-            <input type="password" id="teacher-password-input" class="modal-input" placeholder="Enter Passcode">
-            <div class="modal-btn-row">
-                <button type="button" class="modal-btn-cancel" onclick="closeVerifyModal()">Cancel</button>
-                <button type="button" class="modal-btn-confirm" onclick="submitVerify()">Verify</button>
+        <!-- RED TASK -->
+        <div class="task-card task-maroon">
+            <h2>Red Task: Introduction Slide</h2>
+            <div class="instruction-box">
+                <strong>Create your &lsquo;Introduction&rsquo; slide</strong>
+                <ul>
+                    <li>Showcase your brand &ndash; create a logo, tagline, and then add brief information about what it offers.</li>
+                </ul>
             </div>
         </div>
-    </div>
 
-    <div id="action-buttons" style="display: flex; justify-content: center; margin: 20px auto 50px auto;">
-        <button class="btn-pdf no-print" onclick="clearData()">Reset Page</button>
-    </div>
+        <!-- AMBER TASK -->
+        <div class="task-card task-amber">
+            <h2>Amber Task: About Us Page</h2>
+            <div class="instruction-box">
+                <strong>Create your &lsquo;About Us&rsquo; page</strong>
+                <ul>
+                    <li>Introduce the team members and their roles within the business.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- GREEN TASK -->
+        <div class="task-card task-green">
+            <h2>Green Task: Social Media Tease &amp; TV Advert</h2>
+            <div class="instruction-box">
+                <strong>Create the Social Media Tease and TV advert then add them to your PowerPoint</strong>
+            </div>
+        </div>
+
+        <!-- BLUE TASK -->
+        <div class="task-card task-navy">
+            <h2>Blue Task: Customer Feedback &amp; Investment</h2>
+            <div class="instruction-box">
+                <ul>
+                    <li>Create a <strong>&lsquo;Customer Feedback&rsquo;</strong> page with some credible customer feedback.</li>
+                    <li>Create a <strong>&lsquo;Why you should Invest&rsquo;</strong> page detailing why your company will be a success and better than other rivals.</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
     <footer>&copy; 2026 Delta Serlby Park - Computing &amp; Business Department</footer>
-
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
-            authDomain: "serlby-park-computing.firebaseapp.com",
-            projectId: "serlby-park-computing",
-            storageBucket: "serlby-park-computing.firebasestorage.app",
-            messagingSenderId: "648533806051",
-            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
-            measurementId: "G-HDNYEE11WV"
-        };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth(), db = firebase.firestore();
-        const LESSON_ID = "y7-apprentice-challenge";
-        window.LESSON_ID = LESSON_ID;
-
-        const TASK_CARDS = ["maroon", "amber", "green", "navy"];
-        const TASK_LABELS = {
-            maroon: "Red Task: Introduction Slide",
-            amber: "Amber Task: About Us Page",
-            green: "Green Task: Social Media Tease & TV Advert",
-            navy: "Blue Task: Customer Feedback & Why You Should Invest"
-        };
-
-        /* --- SECURE TEACHER VERIFY LOGIC --- */
-        let activeTaskToVerify = null;
-
-        function openVerifyModal(taskPrefix) {
-            activeTaskToVerify = taskPrefix;
-            document.getElementById("verify-modal").style.display = "flex";
-            document.getElementById("teacher-password-input").value = "";
-            document.getElementById("modal-error-msg").style.display = "none";
-            document.getElementById("teacher-password-input").focus();
-        }
-
-        function closeVerifyModal() {
-            document.getElementById("verify-modal").style.display = "none";
-            activeTaskToVerify = null;
-        }
-
-        function submitVerify() {
-            const inputElement = document.getElementById("teacher-password-input");
-            if (inputElement.value === "2525" && activeTaskToVerify) {
-                const card = document.getElementById("card-" + activeTaskToVerify);
-                if (card) card.classList.toggle("teacher-verified");
-                saveProgress();
-                closeVerifyModal();
-            } else {
-                document.getElementById("modal-error-msg").style.display = "block";
-                inputElement.value = "";
-                inputElement.focus();
-            }
-        }
-
-        document.getElementById("teacher-password-input").addEventListener("keypress", function (e) {
-            if (e.key === "Enter") submitVerify();
-        });
-
-        function saveProgress() {
-            const user = auth.currentUser;
-            if (!user || sessionStorage.getItem("teacherMode") === "true") return;
-
-            const dataToSave = {
-                pageTitle: document.title || LESSON_ID,
-                lastUpdated: Date.now(),
-                items: []
-            };
-
-            let verifiedCount = 0;
-            TASK_CARDS.forEach((k, idx) => {
-                const isV = document.getElementById("card-" + k).classList.contains("teacher-verified");
-                dataToSave[k + "_verified"] = isV;
-                if (isV) verifiedCount++;
-                dataToSave.items.push({
-                    index: idx,
-                    label: TASK_LABELS[k],
-                    value: isV ? "Teacher Verified ✅" : "Pending Teacher Check",
-                    status: isV ? "correct" : "neutral"
-                });
-            });
-
-            dataToSave.scoreText = `Verified: ${verifiedCount}/${TASK_CARDS.length}`;
-            db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID)
-              .set(dataToSave, { merge: true })
-              .catch(e => console.error(e));
-        }
-
-        function applySavedData(data) {
-            if (!data) return;
-            TASK_CARDS.forEach(k => {
-                if (data[k + "_verified"]) {
-                    document.getElementById("card-" + k).classList.add("teacher-verified");
-                }
-            });
-        }
-
-        auth.onAuthStateChanged(async user => {
-            const uid = (sessionStorage.getItem("teacherMode") === "true" && sessionStorage.getItem("inspectStudentUid")) || (user && user.uid);
-            if (!uid) return;
-            const doc = await db.collection("users").doc(uid).collection("lessons").doc(LESSON_ID).get();
-            if (doc.exists) applySavedData(doc.data());
-        });
-
-        async function clearData() {
-            if (confirm("Are you sure you want to reset all verifications on this page?")) {
-                const user = auth.currentUser;
-                if (user) await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete().catch(e => console.error(e));
-                window.location.reload();
-            }
-        }
-    </script>
-    <script src="teacher-stamps.js"></script>
 </body>
 </html>
