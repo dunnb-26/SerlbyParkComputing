@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Big Showcase - Peer Marking</title>
+    <title>The Big Showcase - Lesson</title>
     <link rel="stylesheet" href="style.css">
 
     <!-- Firebase SDKs -->
@@ -25,6 +25,15 @@
             page-break-inside: avoid; 
         }
 
+        .task-prep { border-top: 6px solid #607d8b; }
+        .task-prep h2 {
+            color: #607d8b;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
         .task-card h2 {
             color: #1e3a8a;
             margin-top: 0;
@@ -32,6 +41,9 @@
             border-bottom: 2px solid #eee;
             padding-bottom: 10px;
         }
+
+        .question-wrapper { margin-bottom: 18px; }
+        .question-label { display: block; font-size: 15.5px; margin-bottom: 6px; color: #333; font-weight: bold; }
 
         /* Common Elements */
         .instruction-box {
@@ -166,6 +178,33 @@
         </header>
 
         <main class="task-container">
+            <!-- LESSON PREPARATION: 4 Key Words & Notes -->
+            <div class="task-card task-prep">
+                <h2>Lesson Preparation</h2>
+                <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px;">4 Key Words</h3>
+                <div class="question-wrapper">
+                    <label class="question-label" for="kw-pitch">Pitch</label>
+                    <input type="text" id="kw-pitch" class="auto-input prep-input" data-label="Keyword: Pitch" placeholder="Type definition here...">
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label" for="kw-showcase">Showcase</label>
+                    <input type="text" id="kw-showcase" class="auto-input prep-input" data-label="Keyword: Showcase" placeholder="Type definition here...">
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label" for="kw-feedback">Feedback</label>
+                    <input type="text" id="kw-feedback" class="auto-input prep-input" data-label="Keyword: Feedback" placeholder="Type definition here...">
+                </div>
+                <div class="question-wrapper">
+                    <label class="question-label" for="kw-justify">Justify</label>
+                    <input type="text" id="kw-justify" class="auto-input prep-input" data-label="Keyword: Justify" placeholder="Type definition here...">
+                </div>
+
+                <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 25px;">Lesson Notes</h3>
+                <div class="question-wrapper">
+                    <textarea id="lesson-notes" class="auto-input prep-input" data-label="Lesson Notes" rows="4" placeholder="Write your notes from today's lesson here..."></textarea>
+                </div>
+            </div>
+
             <div class="instruction-box">
                 As each group presents their fast-food brand pitch, grade them against the criteria below (<strong>30 marks</strong> + <strong>4 bonus points</strong> if everyone speaks = <strong>34 marks total</strong>).<br>
                 Your scores and comments save automatically.
@@ -320,8 +359,20 @@
             const user = auth.currentUser;
             if (!user || sessionStorage.getItem("teacherMode") === "true") return;
 
-            const groupsData = [];
             const items = [];
+            const prepInputs = document.querySelectorAll(".prep-input");
+            const prepData = {};
+            prepInputs.forEach(function(el, idx) {
+                prepData[el.id] = el.value;
+                items.push({
+                    index: idx,
+                    label: el.getAttribute("data-label") || el.id,
+                    value: el.value,
+                    status: "neutral"
+                });
+            });
+
+            const groupsData = [];
             let gradedGroups = 0;
 
             for (let g = 1; g <= groupCount; g++) {
@@ -355,7 +406,7 @@
                 if (teamName || anyScore || www || ebi) {
                     gradedGroups++;
                     items.push({
-                        index: g - 1,
+                        index: prepInputs.length + g - 1,
                         label: `Group ${g}${teamName ? " - " + teamName : ""} (${total}/34)`,
                         value: `Score: ${total}/34 | WWW: ${www || "-"} | EBI: ${ebi || "-"}`,
                         status: "neutral"
@@ -366,6 +417,7 @@
             const dataToSave = {
                 pageTitle: document.title || LESSON_ID,
                 lastUpdated: Date.now(),
+                prep: prepData,
                 groupCount: groupCount,
                 groups: groupsData,
                 items: items,
@@ -381,6 +433,19 @@
         }
 
         function applySavedData(data) {
+            if (data.prep) {
+                Object.keys(data.prep).forEach(function(id) {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.value = data.prep[id] || "";
+                        if (el.tagName.toLowerCase() === "textarea") {
+                            el.style.height = "auto";
+                            el.style.height = el.scrollHeight + "px";
+                        }
+                    }
+                });
+            }
+
             const targetCount = Math.max(8, data.groupCount || 8);
             while (groupCount < targetCount) {
                 addGroupSection(false);
@@ -449,7 +514,7 @@
         });
 
         async function clearData() {
-            if (confirm("Are you sure you want to clear all your peer marking on this page?")) {
+            if (confirm("Are you sure you want to clear all your work and peer marking on this page?")) {
                 const user = auth.currentUser;
                 if (user) {
                     try {
