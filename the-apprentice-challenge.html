@@ -6,6 +6,11 @@
     <title>The Apprentice Challenge - Lesson</title>
     <link rel="stylesheet" href="style.css">
 
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
     <style>
         .task-container { max-width: 1000px; margin: 30px auto; padding: 20px; }
         .task-card {
@@ -16,6 +21,33 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             page-break-inside: avoid;
         }
+
+        .task-prep { border-top: 6px solid #607d8b; }
+        .task-prep h2 {
+            color: #607d8b;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .question-wrapper { margin-bottom: 18px; }
+        .question-label { display: block; font-size: 15.5px; margin-bottom: 6px; color: #333; font-weight: bold; }
+
+        .auto-input {
+            width: 100%;
+            max-width: 100%;
+            padding: 10px 12px;
+            font-size: 15px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            transition: border-color 0.2s ease;
+            box-sizing: border-box;
+            background-color: white;
+            font-family: inherit;
+        }
+        .auto-input:focus { outline: none; border-color: #607d8b; }
+        textarea.auto-input { resize: vertical; min-height: 75px; overflow-y: hidden; }
 
         .task-maroon { border-top: 6px solid #800000; }
         .task-maroon h2 { color: #800000; margin-top: 0; }
@@ -71,6 +103,7 @@
         .instruction-box li {
             margin-bottom: 6px;
         }
+        .btn-pdf { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -81,10 +114,36 @@
     </header>
 
     <main class="task-container">
+        <!-- LESSON PREPARATION: 4 Key Words & Notes -->
+        <div class="task-card task-prep">
+            <h2>Lesson Preparation</h2>
+            <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px;">4 Key Words</h3>
+            <div class="question-wrapper">
+                <label class="question-label" for="kw-pitch">Pitch</label>
+                <input type="text" id="kw-pitch" class="auto-input prep-input" data-label="Keyword: Pitch" placeholder="Type definition here...">
+            </div>
+            <div class="question-wrapper">
+                <label class="question-label" for="kw-audience">Audience</label>
+                <input type="text" id="kw-audience" class="auto-input prep-input" data-label="Keyword: Audience" placeholder="Type definition here...">
+            </div>
+            <div class="question-wrapper">
+                <label class="question-label" for="kw-promotion">Promotion</label>
+                <input type="text" id="kw-promotion" class="auto-input prep-input" data-label="Keyword: Promotion" placeholder="Type definition here...">
+            </div>
+            <div class="question-wrapper">
+                <label class="question-label" for="kw-branding">Branding</label>
+                <input type="text" id="kw-branding" class="auto-input prep-input" data-label="Keyword: Branding" placeholder="Type definition here...">
+            </div>
+
+            <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 25px;">Lesson Notes</h3>
+            <div class="question-wrapper">
+                <textarea id="lesson-notes" class="auto-input prep-input" data-label="Lesson Notes" rows="4" placeholder="Write your team planning notes and roles here..."></textarea>
+            </div>
+        </div>
+
         <div class="brief-banner">
             <h2>Group Presentation Checklist</h2>
             <p>Complete all 4 tasks below inside your team's <strong>PowerPoint presentation</strong> ready for <strong>The Big Showcase</strong>.</p>
-            <p> Don't forget to share it with dunnb@serlbyparkacademy.org.uk and your team mates</p>
         </div>
 
         <!-- RED TASK -->
@@ -129,6 +188,103 @@
         </div>
     </main>
 
+    <div id="action-buttons" style="display: flex; justify-content: center; margin: 20px auto 50px auto;">
+        <button class="btn-pdf no-print" onclick="clearData()">Reset Page</button>
+    </div>
+
     <footer>&copy; 2026 Delta Serlby Park - Computing &amp; Business Department</footer>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDiRDdgM7VCOxEVob_pZ73AvZaNb7SvA9Y",
+            authDomain: "serlby-park-computing.firebaseapp.com",
+            projectId: "serlby-park-computing",
+            storageBucket: "serlby-park-computing.firebasestorage.app",
+            messagingSenderId: "648533806051",
+            appId: "1:648533806051:web:1e42a4263dfb1fd8e72ed6",
+            measurementId: "G-HDNYEE11WV"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth(), db = firebase.firestore();
+        const LESSON_ID = "y7-apprentice-challenge";
+        window.LESSON_ID = LESSON_ID;
+
+        let saveTimer;
+        function saveProgress(immediate = false) {
+            const user = auth.currentUser;
+            if (!user || sessionStorage.getItem("teacherMode") === "true") return;
+
+            const prepInputs = document.querySelectorAll(".prep-input");
+            const prepData = {};
+            const items = [];
+            let done = 0;
+
+            prepInputs.forEach((el, idx) => {
+                prepData[el.id] = el.value;
+                if (el.value.trim()) done++;
+                items.push({
+                    index: idx,
+                    label: el.getAttribute("data-label") || el.id,
+                    value: el.value,
+                    status: "neutral"
+                });
+            });
+
+            const dataToSave = {
+                pageTitle: document.title || LESSON_ID,
+                lastUpdated: Date.now(),
+                prep: prepData,
+                items: items,
+                scoreText: `Completed: ${done}/${prepInputs.length}`
+            };
+
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID)
+                  .set(dataToSave, { merge: true })
+                  .catch(e => console.error(e));
+            }, immediate ? 50 : 800);
+        }
+
+        function applySavedData(data) {
+            if (!data || !data.prep) return;
+            Object.keys(data.prep).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = data.prep[id] || "";
+                    if (el.tagName.toLowerCase() === "textarea") {
+                        el.style.height = "auto";
+                        el.style.height = el.scrollHeight + "px";
+                    }
+                }
+            });
+        }
+
+        auth.onAuthStateChanged(async user => {
+            const uid = (sessionStorage.getItem("teacherMode") === "true" && sessionStorage.getItem("inspectStudentUid")) || (user && user.uid);
+            if (!uid) return;
+            const doc = await db.collection("users").doc(uid).collection("lessons").doc(LESSON_ID).get();
+            if (doc.exists) applySavedData(doc.data());
+        });
+
+        document.addEventListener("input", e => {
+            if (e.target.classList.contains("auto-input")) {
+                if (e.target.tagName.toLowerCase() === "textarea") {
+                    e.target.style.height = "auto";
+                    e.target.style.height = e.target.scrollHeight + "px";
+                }
+                saveProgress(false);
+            }
+        });
+
+        async function clearData() {
+            if (confirm("Are you sure you want to clear your key words and notes on this page?")) {
+                const user = auth.currentUser;
+                if (user) await db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).delete().catch(e => console.error(e));
+                window.location.reload();
+            }
+        }
+    </script>
+    <script src="teacher-stamps.js"></script>
 </body>
 </html>
