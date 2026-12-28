@@ -13,50 +13,84 @@
 
     <style>
         .task-container { max-width: 1000px; margin: 30px auto; padding: 20px; }
-        .task-card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); page-break-inside: avoid; }
+        .task-card { background: white; border-radius: 8px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); page-break-inside: avoid; transition: all 0.3s ease; }
         .task-prep { border-top: 6px solid #607d8b; } .task-prep h2 { color: #607d8b; margin-top: 0; }
         .task-plenary { border-top: 6px solid #673ab7; } .task-plenary h2 { color: #673ab7; margin-top: 0; }
-        .task-maroon { border-top: 6px solid #800000; } .task-maroon h2 { color: #800000; margin-top: 0; } .task-maroon .instruction-box { border-left: 4px solid #800000; }
-        .task-amber { border-top: 6px solid #ffb300; } .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); } .task-amber .instruction-box { border-left: 4px solid #ffb300; }
-        .task-green { border-top: 6px solid #008f39; } .task-green h2 { color: #008f39; margin-top: 0; } .task-green .instruction-box { border-left: 4px solid #008f39; }
-        .task-navy { border-top: 6px solid #1e3a8a; } .task-navy h2 { color: #1e3a8a; margin-top: 0; } .task-navy .instruction-box { border-left: 4px solid #1e3a8a; }
+        .task-maroon { border-top: 6px solid #800000; } .task-maroon h2 { color: #800000; margin-top: 0; transition: color 0.3s; } .task-maroon .instruction-box { border-left: 4px solid #800000; transition: border-color 0.3s; }
+        .task-amber { border-top: 6px solid #ffb300; } .task-amber h2 { color: #ffb300; margin-top: 0; text-shadow: 1px 1px 1px rgba(0,0,0,0.1); transition: color 0.3s; } .task-amber .instruction-box { border-left: 4px solid #ffb300; transition: border-color 0.3s; }
+        .task-green { border-top: 6px solid #008f39; } .task-green h2 { color: #008f39; margin-top: 0; transition: color 0.3s; } .task-green .instruction-box { border-left: 4px solid #008f39; transition: border-color 0.3s; }
+        .task-navy { border-top: 6px solid #1e3a8a; } .task-navy h2 { color: #1e3a8a; margin-top: 0; transition: color 0.3s; } .task-navy .instruction-box { border-left: 4px solid #1e3a8a; transition: border-color 0.3s; }
+
         .instruction-box { background-color: #f8f9fa; padding: 15px; border-radius: 0 4px 4px 0; font-size: 15px; line-height: 1.5; margin-bottom: 20px; text-align: center; }
-        .question-wrapper { margin-bottom: 20px; }
-        .question-label { display: block; font-size: 16px; margin-bottom: 8px; color: #333; font-weight: bold; }
-        .auto-input { width: 100%; max-width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ccc; border-radius: 4px; transition: all 0.3s ease; box-sizing: border-box; background-color: white; font-family: inherit; }
+        .question-wrapper { margin-bottom: 18px; }
+        .question-label { display: block; font-size: 15.5px; margin-bottom: 6px; color: #333; font-weight: bold; }
+        .auto-input { width: 100%; max-width: 100%; padding: 10px 12px; font-size: 15px; border: 2px solid #ccc; border-radius: 4px; transition: all 0.3s ease; box-sizing: border-box; background-color: white; font-family: inherit; }
         .auto-input:focus { outline: none; border-color: #666; }
         textarea.auto-input { resize: vertical; min-height: 75px; overflow-y: hidden; }
-        .input-correct { border-color: #008f39 !important; background-color: #e8f5e9 !important; }
-        .input-incorrect { border-color: #d32f2f !important; background-color: #ffebee !important; }
-        .feedback-msg { font-size: 0.9em; margin-top: 6px; padding: 8px 12px; border-radius: 4px; display: none; }
-        .feedback-msg.show-ok { display: block; background: #e8f5e9; color: #166534; border-left: 4px solid #008f39; }
-        .feedback-msg.show-err { display: block; background: #ffebee; color: #b91c1c; border-left: 4px solid #d32f2f; }
-        .btn-submit {
-            background-color: #002147;
+
+        /* Screenshot Paste Zones */
+        .screenshot-zone {
+            border: 2px dashed #bbb;
+            border-radius: 6px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background-color: #fafafa;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .screenshot-zone:focus, .screenshot-zone:hover {
+            outline: none;
+            border-color: #1e3a8a;
+            background-color: #f0f4ff;
+        }
+        .screenshot-text { color: #666; font-size: 15px; }
+        .screenshot-image {
+            display: none;
+            max-width: 100%;
+            max-height: 450px;
+            border-radius: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        /* Teacher Verification Styles */
+        .teacher-verify-btn {
+            background-color: #607d8b;
             color: white;
             border: none;
-            padding: 11px 22px;
-            font-size: 15px;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-size: 14px;
             font-weight: bold;
-            border-radius: 6px;
             cursor: pointer;
-            transition: background 0.2s;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+            display: inline-block;
         }
-        .btn-submit:hover {
-            background-color: #003a7a;
-        }
-        .teacher-override-btn { background-color: #9e9e9e; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 5px; }
-        .hidden { display: none !important; }
-        .screenshot-zone { border: 2px dashed #bbb; border-radius: 6px; min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; background-color: #fafafa; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; margin-bottom: 10px; text-align: center; }
-        .screenshot-zone:focus, .screenshot-zone:hover { outline: none; border-color: #1e3a8a; background-color: #f0f4ff; }
-        .screenshot-text { color: #666; font-size: 15px; }
-        .screenshot-image { display: none; max-width: 100%; max-height: 450px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        .teacher-verify-btn:hover { background-color: #455a64; }
+        .teacher-verified { border-top-color: #008f39 !important; background-color: #f0fff0 !important; }
+        .teacher-verified h2 { color: #008f39 !important; }
+        .teacher-verified .instruction-box { border-left-color: #008f39 !important; }
+        .verified-badge { color: #008f39; font-size: 0.8em; margin-left: 10px; display: none; vertical-align: middle; }
+        .teacher-verified .verified-badge { display: inline-block; }
+
+        /* Secure Password Modal Styles */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 300px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); border-top: 5px solid #1e3a8a; }
+        .modal-content h3 { margin-top: 0; color: #333; }
+        .modal-input { width: 100%; padding: 10px; margin: 15px 0; font-size: 16px; border: 2px solid #ccc; border-radius: 4px; box-sizing: border-box; text-align: center; letter-spacing: 2px; }
+        .modal-input:focus { outline: none; border-color: #1e3a8a; }
+        .modal-btn-row { display: flex; gap: 10px; justify-content: center; }
+        .modal-btn-confirm { background-color: #008f39; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex-grow: 1; }
+        .modal-btn-cancel { background-color: #d32f2f; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; flex-grow: 1; }
+        .modal-error { color: #d32f2f; font-size: 13px; font-weight: bold; margin-bottom: 10px; display: none; }
+
         .btn-pdf { background-color: #d32f2f; color: white; border: none; padding: 15px 30px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 320px; text-align: center; border-top: 6px solid #1e3a8a; }
-        .modal-input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .modal-btn-row { display: flex; gap: 10px; }
-        .modal-btn-row button { flex: 1; padding: 10px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -68,84 +102,113 @@
         </header>
 
         <main class="task-container">
+            <!-- LESSON PREPARATION -->
             <div class="task-card task-prep">
                 <h2>Lesson Preparation</h2>
                 <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px;">4 Key Words</h3>
-                <div class="question-wrapper"><label class="question-label">Marketing Mix (4Ps)</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">Branding</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
                 <div class="question-wrapper"><label class="question-label">Logo</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
                 <div class="question-wrapper"><label class="question-label">Tagline</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
-                <div class="question-wrapper"><label class="question-label">Place</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
+                <div class="question-wrapper"><label class="question-label">Teaser</label><input type="text" class="auto-input" placeholder="Type definition here..."></div>
                 <h3 style="color: #444; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 25px;">Lesson Notes</h3>
-                <div class="question-wrapper"><textarea class="auto-input" rows="4" placeholder="Write your notes on colour psychology and the 4Ps here..."></textarea></div>
+                <div class="question-wrapper"><textarea class="auto-input" rows="4" placeholder="Write your notes on colour psychology and branding here..."></textarea></div>
             </div>
 
-            <!-- RED TASK: Recall (Self-Marking) -->
-            <div class="task-card task-maroon">
-                <h2>Red Task: The 4Ps &amp; Colour Recall</h2>
-                <div class="instruction-box">Complete the recall questions below, then click <strong>Check Red Answers</strong> to self-mark your work.</div>
+            <!-- RED TASK: Tagline -->
+            <div class="task-card task-maroon" id="card-maroon">
+                <h2>Red Task: Create a Tagline <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Create a <strong>tagline</strong> for your brand.<br>
+                    It should be <strong>short</strong>, match the <strong>brand personality</strong>, and appeal to the <strong>target audience</strong>.
+                </div>
 
                 <div class="question-wrapper">
-                    <label class="question-label">1. Name the 4Ps of the marketing mix:</label>
-                    <textarea id="dm_r1" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["product"],["price"],["place"],["promotion"]],"feedback":"The 4Ps are Product, Price, Place, and Promotion."}' placeholder="Type all 4Ps here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-dm_r1" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('dm_r1')">👨‍🏫 Override Score</button></div>
+                    <label class="question-label">1. Your Brand Tagline:</label>
+                    <input type="text" class="auto-input" data-label="Red Q1: Brand Tagline" placeholder="Type your short, memorable tagline here...">
                 </div>
                 <div class="question-wrapper">
-                    <label class="question-label">2. Choose two colours from the starter (e.g., Red, Blue, Green, Black) and state what each represents in branding:</label>
-                    <textarea id="dm_r2" class="auto-input" rows="2" placeholder="e.g., Blue = trust/reliability, Green = nature/health..."></textarea>
+                    <label class="question-label">2. Explain how your tagline matches your brand personality and appeals to your target audience:</label>
+                    <textarea class="auto-input" data-label="Red Q2: Tagline Explanation" rows="3" placeholder="Explain why your choice of words suits your brand..."></textarea>
                 </div>
-                <div class="question-wrapper">
-                    <label class="question-label">3. What could happen if a business gets its marketing mix wrong?</label>
-                    <textarea id="dm_r3" class="auto-input red-rubric" rows="2" data-rubric='{"keywords":[["loss","fewer","lose","fail","not buy","customers","sales"]],"feedback":"Customers may not buy the product, leading to fewer sales, wasted money, or business failure."}' placeholder="Type your answer here..."></textarea>
-                    <div class="feedback-msg"></div>
-                    <div style="text-align: right;"><button id="override-dm_r3" class="teacher-override-btn no-print hidden" onclick="openVerifyModal('dm_r3')">👨‍🏫 Override Score</button></div>
-                </div>
-                <button type="button" class="btn-submit no-print" onclick="markRubricGroup('red-rubric')">Check Red Answers</button>
-            </div>
 
-            <!-- AMBER TASK -->
-            <div class="task-card task-amber">
-                <h2>Amber Task: Explain &amp; Compare</h2>
-                <div class="instruction-box">Explain your business decisions clearly in full sentences.</div>
-                <div class="question-wrapper">
-                    <label class="question-label">1. Give one advantage and one disadvantage of selling from a physical shop compared to selling online:</label>
-                    <textarea class="auto-input" rows="3" placeholder="Advantage... Disadvantage..."></textarea>
-                </div>
-                <div class="question-wrapper">
-                    <label class="question-label">2. A café has great food, but very few customers know it exists. Which of the 4Ps should it focus on first, and why?</label>
-                    <textarea class="auto-input" rows="2" placeholder="State which P and explain your reasoning..."></textarea>
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('maroon')">👨‍🏫 Teacher Verify</button>
                 </div>
             </div>
 
-            <!-- GREEN TASK: Canva & Strategy -->
-            <div class="task-card task-green">
-                <h2>Green Task: Branding &amp; Pricing Strategy</h2>
-                <div class="instruction-box">Create your logo and tagline on <strong>Canva</strong> for your brand from Lesson 3, then paste a screenshot below.</div>
-                <p style="text-align: center; color: #555; margin-bottom: 10px;">Paste a screenshot of your Canva logo and tagline:</p>
+            <!-- AMBER TASK: Logo on Canva -->
+            <div class="task-card task-amber" id="card-amber">
+                <h2>Amber Task: Create a Logo on Canva <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Create a <strong>logo</strong> for the brand you created last lesson on <strong>Canva</strong>.<br>
+                    Make sure the logo matches your <strong>brand personality</strong>.
+                </div>
+
+                <p style="text-align: center; color: #555; margin-bottom: 10px;">Paste a screenshot of your logo from Canva:</p>
+                <div class="screenshot-zone" id="zone-amber" tabindex="0">
+                    <span class="screenshot-text" id="text-amber">Click this box to select it, then press <strong>Ctrl+V</strong> to paste screenshot</span>
+                    <img id="img-amber" class="screenshot-image" src="" alt="Amber Task Logo Screenshot">
+                </div>
+
+                <div class="question-wrapper">
+                    <label class="question-label">Explain how your logo (colours, fonts, shapes) matches your brand personality:</label>
+                    <textarea class="auto-input" data-label="Amber: Logo Explanation" rows="2" placeholder="Describe your design choices..."></textarea>
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('amber')">👨‍🏫 Teacher Verify</button>
+                </div>
+            </div>
+
+            <!-- GREEN TASK: Simple TV Advert on Canva -->
+            <div class="task-card task-green" id="card-green">
+                <h2>Green Task: Simple TV Advert on Canva <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Create a simple <strong>TV advert</strong> for your brand on <strong>Canva</strong>.<br>
+                    Must explain why your brand would be <strong>useful / attractive</strong> to your <strong>target market</strong>.
+                </div>
+
+                <p style="text-align: center; color: #555; margin-bottom: 10px;">Paste a screenshot of your TV advert design from Canva:</p>
                 <div class="screenshot-zone" id="zone-green" tabindex="0">
                     <span class="screenshot-text" id="text-green">Click this box to select it, then press <strong>Ctrl+V</strong> to paste screenshot</span>
-                    <img id="img-green" class="screenshot-image" src="" alt="Canva Logo Screenshot">
+                    <img id="img-green" class="screenshot-image" src="" alt="Green Task TV Advert Screenshot">
                 </div>
+
                 <div class="question-wrapper">
-                    <label class="question-label">1. Explain how your logo colours match your brand personality:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Explain your colour choices..."></textarea>
+                    <label class="question-label">How does your TV advert show that your brand is useful or attractive to your target market?</label>
+                    <textarea class="auto-input" data-label="Green: TV Advert Explanation" rows="2" placeholder="Explain the message of your TV advert..."></textarea>
                 </div>
-                <div class="question-wrapper">
-                    <label class="question-label">2. A business sells a product online for £25, while competitors sell a similar product for £15. Suggest one pricing or promotion decision it could make and explain why:</label>
-                    <textarea class="auto-input" rows="2" placeholder="Suggest a decision and justify it..."></textarea>
+
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('green')">👨‍🏫 Teacher Verify</button>
                 </div>
             </div>
 
-            <!-- BLUE TASK -->
-            <div class="task-card task-navy">
-                <h2>Blue Task: Apprentice Challenge Readiness</h2>
-                <div class="instruction-box">Bring everything together ready for <strong>Lesson 5: The Apprentice Challenge</strong>.</div>
+            <!-- BLUE TASK: Social Media Advert / Teaser on Canva -->
+            <div class="task-card task-navy" id="card-navy">
+                <h2>Blue Task: Social Media Advert / Teaser on Canva <span class="verified-badge">✅ Teacher Verified</span></h2>
+                <div class="instruction-box">
+                    Create a <strong>social media advert/teaser</strong> for your brand on <strong>Canva</strong>.<br>
+                    Must include a <strong>short message</strong> to build interest and make people <strong>curious</strong> about the brand.
+                </div>
+
+                <p style="text-align: center; color: #555; margin-bottom: 10px;">Paste a screenshot of your social media advert/teaser from Canva:</p>
+                <div class="screenshot-zone" id="zone-navy" tabindex="0">
+                    <span class="screenshot-text" id="text-navy">Click this box to select it, then press <strong>Ctrl+V</strong> to paste screenshot</span>
+                    <img id="img-navy" class="screenshot-image" src="" alt="Blue Task Social Media Teaser Screenshot">
+                </div>
+
                 <div class="question-wrapper">
-                    <label class="question-label">Explain how all 4Ps (Product, Price, Place, Promotion) will work together for your team's new business idea in The Apprentice Challenge:</label>
-                    <textarea class="auto-input" rows="4" placeholder="Product:... Price:... Place:... Promotion:..."></textarea>
+                    <label class="question-label">What short message did you use and how does it build curiosity?</label>
+                    <textarea class="auto-input" data-label="Blue: Social Media Teaser Explanation" rows="2" placeholder="Explain how your teaser hooks your audience..."></textarea>
+                </div>
+
+                <div style="text-align: right;">
+                    <button type="button" class="teacher-verify-btn no-print" onclick="openVerifyModal('navy')">👨‍🏫 Teacher Verify</button>
                 </div>
             </div>
 
+            <!-- PLENARY -->
             <div class="task-card task-plenary">
                 <h2>Lesson Plenary</h2>
                 <h3 style="color: #444; margin-bottom: 15px;">My 3 Key Takeaways</h3>
@@ -156,13 +219,15 @@
         </main>
     </div>
 
+    <!-- SECURE PASSWORD MODAL -->
     <div class="modal-overlay" id="verify-modal">
         <div class="modal-content">
-            <h3>Teacher Override</h3>
+            <h3>Teacher Verification</h3>
+            <div class="modal-error" id="modal-error-msg">Incorrect Passcode</div>
             <input type="password" id="teacher-password-input" class="modal-input" placeholder="Enter Passcode">
             <div class="modal-btn-row">
-                <button style="background:#ccc; color:#333;" onclick="closeVerifyModal()">Cancel</button>
-                <button style="background:#1e3a8a; color:white;" onclick="submitVerify()">Toggle Score</button>
+                <button type="button" class="modal-btn-cancel" onclick="closeVerifyModal()">Cancel</button>
+                <button type="button" class="modal-btn-confirm" onclick="submitVerify()">Verify</button>
             </div>
         </div>
     </div>
@@ -187,42 +252,45 @@
         const LESSON_ID = "y7-decision-making";
         window.LESSON_ID = LESSON_ID;
 
-        const SCREENSHOT_KEYS = ["green"];
-        let screenshotData = { green: "" };
+        const TASK_CARDS = ["maroon", "amber", "green", "navy"];
+        const SCREENSHOT_KEYS = ["amber", "green", "navy"];
+        let screenshotData = { amber: "", green: "", navy: "" };
 
-        function markRubricGroup(cls) {
-            document.querySelectorAll("." + cls).forEach(el => {
-                const rubric = JSON.parse(el.getAttribute("data-rubric") || "{}");
-                const ans = el.value.toLowerCase().trim();
-                const groups = rubric.keywords || [];
-                const pass = ans !== "" && groups.every(g => g.some(k => ans.includes(k.toLowerCase())));
-                el.classList.toggle("input-correct", pass);
-                el.classList.toggle("input-incorrect", !pass);
-                const fb = el.parentElement.querySelector(".feedback-msg");
-                if (fb) {
-                    fb.className = "feedback-msg " + (pass ? "show-ok" : "show-err");
-                    fb.textContent = (pass ? "✅ Correct! " : "💡 Model Answer: ") + (rubric.feedback || "");
-                }
-                const ov = document.getElementById("override-" + el.id);
-                if (ov) ov.classList.remove("hidden");
-            });
-            saveProgress(true);
+        /* --- SECURE TEACHER VERIFY LOGIC --- */
+        let activeTaskToVerify = null;
+
+        function openVerifyModal(taskPrefix) {
+            activeTaskToVerify = taskPrefix;
+            document.getElementById("verify-modal").style.display = "flex";
+            document.getElementById("teacher-password-input").value = "";
+            document.getElementById("modal-error-msg").style.display = "none";
+            document.getElementById("teacher-password-input").focus();
         }
 
-        let activeOverrideId = null;
-        function openVerifyModal(id) { activeOverrideId = id; document.getElementById("teacher-password-input").value = ""; document.getElementById("verify-modal").style.display = "flex"; document.getElementById("teacher-password-input").focus(); }
-        function closeVerifyModal() { document.getElementById("verify-modal").style.display = "none"; activeOverrideId = null; }
+        function closeVerifyModal() {
+            document.getElementById("verify-modal").style.display = "none";
+            activeTaskToVerify = null;
+        }
+
         function submitVerify() {
-            if (document.getElementById("teacher-password-input").value === "2525" && activeOverrideId) {
-                const el = document.getElementById(activeOverrideId);
-                const nowCorrect = !el.classList.contains("input-correct");
-                el.classList.toggle("input-correct", nowCorrect);
-                el.classList.toggle("input-incorrect", !nowCorrect);
-                closeVerifyModal();
+            const inputElement = document.getElementById("teacher-password-input");
+            if (inputElement.value === "2525" && activeTaskToVerify) {
+                const card = document.getElementById("card-" + activeTaskToVerify);
+                if (card) card.classList.toggle("teacher-verified");
                 saveProgress(true);
-            } else { alert("Incorrect passcode."); }
+                closeVerifyModal();
+            } else {
+                document.getElementById("modal-error-msg").style.display = "block";
+                inputElement.value = "";
+                inputElement.focus();
+            }
         }
 
+        document.getElementById("teacher-password-input").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") submitVerify();
+        });
+
+        /* --- SCREENSHOT PASTE & COMPRESSION --- */
         function compressImage(file, cb) {
             const reader = new FileReader();
             reader.onload = ev => {
@@ -252,7 +320,11 @@
                 const items = (e.clipboardData || e.originalEvent.clipboardData).items;
                 for (let i = 0; i < items.length; i++) {
                     if (items[i].type.indexOf("image") !== -1) {
-                        compressImage(items[i].getAsFile(), url => { screenshotData[k] = url; displayScreenshot(k, url); saveProgress(true); });
+                        compressImage(items[i].getAsFile(), url => {
+                            screenshotData[k] = url;
+                            displayScreenshot(k, url);
+                            saveProgress(true);
+                        });
                         e.preventDefault(); break;
                     }
                 }
@@ -260,6 +332,7 @@
         });
 
         function findLabelForInput(el, idx) {
+            if (el.hasAttribute("data-label")) return el.getAttribute("data-label");
             const w = el.closest(".question-wrapper");
             const l = w ? w.querySelector(".question-label") : null;
             return l ? l.innerText.trim() : "Question " + (idx + 1);
@@ -271,19 +344,28 @@
             if (!user || sessionStorage.getItem("teacherMode") === "true") return;
             const inputs = document.querySelectorAll(".auto-input");
             const dataToSave = { pageTitle: document.title || LESSON_ID, lastUpdated: Date.now(), items: [] };
-            let done = 0, redOk = 0, redTotal = 0;
+            let done = 0;
+
             inputs.forEach((el, i) => {
                 if (el.value.trim()) done++;
-                let status = "neutral";
-                if (el.classList.contains("input-correct")) { status = "correct"; if (el.classList.contains("red-rubric")) redOk++; }
-                else if (el.classList.contains("input-incorrect")) status = "incorrect";
-                if (el.classList.contains("red-rubric")) redTotal++;
                 dataToSave["input_" + i] = el.value;
-                dataToSave["class_" + i] = el.className;
-                dataToSave.items.push({ index: i, label: findLabelForInput(el, i), value: el.value, status });
+                dataToSave.items.push({ index: i, label: findLabelForInput(el, i), value: el.value, status: "neutral" });
             });
-            SCREENSHOT_KEYS.forEach(k => dataToSave["img_" + k] = screenshotData[k] || "");
-            dataToSave.scoreText = `Red Check: ${redOk}/${redTotal} | Completed: ${done}/${inputs.length}`;
+
+            let pasted = 0;
+            SCREENSHOT_KEYS.forEach(k => {
+                dataToSave["img_" + k] = screenshotData[k] || "";
+                if (screenshotData[k]) pasted++;
+            });
+
+            let verifiedCount = 0;
+            TASK_CARDS.forEach(k => {
+                const isV = document.getElementById("card-" + k).classList.contains("teacher-verified");
+                dataToSave[k + "_verified"] = isV;
+                if (isV) verifiedCount++;
+            });
+
+            dataToSave.scoreText = `Verified: ${verifiedCount}/${TASK_CARDS.length} | Images: ${pasted}/${SCREENSHOT_KEYS.length}`;
             clearTimeout(saveTimer);
             saveTimer = setTimeout(() => {
                 db.collection("users").doc(user.uid).collection("lessons").doc(LESSON_ID).set(dataToSave, { merge: true }).catch(e => console.error(e));
@@ -299,13 +381,18 @@
                     el.value = v;
                     if (el.tagName.toLowerCase() === "textarea") { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
                 }
-                if (data["class_" + i]) el.className = data["class_" + i];
-                if (el.id && (el.classList.contains("input-correct") || el.classList.contains("input-incorrect"))) {
-                    const ov = document.getElementById("override-" + el.id);
-                    if (ov) ov.classList.remove("hidden");
+            });
+            SCREENSHOT_KEYS.forEach(k => {
+                if (data["img_" + k]) {
+                    screenshotData[k] = data["img_" + k];
+                    displayScreenshot(k, data["img_" + k]);
                 }
             });
-            SCREENSHOT_KEYS.forEach(k => { if (data["img_" + k]) { screenshotData[k] = data["img_" + k]; displayScreenshot(k, data["img_" + k]); } });
+            TASK_CARDS.forEach(k => {
+                if (data[k + "_verified"]) {
+                    document.getElementById("card-" + k).classList.add("teacher-verified");
+                }
+            });
         }
 
         auth.onAuthStateChanged(async user => {
